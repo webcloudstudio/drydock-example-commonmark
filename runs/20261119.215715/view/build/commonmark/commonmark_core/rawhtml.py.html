@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>build/commonmark/commonmark_core/rawhtml.py</title>
+<link rel="stylesheet" href="../../../../assets/kit.css">
+</head>
+<body>
+<main>
+<header class="fileheader"><div class="kind">Run artifact</div><h1>build/commonmark/commonmark_core/rawhtml.py</h1><div class="filenav"><a href="../../../../index.html">&larr; Report</a><a href="../../../../build/commonmark/commonmark_core/rawhtml.py">Raw file</a></div></header>
+<article class="doc"><pre>&quot;&quot;&quot;Raw inline HTML matching, following the specification&#x27;s &quot;Raw HTML&quot; grammar.
+
+:func:`match_html_tag` is a pure function. Given the subject and the position of a ``&lt;``, it
+returns the index just past a matching open tag, closing tag, HTML comment, processing
+instruction, declaration or CDATA section, or None when none starts there. The matched text is
+passed through verbatim by the caller.
+&quot;&quot;&quot;
+
+from __future__ import annotations
+
+import re
+
+_TAG_NAME = r&quot;[A-Za-z][A-Za-z0-9-]*&quot;
+_ATTRIBUTE_NAME = r&quot;[A-Za-z_:][A-Za-z0-9_.:-]*&quot;
+_UNQUOTED_VALUE = r&quot;[^\&quot;&#x27;=&lt;&gt;`\x00-\x20]+&quot;
+_SINGLE_QUOTED_VALUE = r&quot;&#x27;[^&#x27;]*&#x27;&quot;
+_DOUBLE_QUOTED_VALUE = r&#x27;&quot;[^&quot;]*&quot;&#x27;
+_ATTRIBUTE_VALUE = rf&quot;(?:{_UNQUOTED_VALUE}|{_SINGLE_QUOTED_VALUE}|{_DOUBLE_QUOTED_VALUE})&quot;
+
+# Optional spaces and tabs with up to one line ending; required whitespace before an attribute is
+# at least one space, tab or line ending under the same rule.
+_OPTIONAL_WS = r&quot;[ \t]*(?:\n[ \t]*)?&quot;
+_REQUIRED_WS = r&quot;(?:[ \t]+(?:\n[ \t]*)?|\n[ \t]*)&quot;
+
+_ATTRIBUTE = rf&quot;{_REQUIRED_WS}{_ATTRIBUTE_NAME}(?:{_OPTIONAL_WS}={_OPTIONAL_WS}{_ATTRIBUTE_VALUE})?&quot;
+_OPEN_TAG = rf&quot;&lt;{_TAG_NAME}(?:{_ATTRIBUTE})*{_OPTIONAL_WS}/?&gt;&quot;
+_CLOSING_TAG = rf&quot;&lt;/{_TAG_NAME}{_OPTIONAL_WS}&gt;&quot;
+_COMMENT = r&quot;&lt;!--&gt;|&lt;!---&gt;|&lt;!--.*?--&gt;&quot;
+_PROCESSING_INSTRUCTION = r&quot;&lt;\?.*?\?&gt;&quot;
+_DECLARATION = r&quot;&lt;![A-Za-z][^&gt;]*&gt;&quot;
+_CDATA = r&quot;&lt;!\[CDATA\[.*?\]\]&gt;&quot;
+
+_RAW_HTML = re.compile(
+    &quot;|&quot;.join(
+        f&quot;(?:{pattern})&quot;
+        for pattern in (
+            _OPEN_TAG,
+            _CLOSING_TAG,
+            _COMMENT,
+            _PROCESSING_INSTRUCTION,
+            _DECLARATION,
+            _CDATA,
+        )
+    ),
+    re.DOTALL,
+)
+
+
+def match_html_tag(text: str, pos: int) -&gt; int | None:
+    &quot;&quot;&quot;Return the index just past the raw HTML construct starting at ``pos``, or None.&quot;&quot;&quot;
+    match = _RAW_HTML.match(text, pos)
+    return match.end() if match is not None else None
+</pre></article>
+</main>
+</body>
+</html>

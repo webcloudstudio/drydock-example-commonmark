@@ -1,0 +1,980 @@
+Drydock 0.9.0  Copyright (c) 2026 Web Cloud Studio. All rights reserved.
+
+Acceptance verification: commonmark  (2026-11-19T23:43:01+00:00)
+  PASS 292   FAIL 0   UNVERIFIED 0   PREPASSED 96   (388 AC)
+  Recorded passing commit 515309651d79 for Refit
+
+  ✓ PASS        d97fb695-f98f-55a9-9776-2ec9e89bb5a4  foundation                   ARCHITECTURE.md
+  ✓ PASS        5f00d48f-2146-5ea2-aa92-7757ac940c8a  foundation                   ARCHITECTURE.md
+  ~ PREPASSED   afc9c948-4b96-550a-92cc-df0679526547  integration-inline-sections  FEATURE-InlineSectionsIntegration.md
+  ~ PREPASSED   1b7c1455-b3e2-588b-9b7f-749aacc0aa72  integration-inline-sections  FEATURE-InlineSectionsIntegration.md
+  ~ PREPASSED   5ca8ff1c-3ade-555f-9eeb-d847f825c7fb  integration-inline-sections  FEATURE-InlineSectionsIntegration.md
+  ~ PREPASSED   a1e8034c-5609-5c1e-acaf-3120bb4934aa  integration-inline-sections  FEATURE-InlineSectionsIntegration.md
+  ~ PREPASSED   aba5dac0-2df1-5a5d-bfeb-21ec11bcc55d  integration-inline-sections  FEATURE-InlineSectionsIntegration.md
+  ~ PREPASSED   20bcf4ba-2250-5533-bf57-01650ee08c46  integration-inline-sections  FEATURE-InlineSectionsIntegration.md
+  ~ PREPASSED   5eb719bc-a60d-5f84-800b-e0abba4defc8  integration-inline-sections  FEATURE-InlineSectionsIntegration.md
+  ~ PREPASSED   80dedeb3-bf79-5670-b833-33cdc290d7ad  integration-inline-sections  FEATURE-InlineSectionsIntegration.md
+  ~ PREPASSED   57b13743-1e9f-57aa-ad4c-e4e75ae17efc  integration-inline-sections  FEATURE-InlineSectionsIntegration.md
+  ~ PREPASSED   acf61f3b-a4bd-5dac-bf8a-2fb2472fc74d  integration-inline-sections  FEATURE-InlineSectionsIntegration.md
+  ~ PREPASSED   bfe39f29-1d7c-5655-bbad-bf6fe6bf34c8  integration-inline-sections  FEATURE-InlineSectionsIntegration.md
+  ~ PREPASSED   d3de2cf2-f283-54cc-96a2-7d3ef0d67478  integration-inline-sections  FEATURE-InlineSectionsIntegration.md
+  ~ PREPASSED   229e74ab-d116-5c0b-bce2-f433cd3125f7  integration-inline-sections  FEATURE-InlineSectionsIntegration.md
+  ~ PREPASSED   85152e17-d6bd-553f-8c40-9228833f4fa9  integration-inline-sections  FEATURE-InlineSectionsIntegration.md
+  ~ PREPASSED   ff543fc3-bd3d-5c68-9950-bb3395550b00  integration-inline-sections  FEATURE-InlineSectionsIntegration.md
+  ✓ PASS        ff332231-f3b5-5657-aacc-c40bfbd10ec0  inl-009                      FEATURE-Autolinks.md
+  ✓ PASS        952a2027-fd0e-5c10-ac09-c27f46ba389c  inl-009                      FEATURE-Autolinks.md
+  ✓ PASS        fb0c75b5-eba7-5fd9-ae83-452e03f29db5  inl-009                      FEATURE-Autolinks.md
+  ✓ PASS        4e6a3f81-53f0-532a-a825-f8f5ebffda1a  inl-009                      FEATURE-Autolinks.md
+  ✓ PASS        14dfbdac-27b3-53b2-ae37-3e6b68715bc0  inl-009                      FEATURE-Autolinks.md
+  ✓ PASS        1ff6a629-9ad3-58b1-be9f-674fbdfce81e  inl-009                      FEATURE-Autolinks.md
+  ✓ PASS        32c008e2-b43d-5e83-8ffc-3b3d084ddf06  inl-009                      FEATURE-Autolinks.md
+  ✓ PASS        7b59490b-70a6-5631-9419-d1eb4563b129  inl-009                      FEATURE-Autolinks.md
+  ~ PREPASSED   a39066bd-922c-53c5-9968-2ca3ba7cff33  inl-009                      FEATURE-Autolinks.md
+  ✓ PASS        65a2cc05-fb52-59d9-872f-03189e4beb03  inl-009                      FEATURE-Autolinks.md
+  ✓ PASS        f33639d8-c6b2-5bcc-8c08-5b640a2460ca  inl-009                      FEATURE-Autolinks.md
+  ✓ PASS        6971a07a-274e-50ca-92f5-f7302b1b57ab  inl-009                      FEATURE-Autolinks.md
+  ~ PREPASSED   3fcb5c97-9cdc-5ae2-bdf5-48195204580e  inl-009                      FEATURE-Autolinks.md
+  ~ PREPASSED   543a0637-bc46-51b6-9a02-daf9fa0a49b1  inl-009                      FEATURE-Autolinks.md
+  ~ PREPASSED   403d31ef-7640-5bc8-bb0e-36a32d51ab33  inl-009                      FEATURE-Autolinks.md
+  ~ PREPASSED   f863c6c9-feee-53ae-b14a-f1636e3f0f2e  inl-009                      FEATURE-Autolinks.md
+  ~ PREPASSED   57222fd5-fcd0-5da6-b258-077a9b903744  inl-009                      FEATURE-Autolinks.md
+  ~ PREPASSED   19f1371c-6cff-59d5-8d2b-6552d9123066  inl-009                      FEATURE-Autolinks.md
+  ~ PREPASSED   4b39dab0-2b86-5d33-b696-7318e8f2e1a1  inl-009                      FEATURE-Autolinks.md
+  ✓ PASS        19d4d044-a8dc-5de7-845d-eae33c244cf4  inl-005                      FEATURE-Emphasis.md
+  ~ PREPASSED   39ac679d-b934-578a-8c4c-48f1b94d5122  inl-005                      FEATURE-Emphasis.md
+  ~ PREPASSED   70daab71-2b0d-5cc1-87b4-c02b2e7fee67  inl-005                      FEATURE-Emphasis.md
+  ~ PREPASSED   16bd9db1-adb8-5298-8134-edd31d0e9784  inl-005                      FEATURE-Emphasis.md
+  ~ PREPASSED   f2f84803-667c-54c8-9112-29fc4e79242b  inl-005                      FEATURE-Emphasis.md
+  ✓ PASS        88a6793f-b839-54fb-9c63-f6e36f14521c  inl-005                      FEATURE-Emphasis.md
+  ✓ PASS        874496e5-d35e-513d-9cb4-d1149150824f  inl-005                      FEATURE-Emphasis.md
+  ✓ PASS        ed6e9225-8c05-5f69-8cf2-6834fb936d6a  inl-005                      FEATURE-Emphasis.md
+  ~ PREPASSED   eea0e9ea-7943-51d3-ad1c-c1a4f465cbfc  inl-005                      FEATURE-Emphasis.md
+  ~ PREPASSED   c19bd58b-f728-5fc5-a9f6-f4ed10ceefad  inl-005                      FEATURE-Emphasis.md
+  ✓ PASS        0bde6551-6522-5abb-a55e-b3537e840192  inl-005                      FEATURE-Emphasis.md
+  ✓ PASS        f59487ba-5224-5ac8-88cf-80ba56d7d0a5  inl-005                      FEATURE-Emphasis.md
+  ✓ PASS        8786857f-d4e9-51ce-af3a-157ad19a3446  inl-005                      FEATURE-Emphasis.md
+  ✓ PASS        803e4d25-88cc-5507-ad91-0b2f65874624  inl-005                      FEATURE-Emphasis.md
+  ✓ PASS        0c7a1a90-edd4-5146-8477-270fdd56740d  inl-005                      FEATURE-Emphasis.md
+  ✓ PASS        258b6b9e-c1da-585b-b389-f549ec3da3a1  inl-005                      FEATURE-Emphasis.md
+  ✓ PASS        7ba13a21-9def-5147-8e89-669330c823f1  inl-005                      FEATURE-Emphasis.md
+  ✓ PASS        ac3d5056-ba78-5662-b3ff-d65e4bb6101f  inl-005                      FEATURE-Emphasis.md
+  ✓ PASS        230e9ad2-e823-5bb1-976b-26ef93e284de  inl-005                      FEATURE-Emphasis.md
+  ✓ PASS        83a1ed11-f596-521c-8bb9-3ac85ba8f7c6  inl-005                      FEATURE-Emphasis.md
+  ✓ PASS        3363fee0-6067-51f3-9790-259b1ee323bc  inl-005                      FEATURE-Emphasis.md
+  ✓ PASS        62bcceea-38b8-57dd-9256-820cf806abab  inl-005                      FEATURE-Emphasis.md
+  ✓ PASS        dc811732-2a58-5643-a6e8-e9a3d76dd8b5  inl-005                      FEATURE-Emphasis.md
+  ✓ PASS        ce60b585-61fa-5bbb-91c7-9001c9414413  inl-005                      FEATURE-Emphasis.md
+  ✓ PASS        4e6f8f21-aa70-56cb-bdf7-961324f24fa8  inl-005                      FEATURE-Emphasis.md
+  ✓ PASS        5c54aa1d-7d3c-5383-9973-becaf6402df6  inl-005                      FEATURE-Emphasis.md
+  ✓ PASS        9f3554c7-cac5-5cc7-964a-f29139c67999  inl-005                      FEATURE-Emphasis.md
+  ✓ PASS        1c2c14e6-091a-5226-b894-0d7d4650e855  inl-005                      FEATURE-Emphasis.md
+  ✓ PASS        17648e16-6539-516e-9018-288c196b1ef9  inl-005                      FEATURE-Emphasis.md
+  ✓ PASS        5568c92c-38a0-5ca6-abae-96c75d932fdb  inl-005                      FEATURE-Emphasis.md
+  ✓ PASS        68b65f73-d0d9-5ddf-9659-e5f490d4849b  inl-005                      FEATURE-Emphasis.md
+  ✓ PASS        720520f5-4ce1-5011-ba87-3225fc520ad3  inl-005                      FEATURE-Emphasis.md
+  ✓ PASS        9063f8e1-4eca-51ba-b183-1a18545f7f01  inl-005                      FEATURE-Emphasis.md
+  ✓ PASS        bd6bc290-9d81-5027-a6ab-08417193fbba  inl-005                      FEATURE-Emphasis.md
+  ~ PREPASSED   1e96e95d-44d0-5e17-a73f-1a0c448a935e  inl-005                      FEATURE-Emphasis.md
+  ✓ PASS        2cedf84c-0adb-5180-960f-6c1f9639d2fa  inl-005                      FEATURE-Emphasis.md
+  ~ PREPASSED   5c5176dc-dc51-5860-9c36-cd54df75d631  inl-005                      FEATURE-Emphasis.md
+  ✓ PASS        e30f59a6-27e9-5150-a68d-16560335562c  inl-003                      FEATURE-Entities.md
+  ✓ PASS        24001ac1-9173-5199-a582-bd42835095d5  inl-003                      FEATURE-Entities.md
+  ✓ PASS        6a6d8722-5eb0-50fe-83eb-68e12fd1188b  inl-003                      FEATURE-Entities.md
+  ✓ PASS        c71b32d1-783d-5216-90b4-00ec8a0b9d65  inl-003                      FEATURE-Entities.md
+  ✓ PASS        db5d68a3-fc06-5c86-89fe-7186b84b2d53  inl-003                      FEATURE-Entities.md
+  ✓ PASS        6b9da328-f3f3-54c5-bb42-423777936f93  inl-006                      FEATURE-InlineLinks.md
+  ~ PREPASSED   f3030e49-e063-5817-a764-6d8bfc709582  inl-006                      FEATURE-InlineLinks.md
+  ✓ PASS        cc752b5d-5834-5957-afe6-09d110592478  inl-006                      FEATURE-InlineLinks.md
+  ✓ PASS        c6b3de00-574d-5430-8a7e-2115f0343247  inl-006                      FEATURE-InlineLinks.md
+  ✓ PASS        e9a63d2b-431c-5ad3-b96f-f7eca428865d  inl-006                      FEATURE-InlineLinks.md
+  ✓ PASS        ddf9afb1-6de7-5d28-9993-830f5c0ea78e  inl-006                      FEATURE-InlineLinks.md
+  ✓ PASS        5bb25fdc-6449-58f6-9587-d226285e5e65  inl-006                      FEATURE-InlineLinks.md
+  ✓ PASS        1432b4c1-558c-5485-af9a-bbb49c706dfb  inl-006                      FEATURE-InlineLinks.md
+  ✓ PASS        606d3217-2a2a-5956-ad47-01feab8ac930  inl-006                      FEATURE-InlineLinks.md
+  ✓ PASS        0f9f4b1c-3496-57ab-96ab-36045da5d29d  inl-006                      FEATURE-InlineLinks.md
+  ✓ PASS        4391af63-8070-5dd8-880d-d61e4e60f91c  inl-006                      FEATURE-InlineLinks.md
+  ~ PREPASSED   ef05cb2d-830e-5421-80b1-a30180a937ea  inl-006                      FEATURE-InlineLinks.md
+  ✓ PASS        0b47d4f9-63fb-55e0-b035-071920c25f4f  leaf-thematic                FEATURE-ThematicBreaks.md
+  ✓ PASS        c3df9f3c-6795-5f2a-a25c-7e6213c0c190  leaf-thematic                FEATURE-ThematicBreaks.md
+  ~ PREPASSED   3a421c14-4a92-5795-bb2c-48d931813a0a  leaf-thematic                FEATURE-ThematicBreaks.md
+  ~ PREPASSED   8a2fc1f3-0357-584e-8b15-0d0c35b7978b  leaf-thematic                FEATURE-ThematicBreaks.md
+  ~ PREPASSED   4f768366-c0c5-5eae-821f-b988fe4a70c8  leaf-thematic                FEATURE-ThematicBreaks.md
+  ✓ PASS        d350e691-fd77-5c47-b76a-e096e44ff741  leaf-thematic                FEATURE-ThematicBreaks.md
+  ~ PREPASSED   cc9eb672-57f9-5cd9-88ee-6298902918f4  leaf-thematic                FEATURE-ThematicBreaks.md
+  ✓ PASS        d3994f3d-9fee-5feb-b62d-c526aba8603c  leaf-thematic                FEATURE-ThematicBreaks.md
+  ✓ PASS        b8c6162e-8ef2-5451-b12d-8a3753bbb339  leaf-thematic                FEATURE-ThematicBreaks.md
+  ✓ PASS        74c5471b-8bff-54e8-81ec-b0c2a45e25c1  leaf-thematic                FEATURE-ThematicBreaks.md
+  ✓ PASS        62656512-641c-52b8-a828-c0a1768e2d7e  leaf-thematic                FEATURE-ThematicBreaks.md
+  ✓ PASS        967d7d9c-3677-5343-abdb-d94eb6e753f9  leaf-thematic                FEATURE-ThematicBreaks.md
+  ~ PREPASSED   d56695a1-9604-5c48-bed1-e43ec0b8380e  leaf-thematic                FEATURE-ThematicBreaks.md
+  ✓ PASS        dfcf0fbe-fa75-584a-a118-10daff04d393  leaf-thematic                FEATURE-ThematicBreaks.md
+  ✓ PASS        d9d78d9a-67b5-5048-a9a3-de5f200da9cd  inl-008                      FEATURE-Images.md
+  ✓ PASS        4dd52ec2-f6eb-57f9-94d5-ff1792f4bb0a  inl-008                      FEATURE-Images.md
+  ✓ PASS        ec04ec85-dc2f-54cf-b9db-4faedcbecd76  inl-008                      FEATURE-Images.md
+  ✓ PASS        d3f58d20-0a24-5dc7-ad5a-2c4f1200c621  inl-008                      FEATURE-Images.md
+  ✓ PASS        b3e43ffb-39a4-55e1-b204-7de086eee2c5  inl-008                      FEATURE-Images.md
+  ✓ PASS        fa3319a2-039e-5329-afc8-367e57c2c946  inl-008                      FEATURE-Images.md
+  ✓ PASS        ff98bb75-dc3e-5bc7-a25d-2fb028338e0d  inl-008                      FEATURE-Images.md
+  ✓ PASS        4001d0b1-d357-5e81-85a0-0c059aa15e44  inl-008                      FEATURE-Images.md
+  ✓ PASS        68f6f651-9854-5ca4-abd5-c0e571a07631  inl-008                      FEATURE-Images.md
+  ~ PREPASSED   37b56381-5d7c-53e0-9f28-50608e577c3b  inl-008                      FEATURE-Images.md
+  ✓ PASS        cfc041e2-bc33-5821-b7a1-136c66bdf48a  inl-011                      FEATURE-HardBreaks.md
+  ✓ PASS        12ea6c33-b4de-5aba-869a-be3f8fc68cd1  inl-011                      FEATURE-HardBreaks.md
+  ✓ PASS        266a5985-14f7-585d-a5fa-a8dfd2c4c376  inl-011                      FEATURE-HardBreaks.md
+  ✓ PASS        2bc2c54d-41a8-5b7c-ab2c-50b539864910  inl-011                      FEATURE-HardBreaks.md
+  ✓ PASS        1fd59eea-c6ff-50a1-967c-96207ec76756  inl-011                      FEATURE-HardBreaks.md
+  ~ PREPASSED   45bc5850-9e87-507a-87e3-22afae5eba85  inl-011                      FEATURE-HardBreaks.md
+  ~ PREPASSED   7a9840f2-55aa-5573-884d-6a2700414a3e  inl-011                      FEATURE-HardBreaks.md
+  ~ PREPASSED   3f6c4e68-6d54-52c7-8ded-7044ab568064  inl-011                      FEATURE-HardBreaks.md
+  ~ PREPASSED   47daa2f3-c403-5d45-a326-2d321143ca73  inl-011                      FEATURE-HardBreaks.md
+  ~ PREPASSED   57c41ef1-5b81-5d9a-8c9e-bcc0f3367176  inl-011                      FEATURE-HardBreaks.md
+  ~ PREPASSED   666991d0-f192-5962-990d-a1d4f62538f0  inl-011                      FEATURE-HardBreaks.md
+  ~ PREPASSED   549296e7-a0dd-571a-8324-f56422b7c246  inl-011                      FEATURE-HardBreaks.md
+  ~ PREPASSED   8bbe1889-87b3-5914-88de-31130b2a693f  inl-011                      FEATURE-HardBreaks.md
+  ✓ PASS        a1a3291b-548d-5573-8b17-bc84a1e30e50  leaf-atx                     FEATURE-AtxHeadings.md
+  ✓ PASS        1af0cb35-5775-5012-85f2-861d758b8ac1  leaf-atx                     FEATURE-AtxHeadings.md
+  ~ PREPASSED   0db0d58e-dc6e-5ede-843d-7347091f89b2  leaf-atx                     FEATURE-AtxHeadings.md
+  ~ PREPASSED   8e464916-d7a8-5fa0-8c42-b356122d54df  leaf-atx                     FEATURE-AtxHeadings.md
+  ✓ PASS        a99d9a50-74ad-554b-a48a-c82f3b2d981e  leaf-atx                     FEATURE-AtxHeadings.md
+  ✓ PASS        79b9a7bc-7aff-5662-9ae7-584e1a74ff3e  leaf-atx                     FEATURE-AtxHeadings.md
+  ~ PREPASSED   f9984bf5-cd38-510b-b2a2-ee9a64008b28  leaf-atx                     FEATURE-AtxHeadings.md
+  ✓ PASS        1106167c-d510-50bd-be76-a4679568ad94  leaf-atx                     FEATURE-AtxHeadings.md
+  ✓ PASS        b536b3a0-4b07-554c-b0e2-6dea7c95b4ec  leaf-atx                     FEATURE-AtxHeadings.md
+  ✓ PASS        ac40a575-e5ab-533d-92b2-3c177c3eeca0  leaf-atx                     FEATURE-AtxHeadings.md
+  ✓ PASS        ae6b0e89-57c2-5a5f-9a1d-06862475d1bb  leaf-atx                     FEATURE-AtxHeadings.md
+  ✓ PASS        8a09fa33-ac08-5c12-b0c5-f94d5d3a0e0a  leaf-atx                     FEATURE-AtxHeadings.md
+  ✓ PASS        15d12791-17c5-54bb-8d12-8ac56188c19a  leaf-atx                     FEATURE-AtxHeadings.md
+  ✓ PASS        ecd1253c-7dfa-52a6-8aaa-72389bfbd6c3  leaf-atx                     FEATURE-AtxHeadings.md
+  ✓ PASS        cd9cb10f-dba5-5fb5-8197-8a28d0731ed9  cont-tabs                    FEATURE-Tabs.md
+  ✓ PASS        d5d3dddb-c598-55f9-a366-724705863053  inl-004                      FEATURE-CodeSpans.md
+  ✓ PASS        9c42ef44-0422-5422-96df-4bcb873c9bd5  inl-004                      FEATURE-CodeSpans.md
+  ✓ PASS        c27e3245-642a-5821-99c8-d078f354d5da  inl-004                      FEATURE-CodeSpans.md
+  ✓ PASS        0b993da6-9a4e-5c97-a4d5-4bbaca0c2624  inl-004                      FEATURE-CodeSpans.md
+  ✓ PASS        7c3b1ef1-c07b-5158-8bba-8da25eb66861  inl-004                      FEATURE-CodeSpans.md
+  ✓ PASS        7dc40905-99d6-542c-a7f7-3fd49bbbb1d9  inl-004                      FEATURE-CodeSpans.md
+  ✓ PASS        69d5b047-e78e-507c-8b0e-74bdd6db2d06  inl-004                      FEATURE-CodeSpans.md
+  ✓ PASS        e5821fee-5b1e-53a2-932e-22e790fd69c8  inl-004                      FEATURE-CodeSpans.md
+  ✓ PASS        437bc3b0-9f89-5caf-a128-515f4d414f15  inl-004                      FEATURE-CodeSpans.md
+  ✓ PASS        23e0a0a7-1ce8-5e22-9d60-25a06292fef3  inl-004                      FEATURE-CodeSpans.md
+  ✓ PASS        ae69e693-9f34-5547-af70-8aadc9930c06  inl-004                      FEATURE-CodeSpans.md
+  ✓ PASS        a2f8e791-52e7-53b4-92d5-b786f3285b34  inl-004                      FEATURE-CodeSpans.md
+  ✓ PASS        29504de9-249b-5006-8ae6-91b665f6a9ad  inl-004                      FEATURE-CodeSpans.md
+  ✓ PASS        46ba6782-1102-5879-abae-4ce248f5a90b  inl-004                      FEATURE-CodeSpans.md
+  ✓ PASS        59744e57-e6d4-5573-9daf-b0c54ccdc3ff  inl-004                      FEATURE-CodeSpans.md
+  ~ PREPASSED   4cde857a-cf8f-59d6-a6f1-551a5fce0289  inl-004                      FEATURE-CodeSpans.md
+  ~ PREPASSED   d8d049db-b482-52f5-95b7-4a02dce2785b  inl-004                      FEATURE-CodeSpans.md
+  ✓ PASS        0b9320dd-419a-5bac-a4b3-e7bf52ef8e6c  inl-004                      FEATURE-CodeSpans.md
+  ✓ PASS        5a6559a0-fbca-55b1-a730-0c6f5917ddd5  inl-007                      FEATURE-ReferenceLinks.md
+  ✓ PASS        3fd81a99-e599-5eea-9d99-c9f4b1051ba0  inl-007                      FEATURE-ReferenceLinks.md
+  ✓ PASS        18172820-2f55-5373-bdeb-a405e4df9ab9  inl-007                      FEATURE-ReferenceLinks.md
+  ✓ PASS        542ea331-dd6a-56d0-9135-7e1327339c7a  inl-007                      FEATURE-ReferenceLinks.md
+  ✓ PASS        42f85107-4b43-5954-baa3-b87d767e7851  inl-007                      FEATURE-ReferenceLinks.md
+  ✓ PASS        7e9ad9ea-fe67-5241-8f91-9e8f3730c1a5  inl-007                      FEATURE-ReferenceLinks.md
+  ✓ PASS        1b617aee-dce9-5ea6-9342-94543e5f3ddb  inl-007                      FEATURE-ReferenceLinks.md
+  ✓ PASS        5588bc0a-1311-5717-8bfd-aec0dc9ac3f8  inl-007                      FEATURE-ReferenceLinks.md
+  ✓ PASS        946723e6-212e-5b4a-9eef-d94a25f00e3a  inl-007                      FEATURE-ReferenceLinks.md
+  ✓ PASS        ffbeca3e-968c-5bac-90f8-bd50c1ddb520  inl-007                      FEATURE-ReferenceLinks.md
+  ✓ PASS        e2e73dd9-2e02-5816-90df-44a9b7dda90b  inl-007                      FEATURE-ReferenceLinks.md
+  ✓ PASS        846f5d9e-9c33-5ee0-af61-cdfc24f3db9d  inl-007                      FEATURE-ReferenceLinks.md
+  ~ PREPASSED   c5f0ae75-8d4d-51a7-a120-aaacce14b12f  verify-001                   VERIFICATION.md
+  ~ PREPASSED   54bf8128-4592-537e-80d0-4706d327951f  cli-001                      FEATURE-Cli.md
+  ~ PREPASSED   1cae01b8-acf9-5e50-b457-efeb00087b93  cli-001                      FEATURE-Cli.md
+  ~ PREPASSED   ba66e83a-4de5-5f33-b235-67a6f9be232c  cli-001                      FEATURE-Cli.md
+  ~ PREPASSED   2ccfe8c9-8d73-55c6-b971-be2a1816d497  cli-001                      FEATURE-Cli.md
+  ~ PREPASSED   34092ccf-8500-51a8-a516-7d0d9dbc3578  cli-001                      FEATURE-Cli.md
+  ~ PREPASSED   8adc9c18-9830-594b-ae35-912be6326e99  integration-block-sections   FEATURE-BlockSectionsIntegration.md
+  ~ PREPASSED   1a05b803-d9f5-5146-b83a-809a92ee95d1  integration-block-sections   FEATURE-BlockSectionsIntegration.md
+  ~ PREPASSED   106c8bb5-0550-5f00-ab95-6d5ce0069822  integration-block-sections   FEATURE-BlockSectionsIntegration.md
+  ~ PREPASSED   7f6d07e8-cbc1-5d5e-b817-4b8ff03b1a5f  integration-block-sections   FEATURE-BlockSectionsIntegration.md
+  ~ PREPASSED   1c52cd6f-71d4-59b1-9165-4dc4df40b67c  integration-block-sections   FEATURE-BlockSectionsIntegration.md
+  ~ PREPASSED   64780d72-c16a-536c-b608-87794ed7588a  integration-block-sections   FEATURE-BlockSectionsIntegration.md
+  ~ PREPASSED   8193d427-0a4f-5ad4-a022-11686b669ecd  integration-block-sections   FEATURE-BlockSectionsIntegration.md
+  ✓ PASS        8f474fd8-deea-5715-8be5-a24162b9e89a  leaf-paragraphs              FEATURE-Paragraphs.md
+  ✓ PASS        a6145e82-7f53-5b2a-84f3-9a8a87697522  leaf-paragraphs              FEATURE-Paragraphs.md
+  ✓ PASS        8665dfc4-8c0e-5461-a506-bf99f4500ca6  leaf-paragraphs              FEATURE-Paragraphs.md
+  ✓ PASS        138b86da-ec8a-56f4-9f09-c7e099b0f128  leaf-paragraphs              FEATURE-Paragraphs.md
+  ✓ PASS        f6a5b316-c68c-5e34-9c3d-50dbe9313a48  leaf-paragraphs              FEATURE-Paragraphs.md
+  ✓ PASS        9a9e3e8e-8377-5be9-8b69-40c07c9e7828  leaf-paragraphs              FEATURE-Paragraphs.md
+  ✓ PASS        8e703e2f-7607-5ef5-80ea-3c53dc5ada66  leaf-paragraphs              FEATURE-Paragraphs.md
+  ~ PREPASSED   3620be65-a543-5fd7-a0d6-71d4d54feae7  leaf-linkref                 FEATURE-LinkReferenceDefinitions.md
+  ~ PREPASSED   3dfa8098-f3ef-5892-8690-fb3d8a380dfd  leaf-linkref                 FEATURE-LinkReferenceDefinitions.md
+  ✓ PASS        481fad56-43b9-5e6f-a102-7b9017fa3b62  leaf-linkref                 FEATURE-LinkReferenceDefinitions.md
+  ✓ PASS        f87c095c-176c-5149-aa5e-f0be3561bfeb  leaf-linkref                 FEATURE-LinkReferenceDefinitions.md
+  ~ PREPASSED   416e9888-0603-5c49-9e30-01334b357738  leaf-linkref                 FEATURE-LinkReferenceDefinitions.md
+  ✓ PASS        2f20c949-5ab4-5d9f-8494-a67f93ff53ed  leaf-linkref                 FEATURE-LinkReferenceDefinitions.md
+  ~ PREPASSED   dd82d867-ef37-5b4f-be12-f3e632b42fc6  leaf-linkref                 FEATURE-LinkReferenceDefinitions.md
+  ✓ PASS        b68129c5-e183-5ffe-812a-75263d0dc356  inl-010                      FEATURE-RawHtml.md
+  ✓ PASS        64e45afd-70cb-5093-9972-e297f5436f4c  inl-010                      FEATURE-RawHtml.md
+  ✓ PASS        439d174d-ac72-5de0-8225-f7c6fd5a8ab3  inl-010                      FEATURE-RawHtml.md
+  ✓ PASS        b460be1f-e96b-59f5-84c7-218c320b5d81  inl-010                      FEATURE-RawHtml.md
+  ✓ PASS        b5e8908b-d6df-5c65-bd3e-010c0427084f  inl-010                      FEATURE-RawHtml.md
+  ~ PREPASSED   32f9826d-f524-59c2-b514-bd26418c1e53  inl-010                      FEATURE-RawHtml.md
+  ~ PREPASSED   72ffa863-3914-5392-a7e0-97669a6ce94a  inl-010                      FEATURE-RawHtml.md
+  ~ PREPASSED   cc4c5fea-1679-5750-bb2e-028cfd644812  inl-010                      FEATURE-RawHtml.md
+  ~ PREPASSED   d15f7364-a3db-5141-9b0e-c9f3124c63ec  inl-010                      FEATURE-RawHtml.md
+  ~ PREPASSED   35be017d-a2b0-5cd6-84e3-bbe3146445b9  inl-010                      FEATURE-RawHtml.md
+  ✓ PASS        49db2860-b52a-5204-83b1-7a9701cadd4c  inl-010                      FEATURE-RawHtml.md
+  ~ PREPASSED   b1a064ec-1bf0-515f-b995-8f344530080f  inl-010                      FEATURE-RawHtml.md
+  ✓ PASS        2e09ca64-8188-5473-941c-21cba6f0187d  inl-010                      FEATURE-RawHtml.md
+  ✓ PASS        6ba8bfaf-6081-5628-b4b0-6404b46c0353  inl-010                      FEATURE-RawHtml.md
+  ✓ PASS        831e47d3-bd66-5ac6-ab1f-bdc0c6a6c718  inl-010                      FEATURE-RawHtml.md
+  ✓ PASS        2ab0cdcb-21a8-5aab-901d-879eec201b44  inl-010                      FEATURE-RawHtml.md
+  ✓ PASS        14cec837-1ca9-54e0-a830-dedf48c71ed7  inl-010                      FEATURE-RawHtml.md
+  ✓ PASS        58d237cf-6537-591b-b2c4-25bd31e457f4  inl-010                      FEATURE-RawHtml.md
+  ✓ PASS        1e5719aa-2160-5530-930d-f48473498c21  inl-010                      FEATURE-RawHtml.md
+  ~ PREPASSED   5e7fb64e-9e1e-5537-bab9-093c367fc1f4  inl-010                      FEATURE-RawHtml.md
+  ✓ PASS        b19c08bc-d981-5919-877e-561efaf43ceb  inl-002                      FEATURE-BackslashEscapes.md
+  ✓ PASS        ebc97812-f10f-5b70-8d69-f8be9a67634d  inl-002                      FEATURE-BackslashEscapes.md
+  ✓ PASS        9f2c67a7-7604-51e4-bdae-d5f052496f90  inl-002                      FEATURE-BackslashEscapes.md
+  ✓ PASS        b9e5b41c-2fd8-534a-ab55-d3bd42196245  inl-002                      FEATURE-BackslashEscapes.md
+  ✓ PASS        2e25617b-b2a5-522b-92d5-9d15c304970e  inl-002                      FEATURE-BackslashEscapes.md
+  ✓ PASS        dd0a43b6-3482-59e5-b2d6-8fbd5a986c66  leaf-indented-code           FEATURE-IndentedCode.md
+  ✓ PASS        abeed588-0dfd-5bcf-a3e6-9b06fcba649d  leaf-indented-code           FEATURE-IndentedCode.md
+  ✓ PASS        f4bc2f7b-4a60-5561-8659-10c811937d26  leaf-indented-code           FEATURE-IndentedCode.md
+  ✓ PASS        02c59b42-b402-5390-b49b-d5816a2b3d60  leaf-indented-code           FEATURE-IndentedCode.md
+  ~ PREPASSED   9bca3db6-4d49-5524-a3de-81a41f8f1bbd  leaf-indented-code           FEATURE-IndentedCode.md
+  ✓ PASS        02a8a4c5-1e25-5fb7-be41-8cc69c115d8a  leaf-indented-code           FEATURE-IndentedCode.md
+  ✓ PASS        c298f81d-71f6-579d-8a10-f2e895755047  leaf-indented-code           FEATURE-IndentedCode.md
+  ✓ PASS        9552d3ba-653d-53ed-9516-7e0d92930367  leaf-indented-code           FEATURE-IndentedCode.md
+  ✓ PASS        507f732a-3f41-5f1d-ab05-30893c6bd9a5  leaf-indented-code           FEATURE-IndentedCode.md
+  ✓ PASS        1e65ce0b-2549-5788-b15a-26e51c4f0f78  leaf-html-blocks             FEATURE-HtmlBlocks.md
+  ✓ PASS        deca9a7b-736c-5878-8abc-b4677cbaef71  leaf-html-blocks             FEATURE-HtmlBlocks.md
+  ✓ PASS        ba1a7ea3-9d55-563a-aeb9-d56eadc18fc5  leaf-html-blocks             FEATURE-HtmlBlocks.md
+  ✓ PASS        0fa5f2e3-f67a-5371-9871-6309cbf8d18c  leaf-html-blocks             FEATURE-HtmlBlocks.md
+  ✓ PASS        a8062488-a3c2-508e-a6ac-d028bceee5e0  leaf-html-blocks             FEATURE-HtmlBlocks.md
+  ✓ PASS        1cbd1efb-5f7d-53e4-b0eb-106fa88c3a64  leaf-html-blocks             FEATURE-HtmlBlocks.md
+  ✓ PASS        e6082f85-ef88-5d77-8d04-019c36c807e4  leaf-html-blocks             FEATURE-HtmlBlocks.md
+  ✓ PASS        310c6dd7-1e85-5f21-a7ad-ed82ec44e42d  leaf-html-blocks             FEATURE-HtmlBlocks.md
+  ✓ PASS        06c2df35-8bfa-515c-bef6-d9318a8f9b9e  leaf-html-blocks             FEATURE-HtmlBlocks.md
+  ✓ PASS        25f09f01-d923-54f7-a7c1-24af1367d4d1  leaf-html-blocks             FEATURE-HtmlBlocks.md
+  ✓ PASS        0fd84c75-42e0-5610-b563-9800fde4ff5b  leaf-html-blocks             FEATURE-HtmlBlocks.md
+  ✓ PASS        4831ebd0-3e7b-568d-a1b1-39afd6131f35  leaf-html-blocks             FEATURE-HtmlBlocks.md
+  ✓ PASS        cc9d147e-744a-5ed5-8789-381586939c7c  leaf-html-blocks             FEATURE-HtmlBlocks.md
+  ✓ PASS        e37f5b15-f5a0-565c-ada7-8a08ead73b72  leaf-html-blocks             FEATURE-HtmlBlocks.md
+  ✓ PASS        b26d04f3-fffc-5651-94c2-c87bfdd9b503  leaf-html-blocks             FEATURE-HtmlBlocks.md
+  ✓ PASS        452c2a35-0c9f-5aac-b24b-7237d3f980c4  leaf-html-blocks             FEATURE-HtmlBlocks.md
+  ✓ PASS        2c4bed33-96ec-5e92-9204-1b5002f4fce1  leaf-html-blocks             FEATURE-HtmlBlocks.md
+  ✓ PASS        46b48697-8b01-5713-b36e-c74f7a92e6e6  leaf-html-blocks             FEATURE-HtmlBlocks.md
+  ✓ PASS        4d029ea2-6989-5555-9887-0031552483c1  leaf-html-blocks             FEATURE-HtmlBlocks.md
+  ✓ PASS        26228e39-51ed-5f40-97ef-93e60772e1cb  leaf-html-blocks             FEATURE-HtmlBlocks.md
+  ✓ PASS        0522b1c9-a1ce-5bd5-9f49-0c2ad29a47c9  leaf-html-blocks             FEATURE-HtmlBlocks.md
+  ✓ PASS        56a93f1f-e37f-5692-a5bf-7561ceabee93  leaf-html-blocks             FEATURE-HtmlBlocks.md
+  ✓ PASS        840847ea-6801-5a7f-9307-0f6d33ee5798  leaf-html-blocks             FEATURE-HtmlBlocks.md
+  ✓ PASS        e254e847-abdf-5b00-9aec-2443d14cdbf4  leaf-html-blocks             FEATURE-HtmlBlocks.md
+  ✓ PASS        9daa7f58-103b-57d7-8a0e-d024d4286d64  leaf-html-blocks             FEATURE-HtmlBlocks.md
+  ✓ PASS        0a1a2fbc-166b-5698-a3ae-8021ea17ea82  leaf-html-blocks             FEATURE-HtmlBlocks.md
+  ✓ PASS        4987fd87-189b-5724-af07-cfbed0558337  leaf-html-blocks             FEATURE-HtmlBlocks.md
+  ✓ PASS        c4a65d14-27b5-51bf-b519-674556a6afe1  leaf-html-blocks             FEATURE-HtmlBlocks.md
+  ✓ PASS        eb84549b-b63c-52d1-acf0-2596615b3515  leaf-html-blocks             FEATURE-HtmlBlocks.md
+  ✓ PASS        c5094088-b133-5760-9cc4-b1d392e81cbe  leaf-html-blocks             FEATURE-HtmlBlocks.md
+  ✓ PASS        e537dac3-bb91-549f-ae2a-6bc214ec038b  leaf-html-blocks             FEATURE-HtmlBlocks.md
+  ✓ PASS        5c87b601-335c-5684-9d26-7e377a6e609a  cont-blockquote              FEATURE-BlockQuotes.md
+  ✓ PASS        adff2ff2-635d-5a91-9db9-2d8d6d186748  cont-blockquote              FEATURE-BlockQuotes.md
+  ✓ PASS        132cd883-bee6-547f-a4a9-1c885e3aac86  cont-blockquote              FEATURE-BlockQuotes.md
+  ~ PREPASSED   95dc590f-79d8-5951-8868-03bdc3d74003  cont-blockquote              FEATURE-BlockQuotes.md
+  ✓ PASS        be259391-d53f-5ad7-94e9-6fe003a7794a  cont-blockquote              FEATURE-BlockQuotes.md
+  ✓ PASS        4764a8df-f68d-5e41-9956-569f26188cfd  cont-blockquote              FEATURE-BlockQuotes.md
+  ✓ PASS        b5ce743d-1400-517f-b95f-0e4fbc360a32  cont-blockquote              FEATURE-BlockQuotes.md
+  ✓ PASS        1b83284c-3b7e-5257-ac82-2fb8646e9b30  cont-blockquote              FEATURE-BlockQuotes.md
+  ✓ PASS        d3efdde0-21a7-59c7-b6d1-6d46f6d39f86  cont-blockquote              FEATURE-BlockQuotes.md
+  ✓ PASS        6c3cb366-0f0c-5169-b7e8-635c53d64af0  cont-blockquote              FEATURE-BlockQuotes.md
+  ✓ PASS        5aae967f-638c-5281-a5b0-0d24b87e079a  cont-blockquote              FEATURE-BlockQuotes.md
+  ✓ PASS        dda8a572-9915-52dc-8052-33b10ee68f21  cont-blockquote              FEATURE-BlockQuotes.md
+  ✓ PASS        47d81620-5ec3-587a-bc76-2bf5027dc6b3  cont-blockquote              FEATURE-BlockQuotes.md
+  ✓ PASS        4facc86b-9bd3-5f77-aa0e-b15689b0a535  cont-blockquote              FEATURE-BlockQuotes.md
+  ✓ PASS        6589c2cf-f45d-541d-9661-5177572ed337  cont-blockquote              FEATURE-BlockQuotes.md
+  ✓ PASS        797dcf41-c402-520f-8a48-3465be3ddbe8  cont-blockquote              FEATURE-BlockQuotes.md
+  ✓ PASS        b859ee69-14fa-570d-8e6b-6cc822dd7175  cont-blockquote              FEATURE-BlockQuotes.md
+  ✓ PASS        60f30ba0-4024-5312-9a89-a8ccaedb9e7f  cont-blockquote              FEATURE-BlockQuotes.md
+  ✓ PASS        4386ac43-6b6c-542d-bca3-1aceed8c10dc  cont-blockquote              FEATURE-BlockQuotes.md
+  ✓ PASS        5ed4ef22-9fb0-57aa-98b3-3774a7c9b450  cont-blockquote              FEATURE-BlockQuotes.md
+  ✓ PASS        191c0450-0dd2-583e-9eb9-4157f0d10792  cont-blockquote              FEATURE-BlockQuotes.md
+  ✓ PASS        b3c061cb-d32b-5bfb-87de-9706c1fec75a  cont-blockquote              FEATURE-BlockQuotes.md
+  ✓ PASS        c495d93a-686f-59fd-9192-572193e05865  cont-blockquote              FEATURE-BlockQuotes.md
+  ✓ PASS        98a73858-4386-5f9f-9bf0-11d30fba3a5b  cont-blockquote              FEATURE-BlockQuotes.md
+  ~ PREPASSED   562cbbfe-ab1a-581b-8bc6-80dbae58bd35  inl-001                      FEATURE-InlineText.md
+  ~ PREPASSED   34fff605-dba7-5f4f-b68e-1829c76000f3  inl-001                      FEATURE-InlineText.md
+  ~ PREPASSED   b8009821-6966-59db-9a5b-7134ab59a079  inl-001                      FEATURE-InlineText.md
+  ~ PREPASSED   3975b604-8fcf-51a7-9de0-68ad4d54ae49  inl-001                      FEATURE-InlineText.md
+  ~ PREPASSED   45e7450b-df46-5574-8b95-37f0be9e85eb  inl-001                      FEATURE-InlineText.md
+  ✓ PASS        0c3276cb-b727-5e2c-a3b1-146df6a379bc  leaf-fenced                  FEATURE-FencedCode.md
+  ✓ PASS        8b5d76cf-f312-5b72-b43a-5cd57916a802  leaf-fenced                  FEATURE-FencedCode.md
+  ✓ PASS        09a8e749-e65e-5ea5-a00e-220753e9e5b4  leaf-fenced                  FEATURE-FencedCode.md
+  ✓ PASS        fa14fcd9-0ba6-534f-967e-7a0ad0485c94  leaf-fenced                  FEATURE-FencedCode.md
+  ✓ PASS        8b6c83df-bb53-5885-85b2-bea1f38a6c4f  leaf-fenced                  FEATURE-FencedCode.md
+  ✓ PASS        48778db0-1390-5bce-97ab-5c7a8590e680  leaf-fenced                  FEATURE-FencedCode.md
+  ✓ PASS        6cc5262b-395c-550b-bf68-0d0d419bcd08  leaf-fenced                  FEATURE-FencedCode.md
+  ✓ PASS        60ccdb2b-7059-559b-9675-6c69a472dbce  leaf-fenced                  FEATURE-FencedCode.md
+  ✓ PASS        5e0e8352-0658-5448-a4c7-a565d534df17  leaf-fenced                  FEATURE-FencedCode.md
+  ✓ PASS        8a7d7d3d-7336-56f8-b814-5070b9fe3607  leaf-fenced                  FEATURE-FencedCode.md
+  ✓ PASS        51b06d7e-912b-57ed-8322-853810941040  leaf-fenced                  FEATURE-FencedCode.md
+  ✓ PASS        3c1910d5-1747-528a-988c-50d367cadc9b  leaf-fenced                  FEATURE-FencedCode.md
+  ✓ PASS        f6feb1b0-405d-5270-a570-07cf8891882e  leaf-fenced                  FEATURE-FencedCode.md
+  ✓ PASS        567fbf6c-9b09-5d29-8132-cc66ddf3bbfb  leaf-fenced                  FEATURE-FencedCode.md
+  ✓ PASS        02baa9e2-89a8-598a-9cd9-205c9330bf32  leaf-fenced                  FEATURE-FencedCode.md
+  ✓ PASS        d621799c-15fe-5553-b308-c8ae50a57884  leaf-fenced                  FEATURE-FencedCode.md
+  ✓ PASS        784fa34c-7c79-5ebb-aa5d-2e89e57b7f89  leaf-fenced                  FEATURE-FencedCode.md
+  ✓ PASS        a10a6b4c-0af5-55e8-83c8-a8ee0d2e60b4  leaf-fenced                  FEATURE-FencedCode.md
+  ✓ PASS        b70b0550-6af5-5672-8704-35b9ef09fd69  leaf-fenced                  FEATURE-FencedCode.md
+  ✓ PASS        b4de6bf0-b344-557f-9d92-4817e29a2a27  leaf-fenced                  FEATURE-FencedCode.md
+  ✓ PASS        66cc4211-3b00-5177-b861-a18fe558724f  leaf-fenced                  FEATURE-FencedCode.md
+  ✓ PASS        3acc4ff0-b83d-59e1-967f-37f12a7ef7d2  leaf-fenced                  FEATURE-FencedCode.md
+  ✓ PASS        569ba8c9-5450-5d5e-89e1-ce2c9489c7e3  leaf-fenced                  FEATURE-FencedCode.md
+  ✓ PASS        bdb4411d-e36c-529c-87cb-dd951af43e90  leaf-fenced                  FEATURE-FencedCode.md
+  ✓ PASS        68cc8820-0a7a-5457-a62d-1e7a06292872  leaf-fenced                  FEATURE-FencedCode.md
+  ✓ PASS        32629083-20c3-5754-a4b3-def871d9e799  leaf-fenced                  FEATURE-FencedCode.md
+  ✓ PASS        c245968f-6261-52dc-8699-02f6df5d9c21  cont-lists                   FEATURE-Lists.md
+  ✓ PASS        8a1128f5-9801-5619-ada2-484c3eaacfac  cont-lists                   FEATURE-Lists.md
+  ✓ PASS        aba991e9-3140-52ea-8259-1268943cb297  cont-lists                   FEATURE-Lists.md
+  ✓ PASS        9aba5b3f-4159-5051-a57d-7860248a9297  cont-lists                   FEATURE-Lists.md
+  ✓ PASS        3d5e6431-d079-57ca-9bb2-e43476a5a276  cont-lists                   FEATURE-Lists.md
+  ✓ PASS        729677a5-91ea-5a6c-bcef-e1bab614c236  cont-lists                   FEATURE-Lists.md
+  ✓ PASS        8425f83c-ceb7-5268-a3ba-9684caa1ce29  cont-lists                   FEATURE-Lists.md
+  ✓ PASS        cd4e6b8c-ca81-5dec-b470-af660e969a62  cont-lists                   FEATURE-Lists.md
+  ✓ PASS        ab2eab8a-fcce-5ef7-a765-dba8e0a6003b  cont-lists                   FEATURE-Lists.md
+  ✓ PASS        e2eb7104-f4ae-59ed-b537-1816142c4d26  cont-lists                   FEATURE-Lists.md
+  ✓ PASS        6f3ce413-de2d-5830-9a81-534fcd109e62  cont-lists                   FEATURE-Lists.md
+  ✓ PASS        9c214692-6032-59d6-a7b5-374d8c565839  cont-lists                   FEATURE-Lists.md
+  ✓ PASS        55e1b811-88ab-518f-a22c-e0cfce564e7c  cont-lists                   FEATURE-Lists.md
+  ✓ PASS        b2e99894-50b5-5903-8adc-6c6e27857d5f  cont-lists                   FEATURE-Lists.md
+  ✓ PASS        ba983c14-bf29-5aa7-98a2-42a13c98dc7d  cont-lists                   FEATURE-Lists.md
+  ✓ PASS        a236fbb2-ede4-521e-a7e2-9a61d7cd3322  cont-lists                   FEATURE-Lists.md
+  ✓ PASS        4813713d-9753-5020-8779-2ade6f86a5b0  cont-lists                   FEATURE-Lists.md
+  ✓ PASS        62bff596-3183-5e49-b0aa-86a42d343c9a  cont-lists                   FEATURE-Lists.md
+  ✓ PASS        f8289653-f919-59d2-91b8-f9830d2676df  cont-lists                   FEATURE-Lists.md
+  ✓ PASS        adbb837c-d3a2-5bb1-a1bb-dcc504fbfee5  cont-lists                   FEATURE-Lists.md
+  ✓ PASS        53d1d3f1-b23c-5f53-9f50-f9a2e1e293ec  cont-lists                   FEATURE-Lists.md
+  ✓ PASS        e5d5c8bd-cfb0-5287-b81a-00ffc5d1600b  cont-lists                   FEATURE-Lists.md
+  ✓ PASS        93af28cd-9c08-5b72-868f-a9e946864575  cont-lists                   FEATURE-Lists.md
+  ✓ PASS        dbda74da-0675-5630-920f-9df3a7987530  cont-lists                   FEATURE-Lists.md
+  ✓ PASS        e8196868-bba1-5ed8-8fb5-9f980e55e1b6  cont-lists                   FEATURE-Lists.md
+  ✓ PASS        eb3c52c8-e90d-5a14-b3d2-8ad258bf6bbb  cont-lists                   FEATURE-Lists.md
+  ✓ PASS        45cbef4c-2255-56ff-ab1f-6dd24b70b280  cont-list-items              FEATURE-ListItems.md
+  ✓ PASS        064cf7fb-7f6e-5be0-a01d-40dba637fbe5  cont-list-items              FEATURE-ListItems.md
+  ✓ PASS        4d3249f3-aa62-5887-9f94-d26da3a2d6ba  cont-list-items              FEATURE-ListItems.md
+  ✓ PASS        90b734f9-12f5-56b5-a17a-24628346c4d6  cont-list-items              FEATURE-ListItems.md
+  ✓ PASS        37d112fd-fdd1-5d3c-b111-4562ddd221d8  cont-list-items              FEATURE-ListItems.md
+  ✓ PASS        a8c4babd-1ff9-589c-9269-eafff0cc8391  cont-list-items              FEATURE-ListItems.md
+  ✓ PASS        b10813bc-58ef-51b7-aef6-a281a8f03a3f  cont-list-items              FEATURE-ListItems.md
+  ✓ PASS        2584c02d-36af-5235-a97e-f205da3ae549  cont-list-items              FEATURE-ListItems.md
+  ✓ PASS        b2b25353-dc11-53bd-8a28-1d28795a9284  cont-list-items              FEATURE-ListItems.md
+  ✓ PASS        7c6f4305-1514-5cdc-a802-0dc972ec8a12  cont-list-items              FEATURE-ListItems.md
+  ✓ PASS        5ca2acff-b222-5651-b7e5-5df6b6e5aa9b  cont-list-items              FEATURE-ListItems.md
+  ✓ PASS        00935c94-14e8-5977-8f2b-e51399445054  cont-list-items              FEATURE-ListItems.md
+  ✓ PASS        ae5a8f7b-bc96-51e3-beb8-1971f6000fbb  cont-list-items              FEATURE-ListItems.md
+  ✓ PASS        7c2784ab-4131-5ff9-a6b7-5861d5c13cd1  cont-list-items              FEATURE-ListItems.md
+  ✓ PASS        2ee3a307-0566-51c7-8d59-fc285a62c6b5  cont-list-items              FEATURE-ListItems.md
+  ✓ PASS        9a8a41ff-adab-5dbf-90c2-ef90dec00dac  cont-list-items              FEATURE-ListItems.md
+  ✓ PASS        0a1681e1-a0c5-5bb8-8b10-3614a0137584  cont-list-items              FEATURE-ListItems.md
+  ✓ PASS        9d3a89b9-0ff2-5ece-892b-372753c95ea6  cont-list-items              FEATURE-ListItems.md
+  ✓ PASS        e04ba5fc-990a-5ae2-a8c2-2f51ee2a2bde  cont-list-items              FEATURE-ListItems.md
+  ✓ PASS        f5d03424-1535-5b26-acce-5c7a0f046fe8  cont-list-items              FEATURE-ListItems.md
+  ✓ PASS        eecd360a-d022-5a69-a77d-095886834022  cont-list-items              FEATURE-ListItems.md
+  ✓ PASS        c4406eb4-5d3d-5798-9e2d-0083e5b3a5c3  cont-list-items              FEATURE-ListItems.md
+  ✓ PASS        4e616822-0d4a-5ce1-9747-8807d8ff827e  cont-list-items              FEATURE-ListItems.md
+  ✓ PASS        9bca1f01-019d-5921-a396-32f1419bccce  leaf-setext                  FEATURE-SetextHeadings.md
+  ✓ PASS        6660396e-641a-561e-97c1-1dbf13dd1e1c  leaf-setext                  FEATURE-SetextHeadings.md
+  ~ PREPASSED   48e47ab0-5b01-5bfa-8d5b-709121d38dd4  leaf-setext                  FEATURE-SetextHeadings.md
+  ✓ PASS        299c5c23-2d07-5a3e-bf71-614d42032d06  leaf-setext                  FEATURE-SetextHeadings.md
+  ~ PREPASSED   d6404722-60fe-528e-b443-72f912fc0fa8  leaf-setext                  FEATURE-SetextHeadings.md
+  ~ PREPASSED   621bceb0-3f1a-5faf-81c8-0c978af1f257  leaf-setext                  FEATURE-SetextHeadings.md
+  ✓ PASS        501f9d9e-f5d6-5414-af73-c320e03ff14e  leaf-setext                  FEATURE-SetextHeadings.md
+  ~ PREPASSED   a1b2e9ec-34aa-593b-a6fa-4130dcf1201c  leaf-setext                  FEATURE-SetextHeadings.md
+  ~ PREPASSED   8fe7ad2f-0d4f-5d5d-9f71-49e4747018c6  leaf-setext                  FEATURE-SetextHeadings.md
+  ~ PREPASSED   f495b37b-bd20-52f2-857a-7b62b6d6f937  leaf-setext                  FEATURE-SetextHeadings.md
+  ✓ PASS        ce942ac2-b8c7-5e81-8cdb-ec38ceb78cfd  leaf-setext                  FEATURE-SetextHeadings.md
+  ✓ PASS        dceade65-c8bb-58c1-87bc-8908015f9132  leaf-setext                  FEATURE-SetextHeadings.md
+  ~ PREPASSED   16dcf8ea-d33f-5d31-9e06-1c098003c842  leaf-setext                  FEATURE-SetextHeadings.md
+  ~ PREPASSED   2b19fa99-5ab2-5265-a0b4-497b0ee9878d  leaf-setext                  FEATURE-SetextHeadings.md
+  ~ PREPASSED   3cb0a432-a678-59c9-93a1-8e1f58f45709  leaf-setext                  FEATURE-SetextHeadings.md
+  ~ PREPASSED   b1291f06-0005-52f8-9993-8e5bc149cb6b  leaf-setext                  FEATURE-SetextHeadings.md
+  ~ PREPASSED   16e3cf00-e1cb-5cfa-b226-1976a23b677a  leaf-setext                  FEATURE-SetextHeadings.md
+  ✓ PASS        669b86e2-43e6-5540-a5ee-169acc75dade  leaf-setext                  FEATURE-SetextHeadings.md
+  ~ PREPASSED   d2354886-0c31-5c37-83cc-4dd1d5423dfa  leaf-setext                  FEATURE-SetextHeadings.md
+  ~ PREPASSED   6f4107e0-0dc1-530f-987c-a937b7e045e8  leaf-setext                  FEATURE-SetextHeadings.md
+
+  ~ PREPASSED   afc9c948-4b96-550a-92cc-df0679526547
+        intent: All examples of the setext headings section pass, including those using emphasis, code spans, raw HTML and escapes.
+        green at this block's baseline too, before its code existed — confirm the criterion exercises the story's work
+
+  ~ PREPASSED   1b7c1455-b3e2-588b-9b7f-749aacc0aa72
+        intent: Block structure takes precedence over inline structure, as the precedence section shows.
+        green at this block's baseline too, before its code existed — confirm the criterion exercises the story's work
+
+  ~ PREPASSED   5ca8ff1c-3ade-555f-9eeb-d847f825c7fb
+        intent: Inlines are parsed left to right, so a code span closes before a stray backtick is read.
+        green at this block's baseline too, before its code existed — confirm the criterion exercises the story's work
+
+  ~ PREPASSED   a1e8034c-5609-5c1e-acaf-3120bb4934aa
+        intent: Backslash escapes work in text, URLs, titles, labels and info strings, and not in code, autolinks or raw HTML.
+        green at this block's baseline too, before its code existed — confirm the criterion exercises the story's work
+
+  ~ PREPASSED   aba5dac0-2df1-5a5d-bfeb-21ec11bcc55d
+        intent: Entity and numeric character references decode in text, URLs, titles and info strings, and stay literal in code.
+        green at this block's baseline too, before its code existed — confirm the criterion exercises the story's work
+
+  ~ PREPASSED   20bcf4ba-2250-5533-bf57-01650ee08c46
+        intent: Code spans open and close on equal-length backtick strings, with the documented space stripping and line ending handling.
+        green at this block's baseline too, before its code existed — confirm the criterion exercises the story's work
+
+  ~ PREPASSED   5eb719bc-a60d-5f84-800b-e0abba4defc8
+        intent: Emphasis and strong emphasis follow the flanking-run rules and the delimiter-run algorithm.
+        green at this block's baseline too, before its code existed — confirm the criterion exercises the story's work
+
+  ~ PREPASSED   80dedeb3-bf79-5670-b833-33cdc290d7ad
+        intent: Inline links and full, collapsed and shortcut reference links resolve destinations, titles and labels correctly.
+        green at this block's baseline too, before its code existed — confirm the criterion exercises the story's work
+
+  ~ PREPASSED   57b13743-1e9f-57aa-ad4c-e4e75ae17efc
+        intent: Images render with plain-text alt content for inline, reference, collapsed and shortcut forms.
+        green at this block's baseline too, before its code existed — confirm the criterion exercises the story's work
+
+  ~ PREPASSED   acf61f3b-a4bd-5dac-bf8a-2fb2472fc74d
+        intent: URI and email autolinks are recognised, and malformed ones are left as escaped text.
+        green at this block's baseline too, before its code existed — confirm the criterion exercises the story's work
+
+  ~ PREPASSED   bfe39f29-1d7c-5655-bbad-bf6fe6bf34c8
+        intent: Valid inline HTML tags, comments, instructions, declarations and CDATA pass through, and invalid ones are escaped.
+        green at this block's baseline too, before its code existed — confirm the criterion exercises the story's work
+
+  ~ PREPASSED   d3de2cf2-f283-54cc-96a2-7d3ef0d67478
+        intent: Two trailing spaces or a backslash before a line ending give a hard break inside a block, but not at the block end or inside code and tags.
+        green at this block's baseline too, before its code existed — confirm the criterion exercises the story's work
+
+  ~ PREPASSED   229e74ab-d116-5c0b-bce2-f433cd3125f7
+        intent: Ordinary line endings become soft breaks, with spaces around them removed.
+        green at this block's baseline too, before its code existed — confirm the criterion exercises the story's work
+
+  ~ PREPASSED   85152e17-d6bd-553f-8c40-9228833f4fa9
+        intent: Characters with no special meaning, including non-ASCII letters and repeated spaces, pass through as plain text.
+        green at this block's baseline too, before its code existed — confirm the criterion exercises the story's work
+
+  ~ PREPASSED   ff543fc3-bd3d-5c68-9950-bb3395550b00
+        intent: Every HTML5 named entity in the standard library table, written as its own paragraph, renders as the decoded character.
+        green at this block's baseline too, before its code existed — confirm the criterion exercises the story's work
+
+  ~ PREPASSED   a39066bd-922c-53c5-9968-2ca3ba7cff33
+        intent: A URI containing a space is not an autolink (spec example 604).
+        green at this block's baseline too, before its code existed — confirm the criterion exercises the story's work
+
+  ~ PREPASSED   3fcb5c97-9cdc-5ae2-bdf5-48195204580e
+        intent: Backslash escapes do not work inside email autolinks, so the angle brackets are plain text (spec example 608).
+        green at this block's baseline too, before its code existed — confirm the criterion exercises the story's work
+
+  ~ PREPASSED   543a0637-bc46-51b6-9a02-daf9fa0a49b1
+        intent: Empty angle brackets are not an autolink (spec example 609).
+        green at this block's baseline too, before its code existed — confirm the criterion exercises the story's work
+
+  ~ PREPASSED   403d31ef-7640-5bc8-bb0e-36a32d51ab33
+        intent: Spaces inside the brackets prevent an autolink (spec example 610).
+        green at this block's baseline too, before its code existed — confirm the criterion exercises the story's work
+
+  ~ PREPASSED   f863c6c9-feee-53ae-b14a-f1636e3f0f2e
+        intent: A one-letter scheme is too short to be an autolink (spec example 611).
+        green at this block's baseline too, before its code existed — confirm the criterion exercises the story's work
+
+  ~ PREPASSED   57222fd5-fcd0-5da6-b258-077a9b903744
+        intent: A bare dotted name without a scheme or at-sign is not an autolink (spec example 612).
+        green at this block's baseline too, before its code existed — confirm the criterion exercises the story's work
+
+  ~ PREPASSED   19f1371c-6cff-59d5-8d2b-6552d9123066
+        intent: A URL without angle brackets is not linked (spec example 613).
+        green at this block's baseline too, before its code existed — confirm the criterion exercises the story's work
+
+  ~ PREPASSED   4b39dab0-2b86-5d33-b696-7318e8f2e1a1
+        intent: An email address without angle brackets is not linked (spec example 614).
+        green at this block's baseline too, before its code existed — confirm the criterion exercises the story's work
+
+  ~ PREPASSED   39ac679d-b934-578a-8c4c-48f1b94d5122
+        intent: An opening asterisk followed by whitespace does not open emphasis (spec example 353).
+        green at this block's baseline too, before its code existed — confirm the criterion exercises the story's work
+
+  ~ PREPASSED   70daab71-2b0d-5cc1-87b4-c02b2e7fee67
+        intent: An asterisk preceded by an alphanumeric and followed by punctuation is not left-flanking (spec example 354).
+        green at this block's baseline too, before its code existed — confirm the criterion exercises the story's work
+
+  ~ PREPASSED   16bd9db1-adb8-5298-8134-edd31d0e9784
+        intent: A Unicode non-breaking space counts as whitespace for flanking (spec example 355).
+        green at this block's baseline too, before its code existed — confirm the criterion exercises the story's work
+
+  ~ PREPASSED   f2f84803-667c-54c8-9112-29fc4e79242b
+        intent: Unicode symbols count as punctuation for flanking (spec example 356).
+        green at this block's baseline too, before its code existed — confirm the criterion exercises the story's work
+
+  ~ PREPASSED   eea0e9ea-7943-51d3-ad1c-c1a4f465cbfc
+        intent: Underscore emphasis is not allowed inside words (spec example 362).
+        green at this block's baseline too, before its code existed — confirm the criterion exercises the story's work
+
+  ~ PREPASSED   c19bd58b-f728-5fc5-a9f6-f4ed10ceefad
+        intent: Underscore intraword rule applies to non-ASCII letters (spec example 364).
+        green at this block's baseline too, before its code existed — confirm the criterion exercises the story's work
+
+  ~ PREPASSED   1e96e95d-44d0-5e17-a73f-1a0c448a935e
+        intent: Raw HTML binds more tightly than emphasis, so an asterisk in an attribute value is not a delimiter (spec example 477).
+        green at this block's baseline too, before its code existed — confirm the criterion exercises the story's work
+
+  ~ PREPASSED   5c5176dc-dc51-5860-9c36-cd54df75d631
+        intent: An autolink binds more tightly than emphasis, so asterisks inside its URI are not delimiters (spec example 482).
+        green at this block's baseline too, before its code existed — confirm the criterion exercises the story's work
+
+  ~ PREPASSED   f3030e49-e063-5817-a764-6d8bfc709582
+        intent: A destination containing a bare space is not a link, but the same destination in angle brackets is handled by the following example.
+        green at this block's baseline too, before its code existed — confirm the criterion exercises the story's work
+
+  ~ PREPASSED   ef05cb2d-830e-5421-80b1-a30180a937ea
+        intent: A code span binds more tightly than link brackets, so a link-looking sequence inside backticks stays code.
+        green at this block's baseline too, before its code existed — confirm the criterion exercises the story's work
+
+  ~ PREPASSED   3a421c14-4a92-5795-bb2c-48d931813a0a
+        intent: Plus signs are the wrong character and stay a paragraph (Thematic breaks example 44).
+        green at this block's baseline too, before its code existed — confirm the criterion exercises the story's work
+
+  ~ PREPASSED   8a2fc1f3-0357-584e-8b15-0d0c35b7978b
+        intent: Equals signs are the wrong character and stay a paragraph (Thematic breaks example 45).
+        green at this block's baseline too, before its code existed — confirm the criterion exercises the story's work
+
+  ~ PREPASSED   4f768366-c0c5-5eae-821f-b988fe4a70c8
+        intent: Two-character runs are not enough for a break (Thematic breaks example 46).
+        green at this block's baseline too, before its code existed — confirm the criterion exercises the story's work
+
+  ~ PREPASSED   cc9eb672-57f9-5cd9-88ee-6298902918f4
+        intent: Four-space-indented asterisks after a paragraph line are paragraph continuation, not a break (Thematic breaks example 49).
+        green at this block's baseline too, before its code existed — confirm the criterion exercises the story's work
+
+  ~ PREPASSED   d56695a1-9604-5c48-bed1-e43ec0b8380e
+        intent: Any other character on the line prevents a break and leaves paragraphs (Thematic breaks example 55).
+        green at this block's baseline too, before its code existed — confirm the criterion exercises the story's work
+
+  ~ PREPASSED   37b56381-5d7c-53e0-9f28-50608e577c3b
+        intent: An escaped exclamation mark leaves a literal bang in front of an ordinary reference link.
+        green at this block's baseline too, before its code existed — confirm the criterion exercises the story's work
+
+  ~ PREPASSED   45bc5850-9e87-507a-87e3-22afae5eba85
+        intent: A line ending with trailing spaces inside a code span is treated as a space, not a hard break.
+        green at this block's baseline too, before its code existed — confirm the criterion exercises the story's work
+
+  ~ PREPASSED   7a9840f2-55aa-5573-884d-6a2700414a3e
+        intent: A trailing backslash inside a code span stays literal and does not break the line.
+        green at this block's baseline too, before its code existed — confirm the criterion exercises the story's work
+
+  ~ PREPASSED   3f6c4e68-6d54-52c7-8ded-7044ab568064
+        intent: Trailing spaces inside a raw HTML tag spanning two lines do not create a hard break.
+        green at this block's baseline too, before its code existed — confirm the criterion exercises the story's work
+
+  ~ PREPASSED   47daa2f3-c403-5d45-a326-2d321143ca73
+        intent: A backslash inside a raw HTML tag spanning two lines is kept verbatim and does not create a hard break.
+        green at this block's baseline too, before its code existed — confirm the criterion exercises the story's work
+
+  ~ PREPASSED   57c41ef1-5b81-5d9a-8c9e-bcc0f3367176
+        intent: A backslash at the very end of a paragraph stays a literal backslash.
+        green at this block's baseline too, before its code existed — confirm the criterion exercises the story's work
+
+  ~ PREPASSED   666991d0-f192-5962-990d-a1d4f62538f0
+        intent: Trailing spaces at the very end of a paragraph are stripped without producing a break.
+        green at this block's baseline too, before its code existed — confirm the criterion exercises the story's work
+
+  ~ PREPASSED   549296e7-a0dd-571a-8324-f56422b7c246
+        intent: A backslash at the end of an ATX heading stays literal.
+        green at this block's baseline too, before its code existed — confirm the criterion exercises the story's work
+
+  ~ PREPASSED   8bbe1889-87b3-5914-88de-31130b2a693f
+        intent: Trailing spaces at the end of an ATX heading are stripped without producing a break.
+        green at this block's baseline too, before its code existed — confirm the criterion exercises the story's work
+
+  ~ PREPASSED   0db0d58e-dc6e-5ede-843d-7347091f89b2
+        intent: Seven hash characters are not a heading (ATX headings example 63).
+        green at this block's baseline too, before its code existed — confirm the criterion exercises the story's work
+
+  ~ PREPASSED   8e464916-d7a8-5fa0-8c42-b356122d54df
+        intent: A hash without a following space is not a heading (ATX headings example 64).
+        green at this block's baseline too, before its code existed — confirm the criterion exercises the story's work
+
+  ~ PREPASSED   f9984bf5-cd38-510b-b2a2-ee9a64008b28
+        intent: A four-space-indented hash line after a paragraph line is paragraph continuation (ATX headings example 70).
+        green at this block's baseline too, before its code existed — confirm the criterion exercises the story's work
+
+  ~ PREPASSED   4cde857a-cf8f-59d6-a6f1-551a5fce0289
+        intent: An opening backtick string with no equal-length closer is literal text (spec example 349).
+        green at this block's baseline too, before its code existed — confirm the criterion exercises the story's work
+
+  ~ PREPASSED   d8d049db-b482-52f5-95b7-4a02dce2785b
+        intent: A lone backtick with no closer stays literal (spec example 350).
+        green at this block's baseline too, before its code existed — confirm the criterion exercises the story's work
+
+  ~ PREPASSED   c5f0ae75-8d4d-51a7-a120-aaacce14b12f
+        intent: The completed parser passes the entire supplied conformance suite when run through the supplied scoring script.
+        green at this block's baseline too, before its code existed — confirm the criterion exercises the story's work
+
+  ~ PREPASSED   54bf8128-4592-537e-80d0-4706d327951f
+        intent: Every U+0000 in the input becomes U+FFFD and no other character changes.
+        green at this block's baseline too, before its code existed — confirm the criterion exercises the story's work
+
+  ~ PREPASSED   1cae01b8-acf9-5e50-b457-efeb00087b93
+        intent: LF, CR, and CRLF each end a line, and the lines come back without their endings.
+        green at this block's baseline too, before its code existed — confirm the criterion exercises the story's work
+
+  ~ PREPASSED   ba66e83a-4de5-5f33-b235-67a6f9be232c
+        intent: Empty standard input produces empty standard output and exit status 0.
+        green at this block's baseline too, before its code existed — confirm the criterion exercises the story's work
+
+  ~ PREPASSED   2ccfe8c9-8d73-55c6-b971-be2a1816d497
+        intent: Valid UTF-8 input including a non-ASCII character is accepted and yields UTF-8 output with exit status 0.
+        green at this block's baseline too, before its code existed — confirm the criterion exercises the story's work
+
+  ~ PREPASSED   34092ccf-8500-51a8-a516-7d0d9dbc3578
+        intent: Input containing a NUL byte is processed successfully with exit status 0.
+        green at this block's baseline too, before its code existed — confirm the criterion exercises the story's work
+
+  ~ PREPASSED   8adc9c18-9830-594b-ae35-912be6326e99
+        intent: Every example in the Tabs section renders correctly, including tabs in code blocks, block quotes, list items and headings.
+        green at this block's baseline too, before its code existed — confirm the criterion exercises the story's work
+
+  ~ PREPASSED   1a05b803-d9f5-5146-b83a-809a92ee95d1
+        intent: Every example in the ATX headings section renders correctly, including inline content in headings and closing sequences.
+        green at this block's baseline too, before its code existed — confirm the criterion exercises the story's work
+
+  ~ PREPASSED   106c8bb5-0550-5f00-ab95-6d5ce0069822
+        intent: Every example in the Paragraphs section renders correctly, including indentation and hard breaks inside paragraphs.
+        green at this block's baseline too, before its code existed — confirm the criterion exercises the story's work
+
+  ~ PREPASSED   7f6d07e8-cbc1-5d5e-b817-4b8ff03b1a5f
+        intent: Every example in the Blank lines section renders correctly, including leading and trailing blank lines being ignored.
+        green at this block's baseline too, before its code existed — confirm the criterion exercises the story's work
+
+  ~ PREPASSED   1c52cd6f-71d4-59b1-9165-4dc4df40b67c
+        intent: Every example in the Block quotes section renders correctly, including lazy continuation and nesting.
+        green at this block's baseline too, before its code existed — confirm the criterion exercises the story's work
+
+  ~ PREPASSED   64780d72-c16a-536c-b608-87794ed7588a
+        intent: Every example in the Lists section renders correctly, including list types, start numbers and tight versus loose rendering.
+        green at this block's baseline too, before its code existed — confirm the criterion exercises the story's work
+
+  ~ PREPASSED   8193d427-0a4f-5ad4-a022-11686b669ecd
+        intent: Every example in the HTML blocks section renders correctly across all seven start and end condition kinds, including inline content after blocks end.
+        green at this block's baseline too, before its code existed — confirm the criterion exercises the story's work
+
+  ~ PREPASSED   3620be65-a543-5fd7-a0d6-71d4d54feae7
+        intent: Example 199 of the Link reference definitions section renders as the specification states; a title with a blank line is not a definition.
+        green at this block's baseline too, before its code existed — confirm the criterion exercises the story's work
+
+  ~ PREPASSED   3dfa8098-f3ef-5892-8690-fb3d8a380dfd
+        intent: Example 201 of the Link reference definitions section renders as the specification states; the destination cannot be omitted.
+        green at this block's baseline too, before its code existed — confirm the criterion exercises the story's work
+
+  ~ PREPASSED   416e9888-0603-5c49-9e30-01334b357738
+        intent: Example 211 of the Link reference definitions section renders as the specification states; trailing characters after the title void the definition.
+        green at this block's baseline too, before its code existed — confirm the criterion exercises the story's work
+
+  ~ PREPASSED   dd82d867-ef37-5b4f-be12-f3e632b42fc6
+        intent: Example 215 of the Link reference definitions section renders as the specification states; a definition cannot interrupt a paragraph.
+        green at this block's baseline too, before its code existed — confirm the criterion exercises the story's work
+
+  ~ PREPASSED   32f9826d-f524-59c2-b514-bd26418c1e53
+        intent: Tag names must start with a letter, so numeric or underscore names stay text (spec example 620).
+        green at this block's baseline too, before its code existed — confirm the criterion exercises the story's work
+
+  ~ PREPASSED   72ffa863-3914-5392-a7e0-97669a6ce94a
+        intent: An illegal attribute name makes the tag text, not HTML (spec example 621).
+        green at this block's baseline too, before its code existed — confirm the criterion exercises the story's work
+
+  ~ PREPASSED   cc4c5fea-1679-5750-bb2e-028cfd644812
+        intent: Illegal attribute values make tags text (spec example 622).
+        green at this block's baseline too, before its code existed — confirm the criterion exercises the story's work
+
+  ~ PREPASSED   d15f7364-a3db-5141-9b0e-c9f3124c63ec
+        intent: Illegal whitespace in tags makes them text (spec example 623).
+        green at this block's baseline too, before its code existed — confirm the criterion exercises the story's work
+
+  ~ PREPASSED   35be017d-a2b0-5cd6-84e3-bbe3146445b9
+        intent: Missing whitespace between attributes makes the tag text (spec example 624).
+        green at this block's baseline too, before its code existed — confirm the criterion exercises the story's work
+
+  ~ PREPASSED   b1a064ec-1bf0-515f-b995-8f344530080f
+        intent: A closing tag with attributes is not valid HTML and stays text (spec example 626).
+        green at this block's baseline too, before its code existed — confirm the criterion exercises the story's work
+
+  ~ PREPASSED   5e7fb64e-9e1e-5537-bab9-093c367fc1f4
+        intent: A backslash cannot escape the closing quote of an attribute value, so the tag is text (spec example 634).
+        green at this block's baseline too, before its code existed — confirm the criterion exercises the story's work
+
+  ~ PREPASSED   9bca3db6-4d49-5524-a3de-81a41f8f1bbd
+        intent: Example 113 of the Indented code blocks section renders as the specification states; indented code cannot interrupt a paragraph.
+        green at this block's baseline too, before its code existed — confirm the criterion exercises the story's work
+
+  ~ PREPASSED   95dc590f-79d8-5951-8868-03bdc3d74003
+        intent: Example 233 of the Block quotes section renders as the specification states; four spaces of indentation give code, not a quote.
+        green at this block's baseline too, before its code existed — confirm the criterion exercises the story's work
+
+  ~ PREPASSED   562cbbfe-ab1a-581b-8bc6-80dbae58bd35
+        intent: A plain line ending inside a paragraph is kept as a line ending (spec example 651).
+        green at this block's baseline too, before its code existed — confirm the criterion exercises the story's work
+
+  ~ PREPASSED   34fff605-dba7-5f4f-b68e-1829c76000f3
+        intent: Spaces at the end of a line and at the start of the next line are removed around a soft break (spec example 652).
+        green at this block's baseline too, before its code existed — confirm the criterion exercises the story's work
+
+  ~ PREPASSED   b8009821-6966-59db-9a5b-7134ab59a079
+        intent: Ordinary punctuation without markdown meaning is passed through as text (spec example 653).
+        green at this block's baseline too, before its code existed — confirm the criterion exercises the story's work
+
+  ~ PREPASSED   3975b604-8fcf-51a7-9de0-68ad4d54ae49
+        intent: Non-ASCII text is preserved in paragraph output (spec example 654).
+        green at this block's baseline too, before its code existed — confirm the criterion exercises the story's work
+
+  ~ PREPASSED   45e7450b-df46-5574-8b95-37f0be9e85eb
+        intent: Internal runs of spaces inside a line are preserved verbatim (spec example 655).
+        green at this block's baseline too, before its code existed — confirm the criterion exercises the story's work
+
+  ~ PREPASSED   48e47ab0-5b01-5bfa-8d5b-709121d38dd4
+        intent: Four spaces of indentation on the content line makes indented code, and the following dashes are a thematic break.
+        green at this block's baseline too, before its code existed — confirm the criterion exercises the story's work
+
+  ~ PREPASSED   d6404722-60fe-528e-b443-72f912fc0fa8
+        intent: An underline indented four spaces is paragraph continuation text, not an underline.
+        green at this block's baseline too, before its code existed — confirm the criterion exercises the story's work
+
+  ~ PREPASSED   621bceb0-3f1a-5faf-81c8-0c978af1f257
+        intent: An underline with internal spaces is not an underline, so the text stays a paragraph or becomes a thematic break.
+        green at this block's baseline too, before its code existed — confirm the criterion exercises the story's work
+
+  ~ PREPASSED   a1b2e9ec-34aa-593b-a6fa-4130dcf1201c
+        intent: A dash underline after a block quote line is not a lazy continuation, so it becomes a thematic break outside the quote.
+        green at this block's baseline too, before its code existed — confirm the criterion exercises the story's work
+
+  ~ PREPASSED   8fe7ad2f-0d4f-5d5d-9f71-49e4747018c6
+        intent: An equals underline cannot be a lazy continuation line in a block quote and stays paragraph text.
+        green at this block's baseline too, before its code existed — confirm the criterion exercises the story's work
+
+  ~ PREPASSED   f495b37b-bd20-52f2-857a-7b62b6d6f937
+        intent: A dash line after a list item is a thematic break, not a setext underline for the item's paragraph.
+        green at this block's baseline too, before its code existed — confirm the criterion exercises the story's work
+
+  ~ PREPASSED   16dcf8ea-d33f-5d31-9e06-1c098003c842
+        intent: A setext heading cannot be empty, so an underline after a blank line is paragraph text.
+        green at this block's baseline too, before its code existed — confirm the criterion exercises the story's work
+
+  ~ PREPASSED   2b19fa99-5ab2-5265-a0b4-497b0ee9878d
+        intent: Dash lines that follow a thematic break are themselves thematic breaks.
+        green at this block's baseline too, before its code existed — confirm the criterion exercises the story's work
+
+  ~ PREPASSED   3cb0a432-a678-59c9-93a1-8e1f58f45709
+        intent: A list item followed by a long dash line gives a list and a thematic break.
+        green at this block's baseline too, before its code existed — confirm the criterion exercises the story's work
+
+  ~ PREPASSED   b1291f06-0005-52f8-9993-8e5bc149cb6b
+        intent: An indented code block followed by dashes gives code and a thematic break, not a heading.
+        green at this block's baseline too, before its code existed — confirm the criterion exercises the story's work
+
+  ~ PREPASSED   16e3cf00-e1cb-5cfa-b226-1976a23b677a
+        intent: A block quote followed by a long dash line gives a quote and a thematic break.
+        green at this block's baseline too, before its code existed — confirm the criterion exercises the story's work
+
+  ~ PREPASSED   d2354886-0c31-5c37-83cc-4dd1d5423dfa
+        intent: A thematic break surrounded by blank lines separates two paragraphs instead of forming a heading.
+        green at this block's baseline too, before its code existed — confirm the criterion exercises the story's work
+
+  ~ PREPASSED   6f4107e0-0dc1-530f-987c-a937b7e045e8
+        intent: A thematic break written with asterisks cannot be a setext underline, so it splits the paragraph.
+        green at this block's baseline too, before its code existed — confirm the criterion exercises the story's work
+
+  Run `drydock score ac commonmark --full` for untruncated output per failure.
+
+
+  Proof coverage: 292 of 388 criteria are proof — green here, and observed red before the work that turned them green.
+    96 are not. Each names a story whose acceptance did not test it.
+
+    PREPASSED  afc9c948-4b96-550a-92cc-df0679526547  integration-inline-sections  FEATURE-InlineSectionsIntegration.md
+               green before its block built
+    PREPASSED  1b7c1455-b3e2-588b-9b7f-749aacc0aa72  integration-inline-sections  FEATURE-InlineSectionsIntegration.md
+               green before its block built
+    PREPASSED  5ca8ff1c-3ade-555f-9eeb-d847f825c7fb  integration-inline-sections  FEATURE-InlineSectionsIntegration.md
+               green before its block built
+    PREPASSED  a1e8034c-5609-5c1e-acaf-3120bb4934aa  integration-inline-sections  FEATURE-InlineSectionsIntegration.md
+               green before its block built
+    PREPASSED  aba5dac0-2df1-5a5d-bfeb-21ec11bcc55d  integration-inline-sections  FEATURE-InlineSectionsIntegration.md
+               green before its block built
+    PREPASSED  20bcf4ba-2250-5533-bf57-01650ee08c46  integration-inline-sections  FEATURE-InlineSectionsIntegration.md
+               green before its block built
+    PREPASSED  5eb719bc-a60d-5f84-800b-e0abba4defc8  integration-inline-sections  FEATURE-InlineSectionsIntegration.md
+               green before its block built
+    PREPASSED  80dedeb3-bf79-5670-b833-33cdc290d7ad  integration-inline-sections  FEATURE-InlineSectionsIntegration.md
+               green before its block built
+    PREPASSED  57b13743-1e9f-57aa-ad4c-e4e75ae17efc  integration-inline-sections  FEATURE-InlineSectionsIntegration.md
+               green before its block built
+    PREPASSED  acf61f3b-a4bd-5dac-bf8a-2fb2472fc74d  integration-inline-sections  FEATURE-InlineSectionsIntegration.md
+               green before its block built
+    PREPASSED  bfe39f29-1d7c-5655-bbad-bf6fe6bf34c8  integration-inline-sections  FEATURE-InlineSectionsIntegration.md
+               green before its block built
+    PREPASSED  d3de2cf2-f283-54cc-96a2-7d3ef0d67478  integration-inline-sections  FEATURE-InlineSectionsIntegration.md
+               green before its block built
+    PREPASSED  229e74ab-d116-5c0b-bce2-f433cd3125f7  integration-inline-sections  FEATURE-InlineSectionsIntegration.md
+               green before its block built
+    PREPASSED  85152e17-d6bd-553f-8c40-9228833f4fa9  integration-inline-sections  FEATURE-InlineSectionsIntegration.md
+               green before its block built
+    PREPASSED  ff543fc3-bd3d-5c68-9950-bb3395550b00  integration-inline-sections  FEATURE-InlineSectionsIntegration.md
+               green before its block built
+    PREPASSED  a39066bd-922c-53c5-9968-2ca3ba7cff33  inl-009  FEATURE-Autolinks.md
+               green before its block built
+    PREPASSED  3fcb5c97-9cdc-5ae2-bdf5-48195204580e  inl-009  FEATURE-Autolinks.md
+               green before its block built
+    PREPASSED  543a0637-bc46-51b6-9a02-daf9fa0a49b1  inl-009  FEATURE-Autolinks.md
+               green before its block built
+    PREPASSED  403d31ef-7640-5bc8-bb0e-36a32d51ab33  inl-009  FEATURE-Autolinks.md
+               green before its block built
+    PREPASSED  f863c6c9-feee-53ae-b14a-f1636e3f0f2e  inl-009  FEATURE-Autolinks.md
+               green before its block built
+    PREPASSED  57222fd5-fcd0-5da6-b258-077a9b903744  inl-009  FEATURE-Autolinks.md
+               green before its block built
+    PREPASSED  19f1371c-6cff-59d5-8d2b-6552d9123066  inl-009  FEATURE-Autolinks.md
+               green before its block built
+    PREPASSED  4b39dab0-2b86-5d33-b696-7318e8f2e1a1  inl-009  FEATURE-Autolinks.md
+               green before its block built
+    PREPASSED  39ac679d-b934-578a-8c4c-48f1b94d5122  inl-005  FEATURE-Emphasis.md
+               green before its block built
+    PREPASSED  70daab71-2b0d-5cc1-87b4-c02b2e7fee67  inl-005  FEATURE-Emphasis.md
+               green before its block built
+    PREPASSED  16bd9db1-adb8-5298-8134-edd31d0e9784  inl-005  FEATURE-Emphasis.md
+               green before its block built
+    PREPASSED  f2f84803-667c-54c8-9112-29fc4e79242b  inl-005  FEATURE-Emphasis.md
+               green before its block built
+    PREPASSED  eea0e9ea-7943-51d3-ad1c-c1a4f465cbfc  inl-005  FEATURE-Emphasis.md
+               green before its block built
+    PREPASSED  c19bd58b-f728-5fc5-a9f6-f4ed10ceefad  inl-005  FEATURE-Emphasis.md
+               green before its block built
+    PREPASSED  1e96e95d-44d0-5e17-a73f-1a0c448a935e  inl-005  FEATURE-Emphasis.md
+               green before its block built
+    PREPASSED  5c5176dc-dc51-5860-9c36-cd54df75d631  inl-005  FEATURE-Emphasis.md
+               green before its block built
+    PREPASSED  f3030e49-e063-5817-a764-6d8bfc709582  inl-006  FEATURE-InlineLinks.md
+               green before its block built
+    PREPASSED  ef05cb2d-830e-5421-80b1-a30180a937ea  inl-006  FEATURE-InlineLinks.md
+               green before its block built
+    PREPASSED  3a421c14-4a92-5795-bb2c-48d931813a0a  leaf-thematic  FEATURE-ThematicBreaks.md
+               green before its block built
+    PREPASSED  8a2fc1f3-0357-584e-8b15-0d0c35b7978b  leaf-thematic  FEATURE-ThematicBreaks.md
+               green before its block built
+    PREPASSED  4f768366-c0c5-5eae-821f-b988fe4a70c8  leaf-thematic  FEATURE-ThematicBreaks.md
+               green before its block built
+    PREPASSED  cc9eb672-57f9-5cd9-88ee-6298902918f4  leaf-thematic  FEATURE-ThematicBreaks.md
+               green before its block built
+    PREPASSED  d56695a1-9604-5c48-bed1-e43ec0b8380e  leaf-thematic  FEATURE-ThematicBreaks.md
+               green before its block built
+    PREPASSED  37b56381-5d7c-53e0-9f28-50608e577c3b  inl-008  FEATURE-Images.md
+               green before its block built
+    PREPASSED  45bc5850-9e87-507a-87e3-22afae5eba85  inl-011  FEATURE-HardBreaks.md
+               green before its block built
+    PREPASSED  7a9840f2-55aa-5573-884d-6a2700414a3e  inl-011  FEATURE-HardBreaks.md
+               green before its block built
+    PREPASSED  3f6c4e68-6d54-52c7-8ded-7044ab568064  inl-011  FEATURE-HardBreaks.md
+               green before its block built
+    PREPASSED  47daa2f3-c403-5d45-a326-2d321143ca73  inl-011  FEATURE-HardBreaks.md
+               green before its block built
+    PREPASSED  57c41ef1-5b81-5d9a-8c9e-bcc0f3367176  inl-011  FEATURE-HardBreaks.md
+               green before its block built
+    PREPASSED  666991d0-f192-5962-990d-a1d4f62538f0  inl-011  FEATURE-HardBreaks.md
+               green before its block built
+    PREPASSED  549296e7-a0dd-571a-8324-f56422b7c246  inl-011  FEATURE-HardBreaks.md
+               green before its block built
+    PREPASSED  8bbe1889-87b3-5914-88de-31130b2a693f  inl-011  FEATURE-HardBreaks.md
+               green before its block built
+    PREPASSED  0db0d58e-dc6e-5ede-843d-7347091f89b2  leaf-atx  FEATURE-AtxHeadings.md
+               green before its block built
+    PREPASSED  8e464916-d7a8-5fa0-8c42-b356122d54df  leaf-atx  FEATURE-AtxHeadings.md
+               green before its block built
+    PREPASSED  f9984bf5-cd38-510b-b2a2-ee9a64008b28  leaf-atx  FEATURE-AtxHeadings.md
+               green before its block built
+    PREPASSED  4cde857a-cf8f-59d6-a6f1-551a5fce0289  inl-004  FEATURE-CodeSpans.md
+               green before its block built
+    PREPASSED  d8d049db-b482-52f5-95b7-4a02dce2785b  inl-004  FEATURE-CodeSpans.md
+               green before its block built
+    PREPASSED  c5f0ae75-8d4d-51a7-a120-aaacce14b12f  verify-001  VERIFICATION.md
+               green before its block built
+    PREPASSED  54bf8128-4592-537e-80d0-4706d327951f  cli-001  FEATURE-Cli.md
+               green before its block built
+    PREPASSED  1cae01b8-acf9-5e50-b457-efeb00087b93  cli-001  FEATURE-Cli.md
+               green before its block built
+    PREPASSED  ba66e83a-4de5-5f33-b235-67a6f9be232c  cli-001  FEATURE-Cli.md
+               green before its block built
+    PREPASSED  2ccfe8c9-8d73-55c6-b971-be2a1816d497  cli-001  FEATURE-Cli.md
+               green before its block built
+    PREPASSED  34092ccf-8500-51a8-a516-7d0d9dbc3578  cli-001  FEATURE-Cli.md
+               green before its block built
+    PREPASSED  8adc9c18-9830-594b-ae35-912be6326e99  integration-block-sections  FEATURE-BlockSectionsIntegration.md
+               green before its block built
+    PREPASSED  1a05b803-d9f5-5146-b83a-809a92ee95d1  integration-block-sections  FEATURE-BlockSectionsIntegration.md
+               green before its block built
+    PREPASSED  106c8bb5-0550-5f00-ab95-6d5ce0069822  integration-block-sections  FEATURE-BlockSectionsIntegration.md
+               green before its block built
+    PREPASSED  7f6d07e8-cbc1-5d5e-b817-4b8ff03b1a5f  integration-block-sections  FEATURE-BlockSectionsIntegration.md
+               green before its block built
+    PREPASSED  1c52cd6f-71d4-59b1-9165-4dc4df40b67c  integration-block-sections  FEATURE-BlockSectionsIntegration.md
+               green before its block built
+    PREPASSED  64780d72-c16a-536c-b608-87794ed7588a  integration-block-sections  FEATURE-BlockSectionsIntegration.md
+               green before its block built
+    PREPASSED  8193d427-0a4f-5ad4-a022-11686b669ecd  integration-block-sections  FEATURE-BlockSectionsIntegration.md
+               green before its block built
+    PREPASSED  3620be65-a543-5fd7-a0d6-71d4d54feae7  leaf-linkref  FEATURE-LinkReferenceDefinitions.md
+               green before its block built
+    PREPASSED  3dfa8098-f3ef-5892-8690-fb3d8a380dfd  leaf-linkref  FEATURE-LinkReferenceDefinitions.md
+               green before its block built
+    PREPASSED  416e9888-0603-5c49-9e30-01334b357738  leaf-linkref  FEATURE-LinkReferenceDefinitions.md
+               green before its block built
+    PREPASSED  dd82d867-ef37-5b4f-be12-f3e632b42fc6  leaf-linkref  FEATURE-LinkReferenceDefinitions.md
+               green before its block built
+    PREPASSED  32f9826d-f524-59c2-b514-bd26418c1e53  inl-010  FEATURE-RawHtml.md
+               green before its block built
+    PREPASSED  72ffa863-3914-5392-a7e0-97669a6ce94a  inl-010  FEATURE-RawHtml.md
+               green before its block built
+    PREPASSED  cc4c5fea-1679-5750-bb2e-028cfd644812  inl-010  FEATURE-RawHtml.md
+               green before its block built
+    PREPASSED  d15f7364-a3db-5141-9b0e-c9f3124c63ec  inl-010  FEATURE-RawHtml.md
+               green before its block built
+    PREPASSED  35be017d-a2b0-5cd6-84e3-bbe3146445b9  inl-010  FEATURE-RawHtml.md
+               green before its block built
+    PREPASSED  b1a064ec-1bf0-515f-b995-8f344530080f  inl-010  FEATURE-RawHtml.md
+               green before its block built
+    PREPASSED  5e7fb64e-9e1e-5537-bab9-093c367fc1f4  inl-010  FEATURE-RawHtml.md
+               green before its block built
+    PREPASSED  9bca3db6-4d49-5524-a3de-81a41f8f1bbd  leaf-indented-code  FEATURE-IndentedCode.md
+               green before its block built
+    PREPASSED  95dc590f-79d8-5951-8868-03bdc3d74003  cont-blockquote  FEATURE-BlockQuotes.md
+               green before its block built
+    PREPASSED  562cbbfe-ab1a-581b-8bc6-80dbae58bd35  inl-001  FEATURE-InlineText.md
+               green before its block built
+    PREPASSED  34fff605-dba7-5f4f-b68e-1829c76000f3  inl-001  FEATURE-InlineText.md
+               green before its block built
+    PREPASSED  b8009821-6966-59db-9a5b-7134ab59a079  inl-001  FEATURE-InlineText.md
+               green before its block built
+    PREPASSED  3975b604-8fcf-51a7-9de0-68ad4d54ae49  inl-001  FEATURE-InlineText.md
+               green before its block built
+    PREPASSED  45e7450b-df46-5574-8b95-37f0be9e85eb  inl-001  FEATURE-InlineText.md
+               green before its block built
+    PREPASSED  48e47ab0-5b01-5bfa-8d5b-709121d38dd4  leaf-setext  FEATURE-SetextHeadings.md
+               green before its block built
+    PREPASSED  d6404722-60fe-528e-b443-72f912fc0fa8  leaf-setext  FEATURE-SetextHeadings.md
+               green before its block built
+    PREPASSED  621bceb0-3f1a-5faf-81c8-0c978af1f257  leaf-setext  FEATURE-SetextHeadings.md
+               green before its block built
+    PREPASSED  a1b2e9ec-34aa-593b-a6fa-4130dcf1201c  leaf-setext  FEATURE-SetextHeadings.md
+               green before its block built
+    PREPASSED  8fe7ad2f-0d4f-5d5d-9f71-49e4747018c6  leaf-setext  FEATURE-SetextHeadings.md
+               green before its block built
+    PREPASSED  f495b37b-bd20-52f2-857a-7b62b6d6f937  leaf-setext  FEATURE-SetextHeadings.md
+               green before its block built
+    PREPASSED  16dcf8ea-d33f-5d31-9e06-1c098003c842  leaf-setext  FEATURE-SetextHeadings.md
+               green before its block built
+    PREPASSED  2b19fa99-5ab2-5265-a0b4-497b0ee9878d  leaf-setext  FEATURE-SetextHeadings.md
+               green before its block built
+    PREPASSED  3cb0a432-a678-59c9-93a1-8e1f58f45709  leaf-setext  FEATURE-SetextHeadings.md
+               green before its block built
+    PREPASSED  b1291f06-0005-52f8-9993-8e5bc149cb6b  leaf-setext  FEATURE-SetextHeadings.md
+               green before its block built
+    PREPASSED  16e3cf00-e1cb-5cfa-b226-1976a23b677a  leaf-setext  FEATURE-SetextHeadings.md
+               green before its block built
+    PREPASSED  d2354886-0c31-5c37-83cc-4dd1d5423dfa  leaf-setext  FEATURE-SetextHeadings.md
+               green before its block built
+    PREPASSED  6f4107e0-0dc1-530f-987c-a937b7e045e8  leaf-setext  FEATURE-SetextHeadings.md
+               green before its block built
+
+Soundings: /home/barlo/projects/drydock/uat/CommonMark/runs/20261119.215715/workspace/targets/commonmark/SOUNDINGS.md
+Target - committed project workspace git store

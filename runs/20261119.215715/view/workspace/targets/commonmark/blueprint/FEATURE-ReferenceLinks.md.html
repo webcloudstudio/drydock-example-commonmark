@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>workspace/targets/commonmark/blueprint/FEATURE-ReferenceLinks.md</title>
+<link rel="stylesheet" href="../../../../../assets/kit.css">
+</head>
+<body>
+<main>
+<header class="fileheader"><div class="kind">Run artifact</div><h1>workspace/targets/commonmark/blueprint/FEATURE-ReferenceLinks.md</h1><div class="filenav"><a href="../../../../../index.html">&larr; Report</a><a href="../../../../../workspace/targets/commonmark/blueprint/FEATURE-ReferenceLinks.md">Raw file</a></div></header>
+<article class="doc"><hr>
+<p>drydock_blueprint_id: 6332a537-af30-4fd8-a359-bcb20e4cda58 drydock_core_id: 6332a537-af30-4fd8-a359-bcb20e4cda58</p>
+<hr>
+<h1>FEATURE: Reference Links</h1>
+<div class="scroll"><table><thead><tr><th>Field</th><th>Value</th></tr></thead><tbody><tr><td>Version</td><td>20261119 V1</td></tr><tr><td>Description</td><td>Full, collapsed and shortcut reference links resolved against the link reference map.</td></tr><tr><td>Phase</td><td>2</td></tr></tbody></table></div>
+<h2>Purpose</h2>
+<p>Extends the shared look-for-link procedure with the reference forms so <code>./commonmark</code> renders <code>[text][label]</code>, <code>[text][]</code> and <code>[text]</code> as links when a matching link reference definition exists. Delivers <code>inline.reference_link</code>.</p>
+<h2>Behavior</h2>
+<ul><li>After the inline form fails for an active <code>[</code> opener, try, in order:<ol><li>Full reference: <code>]</code> immediately followed by a link label <code>[label]</code> (no whitespace between).</li><li>Collapsed reference: <code>]</code> immediately followed by <code>[]</code>; the link text itself is the label.</li><li>Shortcut reference: no following label; the link text is the label.</li></ol></li><li>A link label starts with <code>[</code>, ends at the first unescaped <code>]</code>, has at least one non-whitespace character, at most 999 characters, and no unescaped brackets inside.</li><li>Matching uses the normalized label: strip brackets, Unicode case fold, trim, collapse internal runs of spaces, tabs and line endings to one space. Matching is on raw label text, never on parsed inlines. The first definition in document order wins (the reference map keeps first definitions).</li><li>A full reference whose label is not defined is not a link; the shortcut form for the first bracket pair is not tried when a label (<code>[bar]</code>) follows, per the spec examples; the second bracket pair may itself be a shortcut link.</li><li>Link text rules equal the inline-link rules, including that links never nest.</li><li>Inline links take precedence over reference interpretations.</li><li>The reference map and <code>linkparse</code> are supplied by the link reference definitions story.</li></ul>
+<h2>Interfaces</h2>
+<ul><li><code>inline.reference_link</code>: link node production for full, collapsed and shortcut forms.</li></ul>
+<h2>Programmatic Acceptance</h2>
+<p>The complete <code>Links</code> section is run by the inline integration story. This story gates the reference-link examples that require only capabilities declared before it (the image-containing example 533 is gated later).</p>
+<p>=== AC inl007-ex529 ===<br>Intent: A full reference link resolves its label against a definition and takes the definition&#x27;s destination and title.<br>Suite: scoped<br>Cite: sources/spec.txt:8014-8020<br>Probe: --dump-tests<br>Probe Count: json</p>
+<p>import os import subprocess import sys</p>
+<p>result = subprocess.run( [sys.executable, &quot;sources/spec_tests.py&quot;, &quot;--program&quot;, os.path.abspath(&quot;commonmark&quot;), &quot;--spec&quot;, &quot;sources/spec.txt&quot;, &quot;--pattern&quot;, &quot;^Links$&quot;, &quot;--number&quot;, &quot;529&quot;], capture_output=True, text=True, ) print(result.stdout) print(result.stderr, file=sys.stderr) assert result.returncode == 0 === END AC inl007-ex529 ===</p>
+<p>=== AC inl007-ex541 ===<br>Intent: Label matching is case-insensitive for full references.<br>Suite: scoped<br>Cite: sources/spec.txt:8143-8149<br>Probe: --dump-tests<br>Probe Count: json</p>
+<p>import os import subprocess import sys</p>
+<p>result = subprocess.run( [sys.executable, &quot;sources/spec_tests.py&quot;, &quot;--program&quot;, os.path.abspath(&quot;commonmark&quot;), &quot;--spec&quot;, &quot;sources/spec.txt&quot;, &quot;--pattern&quot;, &quot;^Links$&quot;, &quot;--number&quot;, &quot;541&quot;], capture_output=True, text=True, ) print(result.stdout) print(result.stderr, file=sys.stderr) assert result.returncode == 0 === END AC inl007-ex541 ===</p>
+<p>=== AC inl007-ex543 ===<br>Intent: Consecutive internal whitespace and line endings in labels collapse to a single space for matching.<br>Suite: scoped<br>Cite: sources/spec.txt:8166-8173<br>Probe: --dump-tests<br>Probe Count: json</p>
+<p>import os import subprocess import sys</p>
+<p>result = subprocess.run( [sys.executable, &quot;sources/spec_tests.py&quot;, &quot;--program&quot;, os.path.abspath(&quot;commonmark&quot;), &quot;--spec&quot;, &quot;sources/spec.txt&quot;, &quot;--pattern&quot;, &quot;^Links$&quot;, &quot;--number&quot;, &quot;543&quot;], capture_output=True, text=True, ) print(result.stdout) print(result.stderr, file=sys.stderr) assert result.returncode == 0 === END AC inl007-ex543 ===</p>
+<p>=== AC inl007-ex544 ===<br>Intent: A space between the link text and the link label prevents a full reference, leaving the first bracket pair literal.<br>Suite: scoped<br>Cite: sources/spec.txt:8179-8185<br>Probe: --dump-tests<br>Probe Count: json</p>
+<p>import os import subprocess import sys</p>
+<p>result = subprocess.run( [sys.executable, &quot;sources/spec_tests.py&quot;, &quot;--program&quot;, os.path.abspath(&quot;commonmark&quot;), &quot;--spec&quot;, &quot;sources/spec.txt&quot;, &quot;--pattern&quot;, &quot;^Links$&quot;, &quot;--number&quot;, &quot;544&quot;], capture_output=True, text=True, ) print(result.stdout) print(result.stderr, file=sys.stderr) assert result.returncode == 0 === END AC inl007-ex544 ===</p>
+<p>=== AC inl007-ex545 ===<br>Intent: A line ending between the link text and the link label also prevents a full reference.<br>Suite: scoped<br>Cite: sources/spec.txt:8188-8196<br>Probe: --dump-tests<br>Probe Count: json</p>
+<p>import os import subprocess import sys</p>
+<p>result = subprocess.run( [sys.executable, &quot;sources/spec_tests.py&quot;, &quot;--program&quot;, os.path.abspath(&quot;commonmark&quot;), &quot;--spec&quot;, &quot;sources/spec.txt&quot;, &quot;--pattern&quot;, &quot;^Links$&quot;, &quot;--number&quot;, &quot;545&quot;], capture_output=True, text=True, ) print(result.stdout) print(result.stderr, file=sys.stderr) assert result.returncode == 0 === END AC inl007-ex545 ===</p>
+<p>=== AC inl007-ex555 ===<br>Intent: A collapsed reference link uses its own text as the label.<br>Suite: scoped<br>Cite: sources/spec.txt:8342-8348<br>Probe: --dump-tests<br>Probe Count: json</p>
+<p>import os import subprocess import sys</p>
+<p>result = subprocess.run( [sys.executable, &quot;sources/spec_tests.py&quot;, &quot;--program&quot;, os.path.abspath(&quot;commonmark&quot;), &quot;--spec&quot;, &quot;sources/spec.txt&quot;, &quot;--pattern&quot;, &quot;^Links$&quot;, &quot;--number&quot;, &quot;555&quot;], capture_output=True, text=True, ) print(result.stdout) print(result.stderr, file=sys.stderr) assert result.returncode == 0 === END AC inl007-ex555 ===</p>
+<p>=== AC inl007-ex559 ===<br>Intent: A shortcut reference link resolves from a bare bracketed label.<br>Suite: scoped<br>Cite: sources/spec.txt:8395-8401<br>Probe: --dump-tests<br>Probe Count: json</p>
+<p>import os import subprocess import sys</p>
+<p>result = subprocess.run( [sys.executable, &quot;sources/spec_tests.py&quot;, &quot;--program&quot;, os.path.abspath(&quot;commonmark&quot;), &quot;--spec&quot;, &quot;sources/spec.txt&quot;, &quot;--pattern&quot;, &quot;^Links$&quot;, &quot;--number&quot;, &quot;559&quot;], capture_output=True, text=True, ) print(result.stdout) print(result.stderr, file=sys.stderr) assert result.returncode == 0 === END AC inl007-ex559 ===</p>
+<p>=== AC inl007-ex567 ===<br>Intent: A full reference takes precedence over a shortcut reference when both labels are defined.<br>Suite: scoped<br>Cite: sources/spec.txt:8480-8487<br>Probe: --dump-tests<br>Probe Count: json</p>
+<p>import os import subprocess import sys</p>
+<p>result = subprocess.run( [sys.executable, &quot;sources/spec_tests.py&quot;, &quot;--program&quot;, os.path.abspath(&quot;commonmark&quot;), &quot;--spec&quot;, &quot;sources/spec.txt&quot;, &quot;--pattern&quot;, &quot;^Links$&quot;, &quot;--number&quot;, &quot;567&quot;], capture_output=True, text=True, ) print(result.stdout) print(result.stderr, file=sys.stderr) assert result.returncode == 0 === END AC inl007-ex567 ===</p>
+<p>=== AC inl007-ex570 ===<br>Intent: An inline link takes precedence over a reference definition; text that is not a valid inline form falls back to the shortcut reference.<br>Suite: scoped<br>Cite: sources/spec.txt:8507-8513<br>Probe: --dump-tests<br>Probe Count: json</p>
+<p>import os import subprocess import sys</p>
+<p>result = subprocess.run( [sys.executable, &quot;sources/spec_tests.py&quot;, &quot;--program&quot;, os.path.abspath(&quot;commonmark&quot;), &quot;--spec&quot;, &quot;sources/spec.txt&quot;, &quot;--pattern&quot;, &quot;^Links$&quot;, &quot;--number&quot;, &quot;570&quot;], capture_output=True, text=True, ) print(result.stdout) print(result.stderr, file=sys.stderr) assert result.returncode == 0 === END AC inl007-ex570 ===</p>
+<p>=== AC inl007-ex571 ===<br>Intent: In a chain of bracket pairs, the second pair resolves as a reference and the first stays literal text.<br>Suite: scoped<br>Cite: sources/spec.txt:8518-8524<br>Probe: --dump-tests<br>Probe Count: json</p>
+<p>import os import subprocess import sys</p>
+<p>result = subprocess.run( [sys.executable, &quot;sources/spec_tests.py&quot;, &quot;--program&quot;, os.path.abspath(&quot;commonmark&quot;), &quot;--spec&quot;, &quot;sources/spec.txt&quot;, &quot;--pattern&quot;, &quot;^Links$&quot;, &quot;--number&quot;, &quot;571&quot;], capture_output=True, text=True, ) print(result.stdout) print(result.stderr, file=sys.stderr) assert result.returncode == 0 === END AC inl007-ex571 ===</p>
+<p>=== AC inl007-ex572 ===<br>Intent: When both the first and last bracket pairs are defined, the first resolves as a full reference and the last as a shortcut.<br>Suite: scoped<br>Cite: sources/spec.txt:8530-8537<br>Probe: --dump-tests<br>Probe Count: json</p>
+<p>import os import subprocess import sys</p>
+<p>result = subprocess.run( [sys.executable, &quot;sources/spec_tests.py&quot;, &quot;--program&quot;, os.path.abspath(&quot;commonmark&quot;), &quot;--spec&quot;, &quot;sources/spec.txt&quot;, &quot;--pattern&quot;, &quot;^Links$&quot;, &quot;--number&quot;, &quot;572&quot;], capture_output=True, text=True, ) print(result.stdout) print(result.stderr, file=sys.stderr) assert result.returncode == 0 === END AC inl007-ex572 ===</p>
+<p>=== AC inl007-ex573 ===<br>Intent: A shortcut is not formed when a label follows, even if that following label is undefined.<br>Suite: scoped<br>Cite: sources/spec.txt:8543-8550<br>Probe: --dump-tests<br>Probe Count: json</p>
+<p>import os import subprocess import sys</p>
+<p>result = subprocess.run( [sys.executable, &quot;sources/spec_tests.py&quot;, &quot;--program&quot;, os.path.abspath(&quot;commonmark&quot;), &quot;--spec&quot;, &quot;sources/spec.txt&quot;, &quot;--pattern&quot;, &quot;^Links$&quot;, &quot;--number&quot;, &quot;573&quot;], capture_output=True, text=True, ) print(result.stdout) print(result.stderr, file=sys.stderr) assert result.returncode == 0 === END AC inl007-ex573 ===</p>
+<h2>User Acceptance</h2>
+<ul><li>None.</li></ul>
+<h2>Guardrails</h2>
+<ul><li>Match labels on normalized raw text, never on parsed inlines.</li><li>The first definition for a label wins.</li><li>Never edit the supplied read-only sources; never special-case spec examples; use no public Markdown implementation.</li></ul>
+<p>EOF_PLACEHOLDER_REMOVED</p></article>
+</main>
+</body>
+</html>

@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>build/commonmark/commonmark_core/entities.py</title>
+<link rel="stylesheet" href="../../../../assets/kit.css">
+</head>
+<body>
+<main>
+<header class="fileheader"><div class="kind">Run artifact</div><h1>build/commonmark/commonmark_core/entities.py</h1><div class="filenav"><a href="../../../../index.html">&larr; Report</a><a href="../../../../build/commonmark/commonmark_core/entities.py">Raw file</a></div></header>
+<article class="doc"><pre>&quot;&quot;&quot;Entity and numeric character reference decoding.
+
+Named references use the standard library HTML5 entity table (``html.entities.html5``), which
+includes entities that map to more than one code point. No Markdown library is used.
+&quot;&quot;&quot;
+
+from __future__ import annotations
+
+from html.entities import html5
+
+REPLACEMENT_CHAR = &quot;�&quot;
+AMPERSAND = &quot;&amp;&quot;
+MAX_DECIMAL_DIGITS = 7
+MAX_HEX_DIGITS = 6
+_MAX_CODE_POINT = 0x10FFFF
+_SURROGATE_RANGE = range(0xD800, 0xDFFF + 1)
+
+
+def decode_entity_at(text: str, pos: int) -&gt; tuple[str, int] | None:
+    &quot;&quot;&quot;Decode the character reference starting at ``text[pos]``.
+
+    Returns ``(replacement, end)``, where ``end`` is the index just past the terminating
+    semicolon. Returns None when no valid reference starts at ``pos``.
+    &quot;&quot;&quot;
+    if not 0 &lt;= pos &lt; len(text) or text[pos] != AMPERSAND:
+        return None
+    if text[pos + 1 : pos + 2] == &quot;#&quot;:
+        return _decode_numeric(text, pos)
+    return _decode_named(text, pos)
+
+
+def unescape_entities(s: str) -&gt; str:
+    &quot;&quot;&quot;Replace every valid character reference in ``s``; invalid references stay literal.&quot;&quot;&quot;
+    result: list[str] = []
+    index = 0
+    length = len(s)
+    while index &lt; length:
+        decoded = decode_entity_at(s, index)
+        if decoded is None:
+            result.append(s[index])
+            index += 1
+        else:
+            replacement, index = decoded
+            result.append(replacement)
+    return &quot;&quot;.join(result)
+
+
+def _decode_named(text: str, pos: int) -&gt; tuple[str, int] | None:
+    end = pos + 1
+    while end &lt; len(text) and text[end].isascii() and text[end].isalnum():
+        end += 1
+    if end &gt;= len(text) or text[end] != &quot;;&quot;:
+        return None
+    value = html5.get(text[pos + 1 : end + 1])
+    if value is None:
+        return None
+    return value, end + 1
+
+
+def _decode_numeric(text: str, pos: int) -&gt; tuple[str, int] | None:
+    start = pos + 2
+    is_hex = text[start : start + 1] in (&quot;x&quot;, &quot;X&quot;)
+    if is_hex:
+        start += 1
+    end = start
+    while end &lt; len(text) and _is_digit(text[end], is_hex):
+        end += 1
+    digits = text[start:end]
+    max_digits = MAX_HEX_DIGITS if is_hex else MAX_DECIMAL_DIGITS
+    if not digits or len(digits) &gt; max_digits:
+        return None
+    if end &gt;= len(text) or text[end] != &quot;;&quot;:
+        return None
+    code_point = int(digits, 16 if is_hex else 10)
+    return _code_point_to_text(code_point), end + 1
+
+
+def _is_digit(char: str, is_hex: bool) -&gt; bool:
+    if is_hex:
+        return char in &quot;0123456789abcdefABCDEF&quot;
+    return char in &quot;0123456789&quot;
+
+
+def _code_point_to_text(code_point: int) -&gt; str:
+    if code_point == 0 or code_point &gt; _MAX_CODE_POINT or code_point in _SURROGATE_RANGE:
+        return REPLACEMENT_CHAR
+    return chr(code_point)
+</pre></article>
+</main>
+</body>
+</html>

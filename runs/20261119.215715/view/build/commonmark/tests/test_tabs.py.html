@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>build/commonmark/tests/test_tabs.py</title>
+<link rel="stylesheet" href="../../../../assets/kit.css">
+</head>
+<body>
+<main>
+<header class="fileheader"><div class="kind">Run artifact</div><h1>build/commonmark/tests/test_tabs.py</h1><div class="filenav"><a href="../../../../index.html">&larr; Report</a><a href="../../../../build/commonmark/tests/test_tabs.py">Raw file</a></div></header>
+<article class="doc"><pre>&quot;&quot;&quot;Tab handling in block structure: tab stops of four columns where indentation sets structure.
+
+Each test runs the public conversion and compares the returned HTML string.
+&quot;&quot;&quot;
+
+from commonmark_core import markdown_to_html
+from commonmark_core.blocks import is_thematic_break
+
+
+def test_tab_is_four_columns_of_indented_code():
+    assert markdown_to_html(&quot;\tfoo\n&quot;) == &quot;&lt;pre&gt;&lt;code&gt;foo\n&lt;/code&gt;&lt;/pre&gt;\n&quot;
+
+
+def test_interior_tabs_in_code_are_literal():
+    assert markdown_to_html(&quot;\tfoo\tbaz\t\tbim\n&quot;) == &quot;&lt;pre&gt;&lt;code&gt;foo\tbaz\t\tbim\n&lt;/code&gt;&lt;/pre&gt;\n&quot;
+
+
+def test_two_spaces_then_tab_is_indented_code():
+    assert markdown_to_html(&quot;  \tfoo\tbaz\t\tbim\n&quot;) == &quot;&lt;pre&gt;&lt;code&gt;foo\tbaz\t\tbim\n&lt;/code&gt;&lt;/pre&gt;\n&quot;
+
+
+def test_tab_inside_fenced_code_is_kept_literal():
+    assert markdown_to_html(&quot;```\n\tfoo\n```\n&quot;) == &quot;&lt;pre&gt;&lt;code&gt;\tfoo\n&lt;/code&gt;&lt;/pre&gt;\n&quot;
+
+
+def test_two_tabs_after_block_quote_marker_leave_two_columns_of_code_indent():
+    assert markdown_to_html(&quot;&gt;\t\tfoo\n&quot;) == (
+        &quot;&lt;blockquote&gt;\n&lt;pre&gt;&lt;code&gt;  foo\n&lt;/code&gt;&lt;/pre&gt;\n&lt;/blockquote&gt;\n&quot;
+    )
+
+
+def test_quote_space_then_tabs_leave_two_columns_of_code_indent():
+    assert markdown_to_html(&quot;&gt; \t\tfoo\n&quot;) == (
+        &quot;&lt;blockquote&gt;\n&lt;pre&gt;&lt;code&gt;  foo\n&lt;/code&gt;&lt;/pre&gt;\n&lt;/blockquote&gt;\n&quot;
+    )
+
+
+def test_list_item_partial_tab_leaves_two_columns_of_code_indent():
+    assert markdown_to_html(&quot;- foo\n\n\t\tbar\n&quot;) == (
+        &quot;&lt;ul&gt;\n&lt;li&gt;\n&lt;p&gt;foo&lt;/p&gt;\n&lt;pre&gt;&lt;code&gt;  bar\n&lt;/code&gt;&lt;/pre&gt;\n&lt;/li&gt;\n&lt;/ul&gt;\n&quot;
+    )
+
+
+def test_marker_followed_by_tabs_leaves_two_columns_of_code_indent():
+    assert markdown_to_html(&quot;-\t\tfoo\n&quot;) == (
+        &quot;&lt;ul&gt;\n&lt;li&gt;\n&lt;pre&gt;&lt;code&gt;  foo\n&lt;/code&gt;&lt;/pre&gt;\n&lt;/li&gt;\n&lt;/ul&gt;\n&quot;
+    )
+
+
+def test_tab_after_atx_hash_is_separator():
+    assert markdown_to_html(&quot;#\tFoo\n&quot;) == &quot;&lt;h1&gt;Foo&lt;/h1&gt;\n&quot;
+
+
+def test_interior_tab_in_atx_heading_is_kept():
+    assert markdown_to_html(&quot;# foo\tbar\n&quot;) == &quot;&lt;h1&gt;foo\tbar&lt;/h1&gt;\n&quot;
+
+
+def test_tabs_between_thematic_break_characters_are_allowed():
+    assert markdown_to_html(&quot;*\t*\t*\t\n&quot;) == &quot;&lt;hr /&gt;\n&quot;
+
+
+def test_trailing_tabs_after_thematic_break_are_allowed():
+    assert markdown_to_html(&quot;***\t\t\n&quot;) == &quot;&lt;hr /&gt;\n&quot;
+
+
+def test_thematic_break_with_leading_tab_is_code_not_break():
+    assert is_thematic_break(&quot;\t***&quot;) is False
+
+
+def test_thematic_break_detector_allows_trailing_tab():
+    assert is_thematic_break(&quot;***\t&quot;) is True
+
+
+def test_continuation_paragraph_in_list_item_may_be_indented_with_tab():
+    assert markdown_to_html(&quot;- foo\n\tbar\n&quot;) == &quot;&lt;ul&gt;\n&lt;li&gt;foo\nbar&lt;/li&gt;\n&lt;/ul&gt;\n&quot;
+
+
+def test_tab_only_line_is_blank_and_ends_paragraph():
+    assert markdown_to_html(&quot;foo\n\t\nbar\n&quot;) == &quot;&lt;p&gt;foo&lt;/p&gt;\n&lt;p&gt;bar&lt;/p&gt;\n&quot;
+
+
+def test_conversion_is_idempotent_on_tab_input():
+    source = &quot;- foo\n\n\t\tbar\n&quot;
+    assert markdown_to_html(source) == markdown_to_html(source)
+</pre></article>
+</main>
+</body>
+</html>

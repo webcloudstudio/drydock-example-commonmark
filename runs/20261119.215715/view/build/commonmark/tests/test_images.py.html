@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>build/commonmark/tests/test_images.py</title>
+<link rel="stylesheet" href="../../../../assets/kit.css">
+</head>
+<body>
+<main>
+<header class="fileheader"><div class="kind">Run artifact</div><h1>build/commonmark/tests/test_images.py</h1><div class="filenav"><a href="../../../../index.html">&larr; Report</a><a href="../../../../build/commonmark/tests/test_images.py">Raw file</a></div></header>
+<article class="doc"><pre>&quot;&quot;&quot;Images: inline, full, collapsed and shortcut forms, alt text, escaping and bracket interactions.&quot;&quot;&quot;
+
+from commonmark_core import markdown_to_html
+from commonmark_core.inlines import Inline, parse_inlines, render_inlines
+
+REFMAP: dict[str, tuple[str, str]] = {&quot;foo&quot;: (&quot;/url&quot;, &quot;title&quot;), &quot;bar&quot;: (&quot;/bar&quot;, &quot;&quot;)}
+
+
+def html(markdown: str) -&gt; str:
+    return markdown_to_html(markdown)
+
+
+def inline_html(text: str, refmap: dict[str, tuple[str, str]] | None = None) -&gt; str:
+    return render_inlines(parse_inlines(text, REFMAP if refmap is None else refmap))
+
+
+def nodes(text: str, refmap: dict[str, tuple[str, str]] | None = None) -&gt; list[Inline]:
+    return parse_inlines(text, REFMAP if refmap is None else refmap)
+
+
+# Inline images
+
+
+def test_inline_image_with_title_renders_src_alt_and_title():
+    assert html(&#x27;![foo](/url &quot;title&quot;)&#x27;) == &#x27;&lt;p&gt;&lt;img src=&quot;/url&quot; alt=&quot;foo&quot; title=&quot;title&quot; /&gt;&lt;/p&gt;\n&#x27;
+
+
+def test_inline_image_without_title_omits_title_attribute():
+    assert html(&quot;![foo](/url)&quot;) == &#x27;&lt;p&gt;&lt;img src=&quot;/url&quot; alt=&quot;foo&quot; /&gt;&lt;/p&gt;\n&#x27;
+
+
+def test_image_with_empty_description_has_empty_alt():
+    assert html(&quot;![](/url)&quot;) == &#x27;&lt;p&gt;&lt;img src=&quot;/url&quot; alt=&quot;&quot; /&gt;&lt;/p&gt;\n&#x27;
+
+
+def test_image_with_single_quoted_title_renders_title():
+    assert html(&quot;![foo](/url &#x27;title&#x27;)&quot;) == &#x27;&lt;p&gt;&lt;img src=&quot;/url&quot; alt=&quot;foo&quot; title=&quot;title&quot; /&gt;&lt;/p&gt;\n&#x27;
+
+
+def test_image_with_parenthesized_title_renders_title():
+    assert html(&quot;![foo](/url (title))&quot;) == &#x27;&lt;p&gt;&lt;img src=&quot;/url&quot; alt=&quot;foo&quot; title=&quot;title&quot; /&gt;&lt;/p&gt;\n&#x27;
+
+
+def test_image_destination_is_percent_encoded():
+    assert html(&quot;![a](&lt;a b&gt;)&quot;) == &#x27;&lt;p&gt;&lt;img src=&quot;a%20b&quot; alt=&quot;a&quot; /&gt;&lt;/p&gt;\n&#x27;
+
+
+def test_bare_image_destination_with_space_and_no_title_is_literal():
+    assert html(&quot;![a](/a b)&quot;) == &quot;&lt;p&gt;![a](/a b)&lt;/p&gt;\n&quot;
+
+
+def test_image_src_and_title_are_html_escaped():
+    assert html(&#x27;![a](/x&amp;amp;y &quot;say \\&quot;hi\\&quot;&quot;)&#x27;) == (
+        &#x27;&lt;p&gt;&lt;img src=&quot;/x&amp;amp;y&quot; alt=&quot;a&quot; title=&quot;say &amp;quot;hi&amp;quot;&quot; /&gt;&lt;/p&gt;\n&#x27;
+    )
+
+
+def test_image_alt_is_html_escaped():
+    assert html(&quot;![a &lt; b](/u)&quot;) == &#x27;&lt;p&gt;&lt;img src=&quot;/u&quot; alt=&quot;a &amp;lt; b&quot; /&gt;&lt;/p&gt;\n&#x27;
+
+
+# Alt text is the plain-string content
+
+
+def test_alt_drops_emphasis_markers_and_keeps_text():
+    assert html(&quot;![foo *bar*](/url)&quot;) == &#x27;&lt;p&gt;&lt;img src=&quot;/url&quot; alt=&quot;foo bar&quot; /&gt;&lt;/p&gt;\n&#x27;
+
+
+def test_alt_drops_strong_markers_and_keeps_text():
+    assert html(&quot;![**foo**](/url)&quot;) == &#x27;&lt;p&gt;&lt;img src=&quot;/url&quot; alt=&quot;foo&quot; /&gt;&lt;/p&gt;\n&#x27;
+
+
+def test_alt_keeps_code_span_content():
+    assert html(&quot;![a `b` c](/url)&quot;) == &#x27;&lt;p&gt;&lt;img src=&quot;/url&quot; alt=&quot;a b c&quot; /&gt;&lt;/p&gt;\n&#x27;
+
+
+def test_alt_flattens_link_to_its_text():
+    assert html(&quot;![foo [bar](/url)](/u2)&quot;) == &#x27;&lt;p&gt;&lt;img src=&quot;/u2&quot; alt=&quot;foo bar&quot; /&gt;&lt;/p&gt;\n&#x27;
+
+
+def test_alt_flattens_nested_image_to_its_alt_text():
+    assert html(&quot;![foo ![bar](/url)](/u2)&quot;) == &#x27;&lt;p&gt;&lt;img src=&quot;/u2&quot; alt=&quot;foo bar&quot; /&gt;&lt;/p&gt;\n&#x27;
+
+
+def test_alt_omits_raw_html_tags():
+    assert html(&quot;![a &lt;b&gt;x&lt;/b&gt;](/u)&quot;) == &#x27;&lt;p&gt;&lt;img src=&quot;/u&quot; alt=&quot;a x&quot; /&gt;&lt;/p&gt;\n&#x27;
+
+
+def test_alt_escapes_special_characters_once():
+    assert html(&quot;![a &amp;amp; b](/u)&quot;) == &#x27;&lt;p&gt;&lt;img src=&quot;/u&quot; alt=&quot;a &amp;amp; b&quot; /&gt;&lt;/p&gt;\n&#x27;
+
+
+def test_alt_keeps_softbreak_as_newline():
+    assert html(&quot;![a\nb](/u)&quot;) == &#x27;&lt;p&gt;&lt;img src=&quot;/u&quot; alt=&quot;a\nb&quot; /&gt;&lt;/p&gt;\n&#x27;
+
+
+# Reference forms
+
+
+def test_full_reference_image_resolves_definition():
+    assert html(&#x27;![foo][ref]\n\n[ref]: /url &quot;title&quot;&#x27;) == (
+        &#x27;&lt;p&gt;&lt;img src=&quot;/url&quot; alt=&quot;foo&quot; title=&quot;title&quot; /&gt;&lt;/p&gt;\n&#x27;
+    )
+
+
+def test_full_reference_image_with_undefined_label_is_literal():
+    assert html(&quot;![foo][nope]\n\n[foo]: /url&quot;) == &quot;&lt;p&gt;![foo][nope]&lt;/p&gt;\n&quot;
+
+
+def test_collapsed_reference_image_uses_its_description_as_label():
+    assert html(&#x27;![foo][]\n\n[foo]: /url &quot;title&quot;&#x27;) == (
+        &#x27;&lt;p&gt;&lt;img src=&quot;/url&quot; alt=&quot;foo&quot; title=&quot;title&quot; /&gt;&lt;/p&gt;\n&#x27;
+    )
+
+
+def test_shortcut_reference_image_uses_bare_description_as_label():
+    assert html(&#x27;![foo]\n\n[foo]: /url &quot;title&quot;&#x27;) == (
+        &#x27;&lt;p&gt;&lt;img src=&quot;/url&quot; alt=&quot;foo&quot; title=&quot;title&quot; /&gt;&lt;/p&gt;\n&#x27;
+    )
+
+
+def test_shortcut_reference_image_alt_comes_from_description_with_emphasis():
+    assert html(&quot;![foo *bar*]\n\n[foo *bar*]: train.jpg&quot;) == (
+        &#x27;&lt;p&gt;&lt;img src=&quot;train.jpg&quot; alt=&quot;foo bar&quot; /&gt;&lt;/p&gt;\n&#x27;
+    )
+
+
+def test_undefined_shortcut_reference_image_is_literal_text():
+    assert html(&quot;![nope]\n\n[foo]: /url&quot;) == &quot;&lt;p&gt;![nope]&lt;/p&gt;\n&quot;
+
+
+def test_reference_image_definition_without_title_omits_title():
+    assert html(&quot;![foo][ref]\n\n[ref]: /url&quot;) == &#x27;&lt;p&gt;&lt;img src=&quot;/url&quot; alt=&quot;foo&quot; /&gt;&lt;/p&gt;\n&#x27;
+
+
+# Literal exclamation marks and escapes
+
+
+def test_bang_not_followed_by_bracket_is_literal():
+    assert inline_html(&quot;wow!&quot;) == &quot;wow!&quot;
+
+
+def test_bang_at_end_of_text_is_literal():
+    assert inline_html(&quot;!&quot;) == &quot;!&quot;
+
+
+def test_escaped_bang_before_ordinary_reference_link_leaves_literal_bang():
+    assert html(&quot;\\![foo]\n\n[foo]: /url&quot;) == &#x27;&lt;p&gt;!&lt;a href=&quot;/url&quot;&gt;foo&lt;/a&gt;&lt;/p&gt;\n&#x27;
+
+
+def test_escaped_bracket_after_bang_is_literal_text():
+    assert html(&quot;!\\[foo](/url)&quot;) == &quot;&lt;p&gt;![foo](/url)&lt;/p&gt;\n&quot;
+
+
+def test_unclosed_image_opener_is_literal_text():
+    assert html(&quot;![foo&quot;) == &quot;&lt;p&gt;![foo&lt;/p&gt;\n&quot;
+
+
+def test_image_parse_produces_an_image_node():
+    result = nodes(&quot;![a](/u)&quot;)
+    assert [node.type for node in result] == [&quot;image&quot;]
+    assert result[0].attrs[&quot;destination&quot;] == &quot;/u&quot;
+    assert result[0].attrs[&quot;alt&quot;] == &quot;a&quot;
+
+
+# Bracket interactions
+
+
+def test_image_inside_link_keeps_the_link():
+    assert html(&quot;[![moon](moon.jpg)](/uri)&quot;) == (
+        &#x27;&lt;p&gt;&lt;a href=&quot;/uri&quot;&gt;&lt;img src=&quot;moon.jpg&quot; alt=&quot;moon&quot; /&gt;&lt;/a&gt;&lt;/p&gt;\n&#x27;
+    )
+
+
+def test_link_inside_image_description_is_allowed_and_flattened():
+    assert html(&quot;![[foo](uri1)](uri2)&quot;) == &#x27;&lt;p&gt;&lt;img src=&quot;uri2&quot; alt=&quot;foo&quot; /&gt;&lt;/p&gt;\n&#x27;
+
+
+def test_image_does_not_deactivate_an_earlier_link_opener():
+    assert html(&quot;[foo ![bar](/img)](/uri)&quot;) == (
+        &#x27;&lt;p&gt;&lt;a href=&quot;/uri&quot;&gt;foo &lt;img src=&quot;/img&quot; alt=&quot;bar&quot; /&gt;&lt;/a&gt;&lt;/p&gt;\n&#x27;
+    )
+
+
+def test_link_inside_link_is_still_not_nested():
+    assert html(&quot;[foo [bar](/uri)](/uri2)&quot;) == &#x27;&lt;p&gt;[foo &lt;a href=&quot;/uri&quot;&gt;bar&lt;/a&gt;](/uri2)&lt;/p&gt;\n&#x27;
+
+
+def test_image_inside_image_description_renders_outer_image_with_flat_alt():
+    assert html(&quot;![a ![b](/inner)](/outer)&quot;) == &#x27;&lt;p&gt;&lt;img src=&quot;/outer&quot; alt=&quot;a b&quot; /&gt;&lt;/p&gt;\n&#x27;
+
+
+def test_emphasis_inside_image_description_is_applied_then_flattened():
+    assert inline_html(&quot;![*a*](/u)&quot;) == &#x27;&lt;img src=&quot;/u&quot; alt=&quot;a&quot; /&gt;&#x27;
+
+
+def test_image_closes_on_first_matching_bracket_pair():
+    assert html(&quot;![a](/u) and ![b](/v)&quot;) == (
+        &#x27;&lt;p&gt;&lt;img src=&quot;/u&quot; alt=&quot;a&quot; /&gt; and &lt;img src=&quot;/v&quot; alt=&quot;b&quot; /&gt;&lt;/p&gt;\n&#x27;
+    )
+
+
+# Idempotence and boundaries
+
+
+def test_rendering_the_same_image_twice_gives_the_same_html():
+    assert html(&quot;![foo](/url)&quot;) == html(&quot;![foo](/url)&quot;)
+
+
+def test_image_only_inside_paragraph_text_keeps_surrounding_text():
+    assert html(&quot;a ![b](/c) d&quot;) == &#x27;&lt;p&gt;a &lt;img src=&quot;/c&quot; alt=&quot;b&quot; /&gt; d&lt;/p&gt;\n&#x27;
+</pre></article>
+</main>
+</body>
+</html>

@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>workspace/targets/commonmark/blueprint/FEATURE-RawHtml.md</title>
+<link rel="stylesheet" href="../../../../../assets/kit.css">
+</head>
+<body>
+<main>
+<header class="fileheader"><div class="kind">Run artifact</div><h1>workspace/targets/commonmark/blueprint/FEATURE-RawHtml.md</h1><div class="filenav"><a href="../../../../../index.html">&larr; Report</a><a href="../../../../../workspace/targets/commonmark/blueprint/FEATURE-RawHtml.md">Raw file</a></div></header>
+<article class="doc"><hr>
+<p>drydock_blueprint_id: 9934431c-af2d-4e6e-9622-843f1c800955 drydock_core_id: 9934431c-af2d-4e6e-9622-843f1c800955</p>
+<hr>
+<h1>FEATURE: Raw HTML</h1>
+<div class="scroll"><table><thead><tr><th>Field</th><th>Value</th></tr></thead><tbody><tr><td>Version</td><td>20261119 V1</td></tr><tr><td>Description</td><td>Inline HTML tags recognized per the spec grammar and passed through verbatim.</td></tr></tbody></table></div>
+<h2>Purpose</h2>
+<p>Register inline handling of <code>&lt;</code> for raw HTML tags per the CommonMark 0.31.2 &quot;Raw HTML&quot; section.</p>
+<h2>Status</h2>
+<p>Planned. Phase 2.</p>
+<h2>Trigger</h2>
+<p>The inline scanner meets <code>&lt;</code> and the autolink handler did not match.</p>
+<h2>Sequence</h2>
+<p>Match, at the current position, one of the following, and emit the matched text unchanged as an <code>html</code> inline node:</p>
+<ol><li>Open tag: <code>&lt;</code>, a tag name (ASCII letter then letters, digits or hyphens), zero or more</li></ol>
+<p>attributes, optional spaces, tabs and up to one line ending, an optional <code>/</code>, then <code>&gt;</code>. An attribute is whitespace (spaces, tabs, up to one line ending), an attribute name (ASCII letter, <code>_</code> or <code>:</code> followed by letters, digits, <code>_</code>, <code>.</code>, <code>:</code>, <code>-</code>) and an optional value specification: optional whitespace, <code>=</code>, optional whitespace, and an unquoted value (nonempty, none of whitespace, <code>&quot;</code>, <code>&#x27;</code>, <code>=</code>, <code>&lt;</code>, <code>&gt;</code>, backtick), a single-quoted value or a double-quoted value.</p>
+<ol><li>Closing tag: <code>&lt;/</code>, a tag name, optional whitespace with up to one line ending, <code>&gt;</code>.</li><li>Comment: <code>&lt;!--&gt;</code>, <code>&lt;!---&gt;</code>, or <code>&lt;!--</code> followed by text not containing <code>--&gt;</code> and then <code>--&gt;</code>.</li><li>Processing instruction: <code>&lt;?</code> up to the first <code>?&gt;</code>.</li><li>Declaration: <code>&lt;!</code>, an ASCII letter, characters up to the first <code>&gt;</code>.</li><li>CDATA section: <code>&lt;![CDATA[</code> up to the first <code>]]&gt;</code>.</li></ol>
+<p>If none match, the <code>&lt;</code> is emitted as escaped text (<code>&amp;lt;</code>). Backslash escapes and entity references are not processed inside tags; text between tags is processed normally. Line endings inside a tag are kept verbatim.</p>
+<h2>Interface</h2>
+<ul><li>Handler logic for <code>&lt;</code> registered via <code>register_handler</code>.</li><li>Node kind <code>html</code> with a literal string.</li></ul>
+<h2>Routes</h2>
+<ul><li>None.</li></ul>
+<h2>Reads</h2>
+<ul><li>Subject text of the current leaf block.</li></ul>
+<h2>Writes</h2>
+<ul><li>An <code>html</code> inline node.</li></ul>
+<h2>Programmatic Acceptance</h2>
+<p>=== AC rh-ex615 ===<br>Intent: Simple open tags are passed through as raw HTML (spec example 615).<br>Suite: scoped<br>Probe: --dump-tests<br>Probe Count: json<br>Cite: sources/spec.txt:9041-9045</p>
+<p>import subprocess import sys</p>
+<p>result = subprocess.run( [sys.executable, &quot;sources/spec_tests.py&quot;, &quot;--program&quot;, &quot;./commonmark&quot;, &quot;--spec&quot;, &quot;sources/spec.txt&quot;, &quot;--pattern&quot;, &quot;Raw HTML&quot;, &quot;--number&quot;, &quot;615&quot;], capture_output=True, text=True, ) print(result.stdout) print(result.stderr, file=sys.stderr) assert result.returncode == 0 === END AC rh-ex615 ===</p>
+<p>=== AC rh-ex616 ===<br>Intent: Self-closing tags are recognized (spec example 616).<br>Suite: scoped<br>Probe: --dump-tests<br>Probe Count: json<br>Cite: sources/spec.txt:9050-9054</p>
+<p>import subprocess import sys</p>
+<p>result = subprocess.run( [sys.executable, &quot;sources/spec_tests.py&quot;, &quot;--program&quot;, &quot;./commonmark&quot;, &quot;--spec&quot;, &quot;sources/spec.txt&quot;, &quot;--pattern&quot;, &quot;Raw HTML&quot;, &quot;--number&quot;, &quot;616&quot;], capture_output=True, text=True, ) print(result.stdout) print(result.stderr, file=sys.stderr) assert result.returncode == 0 === END AC rh-ex616 ===</p>
+<p>=== AC rh-ex617 ===<br>Intent: Whitespace, including a line ending, is allowed inside tags (spec example 617).<br>Suite: scoped<br>Probe: --dump-tests<br>Probe Count: json<br>Cite: sources/spec.txt:9059-9065</p>
+<p>import subprocess import sys</p>
+<p>result = subprocess.run( [sys.executable, &quot;sources/spec_tests.py&quot;, &quot;--program&quot;, &quot;./commonmark&quot;, &quot;--spec&quot;, &quot;sources/spec.txt&quot;, &quot;--pattern&quot;, &quot;Raw HTML&quot;, &quot;--number&quot;, &quot;617&quot;], capture_output=True, text=True, ) print(result.stdout) print(result.stderr, file=sys.stderr) assert result.returncode == 0 === END AC rh-ex617 ===</p>
+<p>=== AC rh-ex618 ===<br>Intent: Tags with quoted and unquoted attributes across a line ending are recognized (spec example 618).<br>Suite: scoped<br>Probe: --dump-tests<br>Probe Count: json<br>Cite: sources/spec.txt:9070-9076</p>
+<p>import subprocess import sys</p>
+<p>result = subprocess.run( [sys.executable, &quot;sources/spec_tests.py&quot;, &quot;--program&quot;, &quot;./commonmark&quot;, &quot;--spec&quot;, &quot;sources/spec.txt&quot;, &quot;--pattern&quot;, &quot;Raw HTML&quot;, &quot;--number&quot;, &quot;618&quot;], capture_output=True, text=True, ) print(result.stdout) print(result.stderr, file=sys.stderr) assert result.returncode == 0 === END AC rh-ex618 ===</p>
+<p>=== AC rh-ex619 ===<br>Intent: Custom tag names with hyphens are accepted (spec example 619).<br>Suite: scoped<br>Probe: --dump-tests<br>Probe Count: json<br>Cite: sources/spec.txt:9081-9085</p>
+<p>import subprocess import sys</p>
+<p>result = subprocess.run( [sys.executable, &quot;sources/spec_tests.py&quot;, &quot;--program&quot;, &quot;./commonmark&quot;, &quot;--spec&quot;, &quot;sources/spec.txt&quot;, &quot;--pattern&quot;, &quot;Raw HTML&quot;, &quot;--number&quot;, &quot;619&quot;], capture_output=True, text=True, ) print(result.stdout) print(result.stderr, file=sys.stderr) assert result.returncode == 0 === END AC rh-ex619 ===</p>
+<p>=== AC rh-ex620 ===<br>Intent: Tag names must start with a letter, so numeric or underscore names stay text (spec example 620).<br>Suite: scoped<br>Probe: --dump-tests<br>Probe Count: json<br>Cite: sources/spec.txt:9090-9094</p>
+<p>import subprocess import sys</p>
+<p>result = subprocess.run( [sys.executable, &quot;sources/spec_tests.py&quot;, &quot;--program&quot;, &quot;./commonmark&quot;, &quot;--spec&quot;, &quot;sources/spec.txt&quot;, &quot;--pattern&quot;, &quot;Raw HTML&quot;, &quot;--number&quot;, &quot;620&quot;], capture_output=True, text=True, ) print(result.stdout) print(result.stderr, file=sys.stderr) assert result.returncode == 0 === END AC rh-ex620 ===</p>
+<p>=== AC rh-ex621 ===<br>Intent: An illegal attribute name makes the tag text, not HTML (spec example 621).<br>Suite: scoped<br>Probe: --dump-tests<br>Probe Count: json<br>Cite: sources/spec.txt:9099-9103</p>
+<p>import subprocess import sys</p>
+<p>result = subprocess.run( [sys.executable, &quot;sources/spec_tests.py&quot;, &quot;--program&quot;, &quot;./commonmark&quot;, &quot;--spec&quot;, &quot;sources/spec.txt&quot;, &quot;--pattern&quot;, &quot;Raw HTML&quot;, &quot;--number&quot;, &quot;621&quot;], capture_output=True, text=True, ) print(result.stdout) print(result.stderr, file=sys.stderr) assert result.returncode == 0 === END AC rh-ex621 ===</p>
+<p>=== AC rh-ex622 ===<br>Intent: Illegal attribute values make tags text (spec example 622).<br>Suite: scoped<br>Probe: --dump-tests<br>Probe Count: json<br>Cite: sources/spec.txt:9108-9112</p>
+<p>import subprocess import sys</p>
+<p>result = subprocess.run( [sys.executable, &quot;sources/spec_tests.py&quot;, &quot;--program&quot;, &quot;./commonmark&quot;, &quot;--spec&quot;, &quot;sources/spec.txt&quot;, &quot;--pattern&quot;, &quot;Raw HTML&quot;, &quot;--number&quot;, &quot;622&quot;], capture_output=True, text=True, ) print(result.stdout) print(result.stderr, file=sys.stderr) assert result.returncode == 0 === END AC rh-ex622 ===</p>
+<p>=== AC rh-ex623 ===<br>Intent: Illegal whitespace in tags makes them text (spec example 623).<br>Suite: scoped<br>Probe: --dump-tests<br>Probe Count: json<br>Cite: sources/spec.txt:9117-9127</p>
+<p>import subprocess import sys</p>
+<p>result = subprocess.run( [sys.executable, &quot;sources/spec_tests.py&quot;, &quot;--program&quot;, &quot;./commonmark&quot;, &quot;--spec&quot;, &quot;sources/spec.txt&quot;, &quot;--pattern&quot;, &quot;Raw HTML&quot;, &quot;--number&quot;, &quot;623&quot;], capture_output=True, text=True, ) print(result.stdout) print(result.stderr, file=sys.stderr) assert result.returncode == 0 === END AC rh-ex623 ===</p>
+<p>=== AC rh-ex624 ===<br>Intent: Missing whitespace between attributes makes the tag text (spec example 624).<br>Suite: scoped<br>Probe: --dump-tests<br>Probe Count: json<br>Cite: sources/spec.txt:9132-9136</p>
+<p>import subprocess import sys</p>
+<p>result = subprocess.run( [sys.executable, &quot;sources/spec_tests.py&quot;, &quot;--program&quot;, &quot;./commonmark&quot;, &quot;--spec&quot;, &quot;sources/spec.txt&quot;, &quot;--pattern&quot;, &quot;Raw HTML&quot;, &quot;--number&quot;, &quot;624&quot;], capture_output=True, text=True, ) print(result.stdout) print(result.stderr, file=sys.stderr) assert result.returncode == 0 === END AC rh-ex624 ===</p>
+<p>=== AC rh-ex625 ===<br>Intent: Closing tags are recognized, including trailing whitespace before the bracket (spec example 625).<br>Suite: scoped<br>Probe: --dump-tests<br>Probe Count: json<br>Cite: sources/spec.txt:9141-9145</p>
+<p>import subprocess import sys</p>
+<p>result = subprocess.run( [sys.executable, &quot;sources/spec_tests.py&quot;, &quot;--program&quot;, &quot;./commonmark&quot;, &quot;--spec&quot;, &quot;sources/spec.txt&quot;, &quot;--pattern&quot;, &quot;Raw HTML&quot;, &quot;--number&quot;, &quot;625&quot;], capture_output=True, text=True, ) print(result.stdout) print(result.stderr, file=sys.stderr) assert result.returncode == 0 === END AC rh-ex625 ===</p>
+<p>=== AC rh-ex626 ===<br>Intent: A closing tag with attributes is not valid HTML and stays text (spec example 626).<br>Suite: scoped<br>Probe: --dump-tests<br>Probe Count: json<br>Cite: sources/spec.txt:9150-9154</p>
+<p>import subprocess import sys</p>
+<p>result = subprocess.run( [sys.executable, &quot;sources/spec_tests.py&quot;, &quot;--program&quot;, &quot;./commonmark&quot;, &quot;--spec&quot;, &quot;sources/spec.txt&quot;, &quot;--pattern&quot;, &quot;Raw HTML&quot;, &quot;--number&quot;, &quot;626&quot;], capture_output=True, text=True, ) print(result.stdout) print(result.stderr, file=sys.stderr) assert result.returncode == 0 === END AC rh-ex626 ===</p>
+<p>=== AC rh-ex627 ===<br>Intent: A comment containing hyphens and a line ending is passed through (spec example 627).<br>Suite: scoped<br>Probe: --dump-tests<br>Probe Count: json<br>Cite: sources/spec.txt:9159-9165</p>
+<p>import subprocess import sys</p>
+<p>result = subprocess.run( [sys.executable, &quot;sources/spec_tests.py&quot;, &quot;--program&quot;, &quot;./commonmark&quot;, &quot;--spec&quot;, &quot;sources/spec.txt&quot;, &quot;--pattern&quot;, &quot;Raw HTML&quot;, &quot;--number&quot;, &quot;627&quot;], capture_output=True, text=True, ) print(result.stdout) print(result.stderr, file=sys.stderr) assert result.returncode == 0 === END AC rh-ex627 ===</p>
+<p>=== AC rh-ex628 ===<br>Intent: The short comment forms are recognized and the trailing text is escaped (spec example 628).<br>Suite: scoped<br>Probe: --dump-tests<br>Probe Count: json<br>Cite: sources/spec.txt:9167-9174</p>
+<p>import subprocess import sys</p>
+<p>result = subprocess.run( [sys.executable, &quot;sources/spec_tests.py&quot;, &quot;--program&quot;, &quot;./commonmark&quot;, &quot;--spec&quot;, &quot;sources/spec.txt&quot;, &quot;--pattern&quot;, &quot;Raw HTML&quot;, &quot;--number&quot;, &quot;628&quot;], capture_output=True, text=True, ) print(result.stdout) print(result.stderr, file=sys.stderr) assert result.returncode == 0 === END AC rh-ex628 ===</p>
+<p>=== AC rh-ex629 ===<br>Intent: A processing instruction is passed through (spec example 629).<br>Suite: scoped<br>Probe: --dump-tests<br>Probe Count: json<br>Cite: sources/spec.txt:9179-9183</p>
+<p>import subprocess import sys</p>
+<p>result = subprocess.run( [sys.executable, &quot;sources/spec_tests.py&quot;, &quot;--program&quot;, &quot;./commonmark&quot;, &quot;--spec&quot;, &quot;sources/spec.txt&quot;, &quot;--pattern&quot;, &quot;Raw HTML&quot;, &quot;--number&quot;, &quot;629&quot;], capture_output=True, text=True, ) print(result.stdout) print(result.stderr, file=sys.stderr) assert result.returncode == 0 === END AC rh-ex629 ===</p>
+<p>=== AC rh-ex630 ===<br>Intent: A declaration is passed through (spec example 630).<br>Suite: scoped<br>Probe: --dump-tests<br>Probe Count: json<br>Cite: sources/spec.txt:9188-9192</p>
+<p>import subprocess import sys</p>
+<p>result = subprocess.run( [sys.executable, &quot;sources/spec_tests.py&quot;, &quot;--program&quot;, &quot;./commonmark&quot;, &quot;--spec&quot;, &quot;sources/spec.txt&quot;, &quot;--pattern&quot;, &quot;Raw HTML&quot;, &quot;--number&quot;, &quot;630&quot;], capture_output=True, text=True, ) print(result.stdout) print(result.stderr, file=sys.stderr) assert result.returncode == 0 === END AC rh-ex630 ===</p>
+<p>=== AC rh-ex631 ===<br>Intent: A CDATA section is passed through (spec example 631).<br>Suite: scoped<br>Probe: --dump-tests<br>Probe Count: json<br>Cite: sources/spec.txt:9197-9201</p>
+<p>import subprocess import sys</p>
+<p>result = subprocess.run( [sys.executable, &quot;sources/spec_tests.py&quot;, &quot;--program&quot;, &quot;./commonmark&quot;, &quot;--spec&quot;, &quot;sources/spec.txt&quot;, &quot;--pattern&quot;, &quot;Raw HTML&quot;, &quot;--number&quot;, &quot;631&quot;], capture_output=True, text=True, ) print(result.stdout) print(result.stderr, file=sys.stderr) assert result.returncode == 0 === END AC rh-ex631 ===</p>
+<p>=== AC rh-ex632 ===<br>Intent: Entity references inside an HTML attribute are preserved verbatim (spec example 632).<br>Suite: scoped<br>Probe: --dump-tests<br>Probe Count: json<br>Cite: sources/spec.txt:9207-9211</p>
+<p>import subprocess import sys</p>
+<p>result = subprocess.run( [sys.executable, &quot;sources/spec_tests.py&quot;, &quot;--program&quot;, &quot;./commonmark&quot;, &quot;--spec&quot;, &quot;sources/spec.txt&quot;, &quot;--pattern&quot;, &quot;Raw HTML&quot;, &quot;--number&quot;, &quot;632&quot;], capture_output=True, text=True, ) print(result.stdout) print(result.stderr, file=sys.stderr) assert result.returncode == 0 === END AC rh-ex632 ===</p>
+<p>=== AC rh-ex633 ===<br>Intent: Backslash escapes do not apply inside HTML attributes (spec example 633).<br>Suite: scoped<br>Probe: --dump-tests<br>Probe Count: json<br>Cite: sources/spec.txt:9216-9220</p>
+<p>import subprocess import sys</p>
+<p>result = subprocess.run( [sys.executable, &quot;sources/spec_tests.py&quot;, &quot;--program&quot;, &quot;./commonmark&quot;, &quot;--spec&quot;, &quot;sources/spec.txt&quot;, &quot;--pattern&quot;, &quot;Raw HTML&quot;, &quot;--number&quot;, &quot;633&quot;], capture_output=True, text=True, ) print(result.stdout) print(result.stderr, file=sys.stderr) assert result.returncode == 0 === END AC rh-ex633 ===</p>
+<p>=== AC rh-ex634 ===<br>Intent: A backslash cannot escape the closing quote of an attribute value, so the tag is text (spec example 634).<br>Suite: scoped<br>Probe: --dump-tests<br>Probe Count: json<br>Cite: sources/spec.txt:9223-9227</p>
+<p>import subprocess import sys</p>
+<p>result = subprocess.run( [sys.executable, &quot;sources/spec_tests.py&quot;, &quot;--program&quot;, &quot;./commonmark&quot;, &quot;--spec&quot;, &quot;sources/spec.txt&quot;, &quot;--pattern&quot;, &quot;Raw HTML&quot;, &quot;--number&quot;, &quot;634&quot;], capture_output=True, text=True, ) print(result.stdout) print(result.stderr, file=sys.stderr) assert result.returncode == 0 === END AC rh-ex634 ===</p>
+<h2>User Acceptance</h2>
+<ul><li>None.</li></ul>
+<h2>Guardrails</h2>
+<ul><li>Never use a public Markdown implementation.</li><li>Matched tags are output verbatim; non-matching <code>&lt;</code> is escaped.</li><li>Do not special-case spec examples or edit the supplied runner assets under <code>sources/</code>.</li><li>Do not require block quotes in this story; example 635 is gated by the later integration story.</li></ul></article>
+</main>
+</body>
+</html>

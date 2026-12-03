@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>build/commonmark/tests/test_block_sections_integration.py</title>
+<link rel="stylesheet" href="../../../../assets/kit.css">
+</head>
+<body>
+<main>
+<header class="fileheader"><div class="kind">Run artifact</div><h1>build/commonmark/tests/test_block_sections_integration.py</h1><div class="filenav"><a href="../../../../index.html">&larr; Report</a><a href="../../../../build/commonmark/tests/test_block_sections_integration.py">Raw file</a></div></header>
+<article class="doc"><pre>&quot;&quot;&quot;Integration gate: complete block-level corpus sections run against `./commonmark`.
+
+Each test runs the supplied conformance runner scoped to one anchored section
+selector. The runner&#x27;s exit status is the verdict. A second read-back step
+parses the runner&#x27;s JSON test dump to prove the selector owns examples, so a
+selector that matches nothing cannot pass vacuously.
+&quot;&quot;&quot;
+
+import json
+import subprocess
+import sys
+from pathlib import Path
+
+import pytest
+
+APP_ROOT = Path(__file__).resolve().parent.parent
+RUNNER = APP_ROOT / &quot;sources&quot; / &quot;spec_tests.py&quot;
+SPEC = APP_ROOT / &quot;sources&quot; / &quot;spec.txt&quot;
+LAUNCHER = APP_ROOT / &quot;commonmark&quot;
+
+BLOCK_SECTION_SELECTORS = [
+    &quot;^Tabs$&quot;,
+    &quot;^Thematic breaks$&quot;,
+    &quot;^ATX headings$&quot;,
+    &quot;^Setext headings$&quot;,
+    &quot;^Indented code blocks$&quot;,
+    &quot;^Fenced code blocks$&quot;,
+    &quot;^HTML blocks$&quot;,
+    &quot;^Link reference definitions$&quot;,
+    &quot;^Paragraphs$&quot;,
+    &quot;^Blank lines$&quot;,
+    &quot;^Block quotes$&quot;,
+    &quot;^List items$&quot;,
+    &quot;^Lists$&quot;,
+]
+
+
+def run_runner(*extra: str) -&gt; subprocess.CompletedProcess:
+    return subprocess.run(
+        [
+            sys.executable,
+            str(RUNNER),
+            &quot;--program&quot;,
+            str(LAUNCHER),
+            &quot;--spec&quot;,
+            str(SPEC),
+            *extra,
+        ],
+        cwd=str(APP_ROOT),
+        capture_output=True,
+        text=True,
+        timeout=600,
+        check=False,
+    )
+
+
+def dump_examples(selector: str) -&gt; list:
+    result = subprocess.run(
+        [sys.executable, str(RUNNER), &quot;--spec&quot;, str(SPEC), &quot;--pattern&quot;, selector, &quot;--dump-tests&quot;],
+        cwd=str(APP_ROOT),
+        capture_output=True,
+        text=True,
+        timeout=120,
+        check=False,
+    )
+    assert result.returncode == 0
+    return json.loads(result.stdout)
+
+
+@pytest.mark.parametrize(&quot;selector&quot;, BLOCK_SECTION_SELECTORS)
+def test_block_section_selector_owns_examples(selector):
+    examples = dump_examples(selector)
+    assert len(examples) &gt; 0
+    assert all(example[&quot;section&quot;] for example in examples)
+
+
+@pytest.mark.parametrize(&quot;selector&quot;, BLOCK_SECTION_SELECTORS)
+def test_block_section_passes_completely(selector):
+    result = run_runner(&quot;--pattern&quot;, selector)
+    assert result.returncode == 0, result.stdout + result.stderr
+
+
+def test_all_block_sections_together_pass():
+    result = run_runner(&quot;--pattern&quot;, &quot;^(&quot; + &quot;|&quot;.join(s[1:-1] for s in BLOCK_SECTION_SELECTORS) + &quot;)$&quot;)
+    assert result.returncode == 0, result.stdout + result.stderr
+</pre></article>
+</main>
+</body>
+</html>

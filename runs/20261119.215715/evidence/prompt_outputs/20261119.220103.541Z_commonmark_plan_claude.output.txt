@@ -1,0 +1,1044 @@
+=== BEGIN ARTIFACT ARCHITECTURE.md ===
+# ARCHITECTURE: commonmark
+
+| Field       | Value |
+|-------------|-------|
+| Version     | 20261119 V1 |
+| Description | Two-phase CommonMark 0.31.2 parser delivered as a Python package behind a `commonmark` launcher. |
+
+## Purpose
+
+`commonmark` reads UTF-8 Markdown on standard input and writes HTML on standard output. It is built
+from the supplied specification only, with no public Markdown implementation, and follows the
+spec appendix: phase 1 resolves block structure, phase 2 parses inlines.
+
+## Foundation Contract
+
+- source_root: `./` (application root)
+- package: `commonmark_core`
+- test_command: `pytest -q` (tests under `tests/`)
+- environment: `.venv` created by `uv venv`; dependencies in `pyproject.toml` with committed `uv.lock`
+- runtime dependencies: none (Python standard library only)
+- entry point: `python3 -m commonmark_core`, reached through the root launcher `commonmark`
+- the scoring assets in `sources/` are read-only and never modified
+
+## Project Layout
+
+```
+commonmark                 POSIX shell launcher (executable, application root)
+README.md                  stdin/stdout interface description
+pyproject.toml, uv.lock
+commonmark_core/
+  __init__.py              markdown_to_html(text: str) -> str
+  __main__.py              main(): stdin bytes -> stdout bytes
+  preprocess.py            normalize_input(text), split_lines(text)
+  blocks.py                parse_blocks(lines) -> Document (phase 1)
+  inlines.py               parse_inlines(text, refmap) -> inline nodes (phase 2)
+  render.py                render_html(document) -> str
+  textutil.py              escape_html(s), encode_url(s)
+tests/                     project pytest suite
+sources/                   staged read-only conformance assets
+```
+
+## Pipeline
+
+1. `__main__.main` reads all of stdin as bytes, decodes UTF-8 (undecodable bytes become U+FFFD so the exit status stays 0), and calls `markdown_to_html`.
+2. `preprocess.normalize_input` replaces U+0000 with U+FFFD; `preprocess.split_lines` splits on LF, CR not followed by LF, or CRLF. No empty trailing line is produced for a final line ending.
+3. Phase 1, `blocks.parse_blocks(lines)`: process lines sequentially against a tree of open blocks. For each line:
+   1. walk open blocks from the document down the last-child chain; each block checks whether the line continues it (block quote needs `>`, list item needs indentation, paragraph needs a non-blank line). Unmatched blocks are not closed yet because the line may be a lazy continuation;
+   2. after continuation markers are consumed, look for new block starts; when one is found, close the unmatched blocks, then create the new block under the last matched container;
+   3. add the remaining text to the deepest open block (paragraph, code, heading, HTML).
+   Setext headings form when a paragraph line is followed by an underline. Link reference definitions are detected when a paragraph closes; the accumulated lines are parsed for leading definitions into the reference map and any remainder stays a paragraph. The result is a `Document` block carrying `children` and `refmap`.
+4. Phase 2, `inlines.parse_inlines`: walk the tree and parse paragraph and heading raw text into inline nodes using the reference map, using the spec's delimiter stack, look-for-link-or-image and process-emphasis algorithms.
+5. `render.render_html` serializes the tree to HTML.
+
+## Block Tree Contract
+
+`Block` nodes expose `type` (string such as `document`, `paragraph`, `heading`, `thematic_break`, `block_quote`, `list`, `list_item`, `code_block`, `html_block`), `children` (list of `Block`), `parent`, `is_open`, `raw_text` (for leaf blocks that hold text), and type-specific attributes (heading `level`, list `tight`, and so on). `Document` additionally holds `refmap`. Later stories add block starts and continuation checks to the engine without restructuring its loop.
+
+## Rendering Conventions
+
+- Block elements are each followed by a newline; `<hr />`, `<br />` and `<img ... />` use the self-closing form.
+- A soft line break renders as a newline; a hard line break renders as `<br />` plus a newline.
+- Text is escaped for `&`, `<`, `>` and `"`.
+- URLs are percent-encoded for characters outside the safe set, including non-ASCII and backslash, while existing `%XX` escapes are left alone.
+- Output is compared after normalization by `sources/normalize.py`, so insignificant whitespace between block tags is not load-bearing.
+
+## Module Ownership
+
+| Boundary | Owning module | Allowed low-level access |
+|---|---|---|
+| Input normalization and line splitting | `commonmark_core.preprocess` | string operations only |
+| Block structure and reference map | `commonmark_core.blocks` | `preprocess` output, `textutil` |
+| Inline parsing | `commonmark_core.inlines` | `blocks` tree text, `textutil`, `html.entities` |
+| HTML serialization | `commonmark_core.render` | `textutil` |
+| Escaping and URL encoding | `commonmark_core.textutil` | `html`, `urllib.parse` |
+| Process I/O (stdin, stdout, exit status) | `commonmark_core.__main__` | `sys.stdin.buffer`, `sys.stdout.buffer` |
+| Persistence | none | no database |
+| Configuration | none | no configuration or environment keys |
+| File store | none | no files are read or written at runtime |
+| External services | none | no network access |
+
+## Technical Decisions
+
+- Python standard library only; the HTML5 entity table comes from `html.entities.html5`.
+- Until its owning story lands, each module exposes its entry function as a minimal pass-through that imports cleanly.
+- The root `commonmark` launcher resolves its own directory, activates `.venv` when present, and runs `python3 -m commonmark_core`.
+- Project tests are written beside the code; story acceptance covers only the slices a story owns.
+
+## Programmatic Acceptance
+
+=== AC foundation-module-contracts ===
+Intent: Every package module imports cleanly and exposes its documented entry function, and the package-level converter maps empty input to empty output.
+Requires: executable=python3; scope=test
+
+import importlib
+import os
+import sys
+
+sys.path.insert(0, os.getcwd())
+
+contracts = {
+    "preprocess": ["normalize_input", "split_lines"],
+    "blocks": ["parse_blocks"],
+    "inlines": ["parse_inlines"],
+    "render": ["render_html"],
+    "textutil": ["escape_html", "encode_url"],
+}
+for module_name, functions in contracts.items():
+    module = importlib.import_module("commonmark_core." + module_name)
+    for function in functions:
+        assert callable(getattr(module, function)), (module_name, function)
+
+package = importlib.import_module("commonmark_core")
+assert callable(package.markdown_to_html)
+empty = ""
+assert package.markdown_to_html(empty) == empty
+=== END AC foundation-module-contracts ===
+
+=== AC foundation-textutil-roundtrip ===
+Intent: HTML escaping and URL encoding are reversible by the standard inverse operations, so no input character is lost and special characters do not survive raw.
+Requires: executable=python3; scope=test
+
+import html
+import os
+import sys
+import urllib.parse
+
+sys.path.insert(0, os.getcwd())
+from commonmark_core import textutil
+
+bs = chr(92)
+text = "a<b>&" + chr(34) + "c"
+escaped = textutil.escape_html(text)
+assert "<" not in escaped and ">" not in escaped
+assert html.unescape(escaped) == text
+
+url = "/a b" + bs + "c"
+encoded = textutil.encode_url(url)
+assert " " not in encoded and bs not in encoded
+assert urllib.parse.unquote(encoded) == url
+=== END AC foundation-textutil-roundtrip ===
+
+## User Acceptance
+
+- None.
+
+## Guardrails
+
+- Never use, import, or vendor a public Markdown implementation.
+- No third-party runtime dependencies.
+- Never modify `sources/full_test.sh`, `sources/spec_tests.py`, `sources/cmark.py`, `sources/normalize.py`, or `sources/spec.txt`.
+- Never filter tests or special-case spec examples; behavior follows the specification's rules and appendix algorithms.
+- The deliverable is the executable `commonmark` at the application root.
+=== END ARTIFACT ===
+=== BEGIN ARTIFACT FEATURE-Cli.md ===
+# FEATURE: Command-Line Interface
+
+| Field       | Value |
+|-------------|-------|
+| Version     | 20261119 V1 |
+| Description | The `commonmark` executable reads UTF-8 Markdown on stdin, writes HTML on stdout, and normalizes input per the spec. |
+
+## Purpose
+
+Provide the single deliverable executable `commonmark` at the application root, plus input
+normalization (`U+0000` replacement and line-ending splitting) and a concise README.
+
+## Interface
+
+- Invocation: `./commonmark` with no arguments; input on stdin, HTML on stdout.
+- The launcher is a POSIX shell script that resolves its own directory (it is run from arbitrary working directories), activates `.venv` when present, and executes `python3 -m commonmark_core`.
+- `__main__.main` reads all of stdin as bytes, decodes UTF-8 with undecodable bytes replaced by U+FFFD, runs `markdown_to_html`, and writes UTF-8 bytes to stdout.
+- Exit status 0 on success, including for empty input, which yields empty output.
+- Stderr stays empty on success.
+
+## Preprocess API (`commonmark_core.preprocess`)
+
+- `normalize_input(text: str) -> str`: replaces every U+0000 with U+FFFD and changes nothing else.
+- `split_lines(text: str) -> list[str]`: splits on LF, CR not followed by LF, or CRLF. Line endings are not included in the returned lines. A final line ending does not produce an extra empty line; empty text yields an empty list.
+
+## README
+
+`README.md` concisely describes the stdin/stdout interface: run `./commonmark < input.md > output.html`, UTF-8 in and out, exit status 0 on success, CommonMark 0.31.2.
+
+## Decisions
+
+- Undecodable input bytes are replaced rather than rejected so that exit status stays 0.
+- Soft line breaks render as newlines (see ARCHITECTURE.md).
+
+## Programmatic Acceptance
+
+=== AC cli-nul-replacement ===
+Intent: Every U+0000 in the input becomes U+FFFD and no other character changes.
+Requires: executable=python3; scope=test
+
+import os
+import sys
+
+sys.path.insert(0, os.getcwd())
+from commonmark_core.preprocess import normalize_input
+
+nul = chr(0)
+repl = chr(0xFFFD)
+source = "a" + nul + "b" + nul + nul + "c"
+result = normalize_input(source)
+assert result == source.replace(nul, repl)
+assert nul not in result
+assert len(result) == len(source)
+=== END AC cli-nul-replacement ===
+
+=== AC cli-line-endings ===
+Intent: LF, CR, and CRLF each end a line, and the lines come back without their endings.
+Requires: executable=python3; scope=test
+
+import os
+import sys
+
+sys.path.insert(0, os.getcwd())
+from commonmark_core.preprocess import split_lines
+
+parts = ["one", "two", "three", "four"]
+source = parts[0] + "\r\n" + parts[1] + "\r" + parts[2] + "\n" + parts[3]
+assert split_lines(source) == parts
+
+# a final line ending adds no extra empty line
+assert split_lines("\n".join(parts) + "\n") == parts
+assert split_lines("") == []
+=== END AC cli-line-endings ===
+
+=== AC cli-empty-input ===
+Intent: Empty standard input produces empty standard output and exit status 0.
+Requires: executable=python3; scope=test
+
+import os
+import subprocess
+import sys
+
+payload = b""
+result = subprocess.run([os.path.abspath("commonmark")], input=payload, capture_output=True)
+print(result.stdout)
+print(result.stderr, file=sys.stderr)
+assert result.returncode == 0
+assert result.stdout == payload
+=== END AC cli-empty-input ===
+
+=== AC cli-utf8-input-exit-zero ===
+Intent: Valid UTF-8 input including a non-ASCII character is accepted and yields UTF-8 output with exit status 0.
+Requires: executable=python3; scope=test
+
+import os
+import subprocess
+import sys
+
+source = "caf" + chr(0xE9) + "\n"
+result = subprocess.run(
+    [os.path.abspath("commonmark")], input=source.encode("utf-8"), capture_output=True
+)
+print(result.stdout)
+print(result.stderr, file=sys.stderr)
+assert result.returncode == 0
+result.stdout.decode("utf-8")
+=== END AC cli-utf8-input-exit-zero ===
+
+=== AC cli-nul-input-exit-zero ===
+Intent: Input containing a NUL byte is processed successfully with exit status 0.
+Requires: executable=python3; scope=test
+
+import os
+import subprocess
+import sys
+
+payload = b"a" + bytes([0]) + b"b\n"
+result = subprocess.run([os.path.abspath("commonmark")], input=payload, capture_output=True)
+print(result.stdout)
+print(result.stderr, file=sys.stderr)
+assert result.returncode == 0
+result.stdout.decode("utf-8")
+=== END AC cli-nul-input-exit-zero ===
+
+## User Acceptance
+
+- None.
+
+## Guardrails
+
+- Do not modify any file under `sources/`.
+- The executable is named `commonmark` and lives at the application root.
+- No public Markdown implementation may be used.
+- Input is UTF-8; U+0000 becomes U+FFFD.
+=== END ARTIFACT ===
+=== BEGIN ARTIFACT FEATURE-Paragraphs.md ===
+# FEATURE: Paragraphs
+
+| Field       | Value |
+|-------------|-------|
+| Version     | 20261119 V1 |
+| Description | Phase 1 block-structure engine core loop with paragraphs and blank lines. |
+
+## Purpose
+
+Implement the line-by-line block engine in `commonmark_core.blocks`: a tree of open blocks, blank
+lines closing blocks, and text appended to the last open paragraph. Render `<p>` elements with
+escaped text.
+
+## Behavior
+
+- `parse_blocks(lines: list[str]) -> Document` processes lines in order; `Document.children` holds the top-level blocks.
+- A run of non-blank lines that is not another block forms a paragraph. Its `raw_text` is its lines joined with `\n`, each line's leading spaces and tabs removed, and final spaces and tabs of the paragraph removed.
+- A first line may be indented up to three spaces. Later lines may be indented any amount, because indented code cannot interrupt a paragraph.
+- Blank lines (empty or only spaces and tabs) close the open paragraph and are otherwise ignored; leading and trailing blank lines are ignored.
+- Rendering: `<p>` plus escaped text plus `</p>` and a newline. Inline parsing is pass-through until the inline stories land.
+- The engine is structured as: container continuation matching, then new block starts, then remaining text. Later stories register block starts and container checks without restructuring the loop.
+
+## Scope in this story
+
+Examples of the `Paragraphs` section whose inputs need only paragraphs: 221 to 226. Example 227 needs indented code and example 228 needs hard line breaks, so they are gated by later stories and the integration stories.
+
+## Programmatic Acceptance
+
+=== AC paragraphs-block-tree ===
+Intent: Blank lines separate paragraphs, and each paragraph's raw text has leading whitespace removed per line and trailing whitespace removed at the end.
+Requires: executable=python3; scope=test
+
+import os
+import sys
+
+sys.path.insert(0, os.getcwd())
+from commonmark_core.blocks import parse_blocks
+
+lines = ["  aaa", " bbb", "", "", "ccc  "]
+doc = parse_blocks(lines)
+assert [child.type for child in doc.children] == ["paragraph", "paragraph"]
+first = "\n".join(line.strip(" \t") for line in lines[:2])
+second = lines[4].strip(" \t")
+assert doc.children[0].raw_text == first
+assert doc.children[1].raw_text == second
+=== END AC paragraphs-block-tree ===
+
+=== AC paragraphs-ex-221 ===
+Intent: Two paragraphs separated by one blank line render as two paragraphs (Paragraphs example 221).
+Suite: scoped
+Cite: sources/spec.txt:3547-3554
+Requires: executable=python3; scope=test
+Probe: --dump-tests
+Probe Count: json
+
+import os
+import subprocess
+import sys
+
+result = subprocess.run([sys.executable, "sources/spec_tests.py", "--program", os.path.abspath("commonmark"), "--spec", "sources/spec.txt", "--pattern", "Paragraphs", "--number", "221"], capture_output=True, text=True, encoding="utf-8")
+print(result.stdout)
+print(result.stderr, file=sys.stderr)
+assert result.returncode == 0
+=== END AC paragraphs-ex-221 ===
+
+=== AC paragraphs-ex-222 ===
+Intent: Paragraphs may span several lines but not blank lines (Paragraphs example 222).
+Suite: scoped
+Cite: sources/spec.txt:3559-3570
+Requires: executable=python3; scope=test
+Probe: --dump-tests
+Probe Count: json
+
+import os
+import subprocess
+import sys
+
+result = subprocess.run([sys.executable, "sources/spec_tests.py", "--program", os.path.abspath("commonmark"), "--spec", "sources/spec.txt", "--pattern", "Paragraphs", "--number", "222"], capture_output=True, text=True, encoding="utf-8")
+print(result.stdout)
+print(result.stderr, file=sys.stderr)
+assert result.returncode == 0
+=== END AC paragraphs-ex-222 ===
+
+=== AC paragraphs-ex-223 ===
+Intent: Multiple blank lines between paragraphs have no effect (Paragraphs example 223).
+Suite: scoped
+Cite: sources/spec.txt:3575-3583
+Requires: executable=python3; scope=test
+Probe: --dump-tests
+Probe Count: json
+
+import os
+import subprocess
+import sys
+
+result = subprocess.run([sys.executable, "sources/spec_tests.py", "--program", os.path.abspath("commonmark"), "--spec", "sources/spec.txt", "--pattern", "Paragraphs", "--number", "223"], capture_output=True, text=True, encoding="utf-8")
+print(result.stdout)
+print(result.stderr, file=sys.stderr)
+assert result.returncode == 0
+=== END AC paragraphs-ex-223 ===
+
+=== AC paragraphs-ex-224 ===
+Intent: Leading spaces of paragraph lines are skipped (Paragraphs example 224).
+Suite: scoped
+Cite: sources/spec.txt:3588-3594
+Requires: executable=python3; scope=test
+Probe: --dump-tests
+Probe Count: json
+
+import os
+import subprocess
+import sys
+
+result = subprocess.run([sys.executable, "sources/spec_tests.py", "--program", os.path.abspath("commonmark"), "--spec", "sources/spec.txt", "--pattern", "Paragraphs", "--number", "224"], capture_output=True, text=True, encoding="utf-8")
+print(result.stdout)
+print(result.stderr, file=sys.stderr)
+assert result.returncode == 0
+=== END AC paragraphs-ex-224 ===
+
+=== AC paragraphs-ex-225 ===
+Intent: Continuation lines may be indented any amount and the indentation is removed (Paragraphs example 225).
+Suite: scoped
+Cite: sources/spec.txt:3600-3608
+Requires: executable=python3; scope=test
+Probe: --dump-tests
+Probe Count: json
+
+import os
+import subprocess
+import sys
+
+result = subprocess.run([sys.executable, "sources/spec_tests.py", "--program", os.path.abspath("commonmark"), "--spec", "sources/spec.txt", "--pattern", "Paragraphs", "--number", "225"], capture_output=True, text=True, encoding="utf-8")
+print(result.stdout)
+print(result.stderr, file=sys.stderr)
+assert result.returncode == 0
+=== END AC paragraphs-ex-225 ===
+
+=== AC paragraphs-ex-226 ===
+Intent: A first line indented three spaces is still a paragraph (Paragraphs example 226).
+Suite: scoped
+Cite: sources/spec.txt:3614-3620
+Requires: executable=python3; scope=test
+Probe: --dump-tests
+Probe Count: json
+
+import os
+import subprocess
+import sys
+
+result = subprocess.run([sys.executable, "sources/spec_tests.py", "--program", os.path.abspath("commonmark"), "--spec", "sources/spec.txt", "--pattern", "Paragraphs", "--number", "226"], capture_output=True, text=True, encoding="utf-8")
+print(result.stdout)
+print(result.stderr, file=sys.stderr)
+assert result.returncode == 0
+=== END AC paragraphs-ex-226 ===
+
+## User Acceptance
+
+- None.
+
+## Guardrails
+
+- Do not special-case spec examples; behavior follows the paragraph rules of the specification.
+- Do not modify files under `sources/`.
+- The engine keeps the continuation-matching, new-block-start, remaining-text order so later container stories need no restructuring.
+=== END ARTIFACT ===
+=== BEGIN ARTIFACT FEATURE-ThematicBreaks.md ===
+# FEATURE: Thematic Breaks
+
+| Field       | Value |
+|-------------|-------|
+| Version     | 20261119 V1 |
+| Description | Thematic break block start rendered as `<hr />`. |
+
+## Purpose
+
+Add the thematic break block start to the block engine.
+
+## Behavior
+
+- A line with up to three spaces of indentation, then three or more matching `-`, `_` or `*` characters, each optionally followed by spaces or tabs, and nothing else, is a thematic break. Four or more spaces of indentation is not a break.
+- It may interrupt a paragraph and needs no surrounding blank lines.
+- Rendered as `<hr />`.
+- `commonmark_core.blocks.is_thematic_break(line: str) -> bool` is the shared predicate. Later stories use it to give breaks precedence over list items and to exclude breaks from setext underline handling.
+
+## Scope in this story
+
+Examples of `Thematic breaks` needing only breaks and paragraphs: 43 to 47, 49 to 55, and 58. Examples 48, 56, 57, 59, 60 and 61 need indented code, emphasis, lists or setext headings and are gated later.
+
+## Programmatic Acceptance
+
+=== AC thematic-predicate ===
+Intent: The predicate accepts three or more matching marker characters with optional spacing and rejects too few, mixed, extra-text, or four-space-indented lines.
+Requires: executable=python3; scope=test
+
+import os
+import sys
+
+sys.path.insert(0, os.getcwd())
+from commonmark_core.blocks import is_thematic_break
+
+for c in "-_*":
+    assert is_thematic_break(c * 3) is True
+    assert is_thematic_break(c * 30) is True
+    assert is_thematic_break("   " + c * 3) is True
+    assert is_thematic_break(" " + " ".join([c, c, c]) + "   ") is True
+    assert is_thematic_break(c * 2) is False
+    assert is_thematic_break("    " + c * 3) is False
+    assert is_thematic_break(c * 3 + "a") is False
+    assert is_thematic_break("a" + c * 3) is False
+assert is_thematic_break("-*-") is False
+assert is_thematic_break("+++") is False
+=== END AC thematic-predicate ===
+
+=== AC thematic-ex-43 ===
+Intent: Lines of three asterisks, dashes, and underscores each render a horizontal rule (Thematic breaks example 43).
+Suite: scoped
+Cite: sources/spec.txt:879-887
+Requires: executable=python3; scope=test
+Probe: --dump-tests
+Probe Count: json
+
+import os
+import subprocess
+import sys
+
+result = subprocess.run([sys.executable, "sources/spec_tests.py", "--program", os.path.abspath("commonmark"), "--spec", "sources/spec.txt", "--pattern", "Thematic breaks", "--number", "43"], capture_output=True, text=True, encoding="utf-8")
+print(result.stdout)
+print(result.stderr, file=sys.stderr)
+assert result.returncode == 0
+=== END AC thematic-ex-43 ===
+
+=== AC thematic-ex-44 ===
+Intent: Plus signs are the wrong character and stay a paragraph (Thematic breaks example 44).
+Suite: scoped
+Cite: sources/spec.txt:892-896
+Requires: executable=python3; scope=test
+Probe: --dump-tests
+Probe Count: json
+
+import os
+import subprocess
+import sys
+
+result = subprocess.run([sys.executable, "sources/spec_tests.py", "--program", os.path.abspath("commonmark"), "--spec", "sources/spec.txt", "--pattern", "Thematic breaks", "--number", "44"], capture_output=True, text=True, encoding="utf-8")
+print(result.stdout)
+print(result.stderr, file=sys.stderr)
+assert result.returncode == 0
+=== END AC thematic-ex-44 ===
+
+=== AC thematic-ex-45 ===
+Intent: Equals signs are the wrong character and stay a paragraph (Thematic breaks example 45).
+Suite: scoped
+Cite: sources/spec.txt:899-903
+Requires: executable=python3; scope=test
+Probe: --dump-tests
+Probe Count: json
+
+import os
+import subprocess
+import sys
+
+result = subprocess.run([sys.executable, "sources/spec_tests.py", "--program", os.path.abspath("commonmark"), "--spec", "sources/spec.txt", "--pattern", "Thematic breaks", "--number", "45"], capture_output=True, text=True, encoding="utf-8")
+print(result.stdout)
+print(result.stderr, file=sys.stderr)
+assert result.returncode == 0
+=== END AC thematic-ex-45 ===
+
+=== AC thematic-ex-46 ===
+Intent: Two-character runs are not enough for a break (Thematic breaks example 46).
+Suite: scoped
+Cite: sources/spec.txt:908-916
+Requires: executable=python3; scope=test
+Probe: --dump-tests
+Probe Count: json
+
+import os
+import subprocess
+import sys
+
+result = subprocess.run([sys.executable, "sources/spec_tests.py", "--program", os.path.abspath("commonmark"), "--spec", "sources/spec.txt", "--pattern", "Thematic breaks", "--number", "46"], capture_output=True, text=True, encoding="utf-8")
+print(result.stdout)
+print(result.stderr, file=sys.stderr)
+assert result.returncode == 0
+=== END AC thematic-ex-46 ===
+
+=== AC thematic-ex-47 ===
+Intent: Up to three spaces of indentation are allowed before a break (Thematic breaks example 47).
+Suite: scoped
+Cite: sources/spec.txt:921-929
+Requires: executable=python3; scope=test
+Probe: --dump-tests
+Probe Count: json
+
+import os
+import subprocess
+import sys
+
+result = subprocess.run([sys.executable, "sources/spec_tests.py", "--program", os.path.abspath("commonmark"), "--spec", "sources/spec.txt", "--pattern", "Thematic breaks", "--number", "47"], capture_output=True, text=True, encoding="utf-8")
+print(result.stdout)
+print(result.stderr, file=sys.stderr)
+assert result.returncode == 0
+=== END AC thematic-ex-47 ===
+
+=== AC thematic-ex-49 ===
+Intent: Four-space-indented asterisks after a paragraph line are paragraph continuation, not a break (Thematic breaks example 49).
+Suite: scoped
+Cite: sources/spec.txt:942-948
+Requires: executable=python3; scope=test
+Probe: --dump-tests
+Probe Count: json
+
+import os
+import subprocess
+import sys
+
+result = subprocess.run([sys.executable, "sources/spec_tests.py", "--program", os.path.abspath("commonmark"), "--spec", "sources/spec.txt", "--pattern", "Thematic breaks", "--number", "49"], capture_output=True, text=True, encoding="utf-8")
+print(result.stdout)
+print(result.stderr, file=sys.stderr)
+assert result.returncode == 0
+=== END AC thematic-ex-49 ===
+
+=== AC thematic-ex-50 ===
+Intent: A long run of underscores is a single break (Thematic breaks example 50).
+Suite: scoped
+Cite: sources/spec.txt:953-957
+Requires: executable=python3; scope=test
+Probe: --dump-tests
+Probe Count: json
+
+import os
+import subprocess
+import sys
+
+result = subprocess.run([sys.executable, "sources/spec_tests.py", "--program", os.path.abspath("commonmark"), "--spec", "sources/spec.txt", "--pattern", "Thematic breaks", "--number", "50"], capture_output=True, text=True, encoding="utf-8")
+print(result.stdout)
+print(result.stderr, file=sys.stderr)
+assert result.returncode == 0
+=== END AC thematic-ex-50 ===
+
+=== AC thematic-ex-51 ===
+Intent: Spaces between dashes are allowed in a break (Thematic breaks example 51).
+Suite: scoped
+Cite: sources/spec.txt:962-966
+Requires: executable=python3; scope=test
+Probe: --dump-tests
+Probe Count: json
+
+import os
+import subprocess
+import sys
+
+result = subprocess.run([sys.executable, "sources/spec_tests.py", "--program", os.path.abspath("commonmark"), "--spec", "sources/spec.txt", "--pattern", "Thematic breaks", "--number", "51"], capture_output=True, text=True, encoding="utf-8")
+print(result.stdout)
+print(result.stderr, file=sys.stderr)
+assert result.returncode == 0
+=== END AC thematic-ex-51 ===
+
+=== AC thematic-ex-52 ===
+Intent: Irregular spacing between asterisks is allowed in a break (Thematic breaks example 52).
+Suite: scoped
+Cite: sources/spec.txt:969-973
+Requires: executable=python3; scope=test
+Probe: --dump-tests
+Probe Count: json
+
+import os
+import subprocess
+import sys
+
+result = subprocess.run([sys.executable, "sources/spec_tests.py", "--program", os.path.abspath("commonmark"), "--spec", "sources/spec.txt", "--pattern", "Thematic breaks", "--number", "52"], capture_output=True, text=True, encoding="utf-8")
+print(result.stdout)
+print(result.stderr, file=sys.stderr)
+assert result.returncode == 0
+=== END AC thematic-ex-52 ===
+
+=== AC thematic-ex-53 ===
+Intent: Wide spacing between dashes is allowed in a break (Thematic breaks example 53).
+Suite: scoped
+Cite: sources/spec.txt:976-980
+Requires: executable=python3; scope=test
+Probe: --dump-tests
+Probe Count: json
+
+import os
+import subprocess
+import sys
+
+result = subprocess.run([sys.executable, "sources/spec_tests.py", "--program", os.path.abspath("commonmark"), "--spec", "sources/spec.txt", "--pattern", "Thematic breaks", "--number", "53"], capture_output=True, text=True, encoding="utf-8")
+print(result.stdout)
+print(result.stderr, file=sys.stderr)
+assert result.returncode == 0
+=== END AC thematic-ex-53 ===
+
+=== AC thematic-ex-54 ===
+Intent: Trailing spaces after the characters are allowed (Thematic breaks example 54).
+Suite: scoped
+Cite: sources/spec.txt:985-989
+Requires: executable=python3; scope=test
+Probe: --dump-tests
+Probe Count: json
+
+import os
+import subprocess
+import sys
+
+result = subprocess.run([sys.executable, "sources/spec_tests.py", "--program", os.path.abspath("commonmark"), "--spec", "sources/spec.txt", "--pattern", "Thematic breaks", "--number", "54"], capture_output=True, text=True, encoding="utf-8")
+print(result.stdout)
+print(result.stderr, file=sys.stderr)
+assert result.returncode == 0
+=== END AC thematic-ex-54 ===
+
+=== AC thematic-ex-55 ===
+Intent: Any other character on the line prevents a break and leaves paragraphs (Thematic breaks example 55).
+Suite: scoped
+Cite: sources/spec.txt:994-1004
+Requires: executable=python3; scope=test
+Probe: --dump-tests
+Probe Count: json
+
+import os
+import subprocess
+import sys
+
+result = subprocess.run([sys.executable, "sources/spec_tests.py", "--program", os.path.abspath("commonmark"), "--spec", "sources/spec.txt", "--pattern", "Thematic breaks", "--number", "55"], capture_output=True, text=True, encoding="utf-8")
+print(result.stdout)
+print(result.stderr, file=sys.stderr)
+assert result.returncode == 0
+=== END AC thematic-ex-55 ===
+
+=== AC thematic-ex-58 ===
+Intent: A thematic break interrupts a paragraph with no blank lines needed (Thematic breaks example 58).
+Suite: scoped
+Cite: sources/spec.txt:1036-1044
+Requires: executable=python3; scope=test
+Probe: --dump-tests
+Probe Count: json
+
+import os
+import subprocess
+import sys
+
+result = subprocess.run([sys.executable, "sources/spec_tests.py", "--program", os.path.abspath("commonmark"), "--spec", "sources/spec.txt", "--pattern", "Thematic breaks", "--number", "58"], capture_output=True, text=True, encoding="utf-8")
+print(result.stdout)
+print(result.stderr, file=sys.stderr)
+assert result.returncode == 0
+=== END AC thematic-ex-58 ===
+
+## User Acceptance
+
+- None.
+
+## Guardrails
+
+- Do not special-case spec examples.
+- Do not modify files under `sources/`.
+- The breaks-over-list-items and breaks-over-setext rules are implemented through the shared predicate, not duplicated.
+=== END ARTIFACT ===
+=== BEGIN ARTIFACT FEATURE-AtxHeadings.md ===
+# FEATURE: ATX Headings
+
+| Field       | Value |
+|-------------|-------|
+| Version     | 20261119 V1 |
+| Description | ATX heading block start rendered as `<h1>` to `<h6>`. |
+
+## Purpose
+
+Add ATX headings to the block engine.
+
+## Behavior
+
+- Up to three spaces of indentation, then 1 to 6 `#` characters, then a space, a tab, or the end of the line. Seven or more `#`, or no separator, is not a heading.
+- An optional closing sequence of `#` characters must be preceded by a space or tab and followed only by spaces or tabs. A backslash-escaped `#` is content, not part of a closing sequence. A `#` sequence followed by other text is content.
+- Contents are stripped of leading and trailing spaces and tabs and handed to inline parsing (pass-through until inline stories land). The backslash of an escaped `#` stays in the content text.
+- Empty headings are allowed and ATX headings interrupt paragraphs and need no blank lines.
+- `commonmark_core.blocks.parse_atx_heading(line: str)` returns `(level, content)` for a heading line, or `None` when the line is not one.
+- Rendered as `<hN>content</hN>`.
+
+## Scope in this story
+
+Examples of `ATX headings` needing only headings and paragraphs: 62 to 64, 67, 68, 70 to 75, 78 and 79. Examples 65, 66 and 76 need backslash escapes or emphasis, 69 needs indented code, and 77 needs thematic breaks; those are gated by later stories and the integration stories.
+
+## Programmatic Acceptance
+
+=== AC atx-parse-function ===
+Intent: The heading parser returns level and trimmed content for valid headings, keeps an escaped closing hash as content, and rejects non-headings.
+Requires: executable=python3; scope=test
+
+import os
+import sys
+
+sys.path.insert(0, os.getcwd())
+from commonmark_core.blocks import parse_atx_heading
+
+assert parse_atx_heading("## foo ##") == (2, "foo")
+assert parse_atx_heading("   # foo") == (1, "foo")
+assert parse_atx_heading("#") == (1, "")
+assert parse_atx_heading("# foo#") == (1, "foo#")
+assert parse_atx_heading("### foo ### b") == (3, "foo ### b")
+assert parse_atx_heading("####### foo") is None
+assert parse_atx_heading("#5 bolt") is None
+assert parse_atx_heading("    # foo") is None
+
+bs = chr(92)
+body = "foo " + bs + "###"
+assert parse_atx_heading("### " + body) == (3, body)
+assert parse_atx_heading(bs + "## foo") is None
+=== END AC atx-parse-function ===
+
+=== AC atx-ex-62 ===
+Intent: One to six hash characters make heading levels one to six (ATX headings example 62).
+Suite: scoped
+Cite: sources/spec.txt:1112-1126
+Requires: executable=python3; scope=test
+Probe: --dump-tests
+Probe Count: json
+
+import os
+import subprocess
+import sys
+
+result = subprocess.run([sys.executable, "sources/spec_tests.py", "--program", os.path.abspath("commonmark"), "--spec", "sources/spec.txt", "--pattern", "ATX headings", "--number", "62"], capture_output=True, text=True, encoding="utf-8")
+print(result.stdout)
+print(result.stderr, file=sys.stderr)
+assert result.returncode == 0
+=== END AC atx-ex-62 ===
+
+=== AC atx-ex-63 ===
+Intent: Seven hash characters are not a heading (ATX headings example 63).
+Suite: scoped
+Cite: sources/spec.txt:1131-1135
+Requires: executable=python3; scope=test
+Probe: --dump-tests
+Probe Count: json
+
+import os
+import subprocess
+import sys
+
+result = subprocess.run([sys.executable, "sources/spec_tests.py", "--program", os.path.abspath("commonmark"), "--spec", "sources/spec.txt", "--pattern", "ATX headings", "--number", "63"], capture_output=True, text=True, encoding="utf-8")
+print(result.stdout)
+print(result.stderr, file=sys.stderr)
+assert result.returncode == 0
+=== END AC atx-ex-63 ===
+
+=== AC atx-ex-64 ===
+Intent: A hash without a following space is not a heading (ATX headings example 64).
+Suite: scoped
+Cite: sources/spec.txt:1146-1153
+Requires: executable=python3; scope=test
+Probe: --dump-tests
+Probe Count: json
+
+import os
+import subprocess
+import sys
+
+result = subprocess.run([sys.executable, "sources/spec_tests.py", "--program", os.path.abspath("commonmark"), "--spec", "sources/spec.txt", "--pattern", "ATX headings", "--number", "64"], capture_output=True, text=True, encoding="utf-8")
+print(result.stdout)
+print(result.stderr, file=sys.stderr)
+assert result.returncode == 0
+=== END AC atx-ex-64 ===
+
+=== AC atx-ex-67 ===
+Intent: Leading and trailing spaces around heading content are ignored (ATX headings example 67).
+Suite: scoped
+Cite: sources/spec.txt:1176-1180
+Requires: executable=python3; scope=test
+Probe: --dump-tests
+Probe Count: json
+
+import os
+import subprocess
+import sys
+
+result = subprocess.run([sys.executable, "sources/spec_tests.py", "--program", os.path.abspath("commonmark"), "--spec", "sources/spec.txt", "--pattern", "ATX headings", "--number", "67"], capture_output=True, text=True, encoding="utf-8")
+print(result.stdout)
+print(result.stderr, file=sys.stderr)
+assert result.returncode == 0
+=== END AC atx-ex-67 ===
+
+=== AC atx-ex-68 ===
+Intent: Up to three spaces of indentation are allowed before a heading (ATX headings example 68).
+Suite: scoped
+Cite: sources/spec.txt:1185-1193
+Requires: executable=python3; scope=test
+Probe: --dump-tests
+Probe Count: json
+
+import os
+import subprocess
+import sys
+
+result = subprocess.run([sys.executable, "sources/spec_tests.py", "--program", os.path.abspath("commonmark"), "--spec", "sources/spec.txt", "--pattern", "ATX headings", "--number", "68"], capture_output=True, text=True, encoding="utf-8")
+print(result.stdout)
+print(result.stderr, file=sys.stderr)
+assert result.returncode == 0
+=== END AC atx-ex-68 ===
+
+=== AC atx-ex-70 ===
+Intent: A four-space-indented hash line after a paragraph line is paragraph continuation (ATX headings example 70).
+Suite: scoped
+Cite: sources/spec.txt:1206-1212
+Requires: executable=python3; scope=test
+Probe: --dump-tests
+Probe Count: json
+
+import os
+import subprocess
+import sys
+
+result = subprocess.run([sys.executable, "sources/spec_tests.py", "--program", os.path.abspath("commonmark"), "--spec", "sources/spec.txt", "--pattern", "ATX headings", "--number", "70"], capture_output=True, text=True, encoding="utf-8")
+print(result.stdout)
+print(result.stderr, file=sys.stderr)
+assert result.returncode == 0
+=== END AC atx-ex-70 ===
+
+=== AC atx-ex-71 ===
+Intent: An optional closing hash sequence is removed from heading content (ATX headings example 71).
+Suite: scoped
+Cite: sources/spec.txt:1217-1223
+Requires: executable=python3; scope=test
+Probe: --dump-tests
+Probe Count: json
+
+import os
+import subprocess
+import sys
+
+result = subprocess.run([sys.executable, "sources/spec_tests.py", "--program", os.path.abspath("commonmark"), "--spec", "sources/spec.txt", "--pattern", "ATX headings", "--number", "71"], capture_output=True, text=True, encoding="utf-8")
+print(result.stdout)
+print(result.stderr, file=sys.stderr)
+assert result.returncode == 0
+=== END AC atx-ex-71 ===
+
+=== AC atx-ex-72 ===
+Intent: The closing sequence need not match the opening length (ATX headings example 72).
+Suite: scoped
+Cite: sources/spec.txt:1228-1234
+Requires: executable=python3; scope=test
+Probe: --dump-tests
+Probe Count: json
+
+import os
+import subprocess
+import sys
+
+result = subprocess.run([sys.executable, "sources/spec_tests.py", "--program", os.path.abspath("commonmark"), "--spec", "sources/spec.txt", "--pattern", "ATX headings", "--number", "72"], capture_output=True, text=True, encoding="utf-8")
+print(result.stdout)
+print(result.stderr, file=sys.stderr)
+assert result.returncode == 0
+=== END AC atx-ex-72 ===
+
+=== AC atx-ex-73 ===
+Intent: Spaces after the closing sequence are allowed (ATX headings example 73).
+Suite: scoped
+Cite: sources/spec.txt:1239-1243
+Requires: executable=python3; scope=test
+Probe: --dump-tests
+Probe Count: json
+
+import os
+import subprocess
+import sys
+
+result = subprocess.run([sys.executable, "sources/spec_tests.py", "--program", os.path.abspath("commonmark"), "--spec", "sources/spec.txt", "--pattern", "ATX headings", "--number", "73"], capture_output=True, text=True, encoding="utf-8")
+print(result.stdout)
+print(result.stderr, file=sys.stderr)
+assert result.returncode == 0
+=== END AC atx-ex-73 ===
+
+=== AC atx-ex-74 ===
+Intent: A hash sequence followed by other text is heading content, not a closing sequence (ATX headings example 74).
+Suite: scoped
+Cite: sources/spec.txt:1250-1254
+Requires: executable=python3; scope=test
+Probe: --dump-tests
+Probe Count: json
+
+import os
+import subprocess
+import sys
+
+result = subprocess.run([sys.executable, "sources/spec_tests.py", "--program", os.path.abspath("commonmark"), "--spec", "sources/spec.txt", "--pattern", "ATX headings", "--number", "74"], capture_output=True, text=True, encoding="utf-8")
+print(result.stdout)
+print(result.stderr, file=sys.stderr)
+assert result.returncode == 0
+=== END AC atx-ex-74 ===
+
+=== AC atx-ex-75 ===
+Intent: A closing hash must be preceded by a space or tab (ATX headings example 75).
+Suite: scoped
+Cite: sources/spec.txt:1259-1263
+Requires: executable=python3; scope=test
+Probe: --dump-tests
+Probe Count: json
+
+import os
+import subprocess
+import sys
+
+result = subprocess.run([sys.executable, "sources/spec_tests.py", "--program", os.path.abspath("commonmark"), "--spec", "sources/spec.txt", "--pattern", "ATX headings", "--number", "75"], capture_output=True, text=True, encoding="utf-8")
+print(result.stdout)
+print(result.stderr, file=sys.stderr)
+assert result.returncode == 0
+=== END AC atx-ex-75 ===
+
+=== AC atx-ex-78 ===
+Intent: Headings interrupt paragraphs without blank lines (ATX headings example 78).
+Suite: scoped
+Cite: sources/spec.txt:1294-1302
+Requires: executable=python3; scope=test
+Probe: --dump-tests
+Probe Count: json
+
+import os
+import subprocess
+import sys
+
+result = subprocess.run([sys.executable, "sources/spec_tests.py", "--program", os.path.abspath("commonmark"), "--spec", "sources/spec.txt", "--pattern", "ATX headings", "--number", "78"], capture_output=True, text=True, encoding="utf-8")
+print(result.stdout)
+print(result.stderr, file=sys.stderr)
+assert result.returncode == 0
+=== END AC atx-ex-78 ===
+
+=== AC atx-ex-79 ===
+Intent: Empty ATX headings render empty heading elements (ATX headings example 79).
+Suite: scoped
+Cite: sources/spec.txt:1307-1315
+Requires: executable=python3; scope=test
+Probe: --dump-tests
+Probe Count: json
+
+import os
+import subprocess
+import sys
+
+result = subprocess.run([sys.executable, "sources/spec_tests.py", "--program", os.path.abspath("commonmark"), "--spec", "sources/spec.txt", "--pattern", "ATX headings", "--number", "79"], capture_output=True, text=True, encoding="utf-8")
+print(result.stdout)
+print(result.stderr, file=sys.stderr)
+assert result.returncode == 0
+=== END AC atx-ex-79 ===
+
+## User Acceptance
+
+- None.
+
+## Guardrails
+
+- Do not special-case spec examples.
+- Do not modify files under `sources/`.
+- Heading content is handed to the inline parser; this story does not implement emphasis or escape processing itself.
+=== END ARTIFACT ===

@@ -1,0 +1,39 @@
+I'll start by inspecting the build directory to see what already exists.The application already has the block-1 and block-2 files. I'll read the current contents before changing anything.The package is a pass-through skeleton: `parse_blocks` returns an empty document and `render_html` returns `""`. One existing test, `test_launcher_accepts_utf8_input_and_exits_zero`, asserts that empty output. Paragraph rendering changes that behavior, so that test will need updating. I'll read the files I'm about to overwrite so the edits go through.Now I'll implement the block engine. Paragraph lines are collected while the leaf is open and finalized into `raw_text` when a blank line or end of input closes it. The loop is ordered as container matching, then block starts, then remaining text, with empty hook points for later stories.Next, the two standalone helper modules: `escapes` and `entities`.Now I'll update the one existing test that pinned the old pass-through output, and add tests for the new behavior.One of my malformed-input cases is wrong: `&#x1F;x` is a valid reference (`&#x1F;` followed by literal `x`), so it doesn't belong in the malformed list. I'll remove it, then run the full suite.All 290 tests pass. Next I'll run the declared acceptance checks myself: the Python assertions for the paragraph, escape, and entity specs, and the scoped conformance examples for Paragraphs 221–226.The `-I` flag I added dropped the script directory from `sys.path`, so `spec_tests.py` couldn't import its sibling `cmark` module. That's my invocation error, not the code. The Python assertions passed, which covered all 2,125 named entities. I'll rerun the scoped examples without `-I`, the way the acceptance check invokes them.All six scoped examples pass. I'll confirm the set of changed files before I report.The block parser now builds paragraphs and renders them, and the escapes and entities helpers are in place. The 290-test pytest suite passes, and the declared acceptance checks and scoped Paragraphs examples 221–226 all pass when I run them.
+
+**What changed**
+- `commonmark_core/blocks.py`: the line loop runs container matching, then block starts, then remaining text. Blank lines close the open paragraph. `raw_text` is each line with leading spaces and tabs removed, joined by `\n`, with trailing spaces and tabs removed from the whole paragraph. Interior trailing spaces are kept so hard breaks work later. Empty `_BLOCK_STARTS` hooks are in place for later stories.
+- `commonmark_core/render.py`: paragraphs render as `<p>` + escaped text + `</p>\n`. Other block types return nothing until their stories land.
+- `commonmark_core/escapes.py` (new): `unescape_backslashes` and `is_escaped`.
+- `commonmark_core/entities.py` (new): `decode_entity_at` and `unescape_entities`, using `html.entities.html5`. Numeric references follow the 1–7 decimal and 1–6 hex digit limits, and invalid code points become U+FFFD.
+- Tests: `test_blocks.py`, `test_render_paragraphs.py`, `test_escapes.py`, `test_entities.py` (new). I also updated one existing assertion in `tests/test_launcher.py`. It expected empty output for `héllo`, which was the old pass-through behavior. It now expects `<p>héllo</p>\n`.
+
+**Verification run**
+- `.venv/bin/pytest -q`: 290 passed.
+- Declared Python assertions for paragraphs, escapes, and entities: all passed, including all 2,125 semicolon-terminated HTML5 entity names.
+- `sources/spec_tests.py --pattern Paragraphs --number` for 221 through 226: each exits 0 with 1 passed, 0 failed.
+- I did not run `sh sources/full_test.sh`, because this story is scoped and the full suite belongs to later blocks.
+
+**Decision made**
+- A first line indented four or more spaces is treated as paragraph text with its leading whitespace stripped. Indented code is a later story and should register its block start ahead of this path.
+
+Nothing was committed, per the operating contract.
+
+RESULT: SUCCESS
+
+FILES CHANGED:
+- commonmark_core/blocks.py
+- commonmark_core/render.py
+- commonmark_core/escapes.py
+- commonmark_core/entities.py
+- tests/test_launcher.py
+- tests/test_blocks.py
+- tests/test_render_paragraphs.py
+- tests/test_escapes.py
+- tests/test_entities.py
+
+SUMMARY:
+Implemented the paragraph block engine with blank-line closing and the `<p>` rendering path. Added the `escapes` and `entities` modules. Pytest passes (290). The declared Python acceptance assertions pass. Scoped conformance examples Paragraphs 221–226 pass. One existing launcher test was updated because it asserted the old pass-through output.
+
+<blueprint-decisions>
+[{"spec":"FEATURE-Paragraphs.md","severity":"Low","subject":"First line indented four or more spaces","decision":"Indented code is gated by a later story, so a paragraph-starting line indented four or more spaces is treated as paragraph text with its leading whitespace removed. The later indented-code story should register its block start ahead of this path. Is that acceptable?"}]
+</blueprint-decisions>

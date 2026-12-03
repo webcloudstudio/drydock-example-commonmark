@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>build/commonmark/tests/test_reference_links.py</title>
+<link rel="stylesheet" href="../../../../assets/kit.css">
+</head>
+<body>
+<main>
+<header class="fileheader"><div class="kind">Run artifact</div><h1>build/commonmark/tests/test_reference_links.py</h1><div class="filenav"><a href="../../../../index.html">&larr; Report</a><a href="../../../../build/commonmark/tests/test_reference_links.py">Raw file</a></div></header>
+<article class="doc"><pre>&quot;&quot;&quot;Reference links: full, collapsed and shortcut forms resolved against the link reference map.&quot;&quot;&quot;
+
+from commonmark_core import markdown_to_html
+from commonmark_core.inlines import Inline, parse_inlines
+
+REFMAP: dict[str, tuple[str, str]] = {&quot;foo&quot;: (&quot;/url&quot;, &quot;title&quot;), &quot;bar&quot;: (&quot;/bar&quot;, &quot;&quot;)}
+
+
+def html(markdown: str) -&gt; str:
+    return markdown_to_html(markdown)
+
+
+def nodes(text: str, refmap: dict[str, tuple[str, str]] | None = None) -&gt; list[Inline]:
+    return parse_inlines(text, REFMAP if refmap is None else refmap)
+
+
+# Full reference: [text][label]
+
+
+def test_full_reference_resolves_definition_destination_and_title():
+    assert html(&#x27;[foo][ref]\n\n[ref]: /url &quot;title&quot;&#x27;) == &#x27;&lt;p&gt;&lt;a href=&quot;/url&quot; title=&quot;title&quot;&gt;foo&lt;/a&gt;&lt;/p&gt;\n&#x27;
+
+
+def test_full_reference_without_title_has_no_title_attribute():
+    assert html(&quot;[foo][ref]\n\n[ref]: /url&quot;) == &#x27;&lt;p&gt;&lt;a href=&quot;/url&quot;&gt;foo&lt;/a&gt;&lt;/p&gt;\n&#x27;
+
+
+def test_full_reference_with_undefined_label_is_literal():
+    assert html(&quot;[foo][nope]\n\n[foo]: /url&quot;) == &quot;&lt;p&gt;[foo][nope]&lt;/p&gt;\n&quot;
+
+
+def test_full_reference_label_matching_ignores_case():
+    assert html(&quot;[foo][REF]\n\n[ref]: /url&quot;) == &#x27;&lt;p&gt;&lt;a href=&quot;/url&quot;&gt;foo&lt;/a&gt;&lt;/p&gt;\n&#x27;
+
+
+def test_full_reference_label_collapses_internal_whitespace():
+    assert html(&quot;[foo][a   b]\n\n[a b]: /url&quot;) == &#x27;&lt;p&gt;&lt;a href=&quot;/url&quot;&gt;foo&lt;/a&gt;&lt;/p&gt;\n&#x27;
+
+
+def test_full_reference_label_trims_leading_and_trailing_whitespace():
+    assert html(&quot;[foo][ a ]\n\n[a]: /url&quot;) == &#x27;&lt;p&gt;&lt;a href=&quot;/url&quot;&gt;foo&lt;/a&gt;&lt;/p&gt;\n&#x27;
+
+
+def test_space_between_text_and_label_prevents_full_reference():
+    # &quot;[foo]&quot; is not a link (undefined); &quot;[ref]&quot; on its own is a shortcut link.
+    assert html(&quot;[foo] [ref]\n\n[ref]: /url&quot;) == &#x27;&lt;p&gt;[foo] &lt;a href=&quot;/url&quot;&gt;ref&lt;/a&gt;&lt;/p&gt;\n&#x27;
+
+
+def test_line_ending_between_text_and_label_prevents_full_reference():
+    assert html(&quot;[foo]\n[ref]\n\n[ref]: /url&quot;) == &#x27;&lt;p&gt;[foo]\n&lt;a href=&quot;/url&quot;&gt;ref&lt;/a&gt;&lt;/p&gt;\n&#x27;
+
+
+def test_full_reference_text_keeps_emphasis():
+    assert html(&quot;[*foo*][ref]\n\n[ref]: /url&quot;) == &#x27;&lt;p&gt;&lt;a href=&quot;/url&quot;&gt;&lt;em&gt;foo&lt;/em&gt;&lt;/a&gt;&lt;/p&gt;\n&#x27;
+
+
+def test_full_reference_text_may_contain_spaces():
+    assert html(&quot;[foo bar][ref]\n\n[ref]: /url&quot;) == &#x27;&lt;p&gt;&lt;a href=&quot;/url&quot;&gt;foo bar&lt;/a&gt;&lt;/p&gt;\n&#x27;
+
+
+def test_full_reference_label_with_whitespace_only_is_not_a_label():
+    assert html(&quot;[foo][ ]&quot;) == &quot;&lt;p&gt;[foo][ ]&lt;/p&gt;\n&quot;
+
+
+# Collapsed reference: [text][]
+
+
+def test_collapsed_reference_uses_link_text_as_label():
+    assert html(&quot;[foo][]\n\n[foo]: /url&quot;) == &#x27;&lt;p&gt;&lt;a href=&quot;/url&quot;&gt;foo&lt;/a&gt;&lt;/p&gt;\n&#x27;
+
+
+def test_collapsed_reference_with_undefined_label_is_literal():
+    assert html(&quot;[foo][]\n\n[bar]: /url&quot;) == &quot;&lt;p&gt;[foo][]&lt;/p&gt;\n&quot;
+
+
+def test_collapsed_reference_label_matching_ignores_case():
+    assert html(&quot;[Foo][]\n\n[foo]: /url&quot;) == &#x27;&lt;p&gt;&lt;a href=&quot;/url&quot;&gt;Foo&lt;/a&gt;&lt;/p&gt;\n&#x27;
+
+
+def test_collapsed_reference_text_with_invalid_label_is_literal():
+    # Whitespace-only text cannot be a label, so &quot;[ ][]&quot; is not a collapsed reference.
+    assert html(&quot;[ ][]&quot;) == &quot;&lt;p&gt;[ ][]&lt;/p&gt;\n&quot;
+
+
+# Shortcut reference: [text]
+
+
+def test_shortcut_reference_resolves_from_bracketed_text():
+    assert html(&quot;[foo]\n\n[foo]: /url&quot;) == &#x27;&lt;p&gt;&lt;a href=&quot;/url&quot;&gt;foo&lt;/a&gt;&lt;/p&gt;\n&#x27;
+
+
+def test_shortcut_reference_with_undefined_label_is_literal():
+    assert html(&quot;[foo]\n\n[bar]: /url&quot;) == &quot;&lt;p&gt;[foo]&lt;/p&gt;\n&quot;
+
+
+def test_shortcut_reference_label_matching_ignores_case():
+    assert html(&quot;[FOO]\n\n[foo]: /url&quot;) == &#x27;&lt;p&gt;&lt;a href=&quot;/url&quot;&gt;FOO&lt;/a&gt;&lt;/p&gt;\n&#x27;
+
+
+def test_shortcut_reference_keeps_title_from_definition():
+    assert html(&#x27;[foo]\n\n[foo]: /url &quot;t&quot;&#x27;) == &#x27;&lt;p&gt;&lt;a href=&quot;/url&quot; title=&quot;t&quot;&gt;foo&lt;/a&gt;&lt;/p&gt;\n&#x27;
+
+
+def test_shortcut_reference_label_is_raw_text_including_emphasis_markers():
+    # Matching uses the raw label text, so &quot;*foo*&quot; does not match a definition &quot;foo&quot;.
+    assert html(&quot;[*foo*]\n\n[foo]: /url&quot;) == &quot;&lt;p&gt;[&lt;em&gt;foo&lt;/em&gt;]&lt;/p&gt;\n&quot;
+    assert html(&quot;[*foo*]\n\n[*foo*]: /url&quot;) == &#x27;&lt;p&gt;&lt;a href=&quot;/url&quot;&gt;&lt;em&gt;foo&lt;/em&gt;&lt;/a&gt;&lt;/p&gt;\n&#x27;
+
+
+def test_shortcut_reference_is_used_when_next_bracket_has_no_valid_label():
+    assert html(&quot;[foo][ ]\n\n[foo]: /url&quot;) == &#x27;&lt;p&gt;&lt;a href=&quot;/url&quot;&gt;foo&lt;/a&gt;[ ]&lt;/p&gt;\n&#x27;
+
+
+# Precedence and nesting
+
+
+def test_inline_link_takes_precedence_over_reference():
+    assert html(&quot;[foo](/inline)\n\n[foo]: /url&quot;) == &#x27;&lt;p&gt;&lt;a href=&quot;/inline&quot;&gt;foo&lt;/a&gt;&lt;/p&gt;\n&#x27;
+
+
+def test_failed_inline_form_falls_back_to_shortcut_reference():
+    assert html(&quot;[foo](not a link)\n\n[foo]: /url&quot;) == &#x27;&lt;p&gt;&lt;a href=&quot;/url&quot;&gt;foo&lt;/a&gt;(not a link)&lt;/p&gt;\n&#x27;
+
+
+def test_full_reference_label_is_used_rather_than_text_when_both_are_defined():
+    assert html(&quot;[foo][bar]\n\n[foo]: /url\n[bar]: /bar&quot;) == &#x27;&lt;p&gt;&lt;a href=&quot;/bar&quot;&gt;foo&lt;/a&gt;&lt;/p&gt;\n&#x27;
+
+
+def test_reference_link_inside_reference_link_text_is_not_nested():
+    assert html(&quot;[foo [bar]][foo]\n\n[bar]: /bar\n[foo]: /url&quot;) == (
+        &#x27;&lt;p&gt;[foo &lt;a href=&quot;/bar&quot;&gt;bar&lt;/a&gt;]&lt;a href=&quot;/url&quot;&gt;foo&lt;/a&gt;&lt;/p&gt;\n&#x27;
+    )
+
+
+# Definitions: normalization and first-wins
+
+
+def test_first_definition_for_a_label_wins():
+    assert html(&quot;[foo]\n\n[foo]: /first\n[foo]: /second&quot;) == &#x27;&lt;p&gt;&lt;a href=&quot;/first&quot;&gt;foo&lt;/a&gt;&lt;/p&gt;\n&#x27;
+
+
+def test_definition_destination_is_percent_encoded_in_href():
+    assert html(&quot;[foo]\n\n[foo]: &lt;my url&gt;&quot;) == &#x27;&lt;p&gt;&lt;a href=&quot;my%20url&quot;&gt;foo&lt;/a&gt;&lt;/p&gt;\n&#x27;
+
+
+def test_label_of_maximum_length_is_a_valid_reference():
+    label = &quot;a&quot; * 999
+    assert html(f&quot;[{label}]\n\n[{label}]: /url&quot;) == f&#x27;&lt;p&gt;&lt;a href=&quot;/url&quot;&gt;{label}&lt;/a&gt;&lt;/p&gt;\n&#x27;
+
+
+def test_label_over_maximum_length_is_not_a_reference():
+    # Too long to be a definition, so the second line is an ordinary paragraph.
+    label = &quot;a&quot; * 1000
+    assert html(f&quot;[{label}]\n\n[{label}]: /url&quot;) == f&quot;&lt;p&gt;[{label}]&lt;/p&gt;\n&lt;p&gt;[{label}]: /url&lt;/p&gt;\n&quot;
+
+
+# Node structure (inline level, via parse_inlines)
+
+
+def test_full_reference_produces_one_link_node_with_definition_attributes():
+    result = nodes(&quot;[foo][x]&quot;, {&quot;x&quot;: (&quot;/url&quot;, &quot;t&quot;)})
+    assert len(result) == 1
+    assert result[0].type == &quot;link&quot;
+    assert result[0].attrs == {&quot;destination&quot;: &quot;/url&quot;, &quot;title&quot;: &quot;t&quot;}
+    assert [child.text for child in result[0].children] == [&quot;foo&quot;]
+
+
+def test_reference_without_title_stores_none_title():
+    result = nodes(&quot;[foo]&quot;, {&quot;foo&quot;: (&quot;/url&quot;, &quot;&quot;)})
+    assert result[0].attrs[&quot;title&quot;] is None
+
+
+def test_undefined_reference_leaves_text_nodes_only():
+    result = nodes(&quot;[foo][bar]&quot;, {&quot;baz&quot;: (&quot;/baz&quot;, &quot;&quot;)})
+    assert all(node.type == &quot;text&quot; for node in result)
+</pre></article>
+</main>
+</body>
+</html>

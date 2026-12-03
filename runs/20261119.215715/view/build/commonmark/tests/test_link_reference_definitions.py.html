@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>build/commonmark/tests/test_link_reference_definitions.py</title>
+<link rel="stylesheet" href="../../../../assets/kit.css">
+</head>
+<body>
+<main>
+<header class="fileheader"><div class="kind">Run artifact</div><h1>build/commonmark/tests/test_link_reference_definitions.py</h1><div class="filenav"><a href="../../../../index.html">&larr; Report</a><a href="../../../../build/commonmark/tests/test_link_reference_definitions.py">Raw file</a></div></header>
+<article class="doc"><pre>&quot;&quot;&quot;Link reference definitions: linkparse helpers, definition rules and the reference map.&quot;&quot;&quot;
+
+import pytest
+
+from commonmark_core.blocks import parse_blocks
+from commonmark_core.linkparse import (
+    normalize_label,
+    parse_destination,
+    parse_label,
+    parse_reference_definitions,
+    parse_title,
+    process_text,
+)
+
+BS = chr(92)
+
+
+# Labels
+def test_label_is_raw_text_between_brackets():
+    assert parse_label(&quot;[foo]: x&quot;, 0) == (&quot;foo&quot;, 5)
+
+
+def test_label_may_span_lines():
+    assert parse_label(&quot;[foo\nbar]&quot;, 0) == (&quot;foo\nbar&quot;, 9)
+
+
+def test_label_with_escaped_bracket_is_allowed():
+    assert parse_label(&quot;[a&quot; + BS + &quot;]b]&quot;, 0) == (&quot;a&quot; + BS + &quot;]b&quot;, 6)
+
+
+@pytest.mark.parametrize(&quot;text&quot;, [&quot;[a[b]&quot;, &quot;[ ]&quot;, &quot;[\t\n]&quot;, &quot;[foo&quot;, &quot;foo]&quot;])
+def test_label_rejects_unescaped_brackets_blank_and_unclosed(text):
+    assert parse_label(text, 0) is None
+
+
+def test_label_of_999_characters_is_allowed():
+    text = &quot;[&quot; + &quot;a&quot; * 999 + &quot;]&quot;
+    assert parse_label(text, 0) == (&quot;a&quot; * 999, 1001)
+
+
+def test_label_of_1000_characters_is_rejected():
+    assert parse_label(&quot;[&quot; + &quot;a&quot; * 1000 + &quot;]&quot;, 0) is None
+
+
+# Destinations
+def test_bare_destination_ends_at_space():
+    assert parse_destination(&quot;/url title&quot;, 0) == (&quot;/url&quot;, 4)
+
+
+def test_angle_destination_may_be_empty():
+    assert parse_destination(&quot;&lt;&gt;&quot;, 0) == (&quot;&quot;, 2)
+
+
+def test_angle_destination_may_contain_spaces():
+    assert parse_destination(&quot;&lt;my url&gt;&quot;, 0) == (&quot;my url&quot;, 8)
+
+
+def test_angle_destination_rejects_line_ending_and_unescaped_angle():
+    assert parse_destination(&quot;&lt;a\nb&gt;&quot;, 0) is None
+    assert parse_destination(&quot;&lt;a&lt;b&gt;&quot;, 0) is None
+
+
+def test_bare_destination_allows_balanced_parentheses():
+    assert parse_destination(&quot;a(b)c&quot;, 0) == (&quot;a(b)c&quot;, 5)
+
+
+def test_bare_destination_rejects_unbalanced_parentheses():
+    assert parse_destination(&quot;a(b&quot;, 0) is None
+
+
+def test_bare_destination_stops_before_unbalanced_closing_parenthesis():
+    assert parse_destination(&quot;a)b&quot;, 0) == (&quot;a&quot;, 1)
+
+
+def test_bare_destination_must_not_be_empty():
+    assert parse_destination(&quot; x&quot;, 0) is None
+    assert parse_destination(&quot;&quot;, 0) is None
+
+
+def test_escaped_parenthesis_does_not_count_for_balance():
+    assert parse_destination(&quot;a&quot; + BS + &quot;(b&quot;, 0) == (&quot;a(b&quot;, 4)
+
+
+def test_destination_applies_backslash_escapes():
+    assert parse_destination(&quot;/a&quot; + BS + &quot;_b&quot;, 0) == (&quot;/a_b&quot;, 5)
+
+
+def test_destination_applies_entity_references():
+    assert parse_destination(&quot;&amp;ouml;&quot;, 0) == (&quot;ö&quot;, 6)
+
+
+# Titles
+def test_double_quoted_title():
+    assert parse_title(&#x27;&quot;x&quot;&#x27;, 0) == (&quot;x&quot;, 3)
+
+
+def test_single_quoted_title():
+    assert parse_title(&quot;&#x27;x&#x27;&quot;, 0) == (&quot;x&quot;, 3)
+
+
+def test_parenthesized_title():
+    assert parse_title(&quot;(x)&quot;, 0) == (&quot;x&quot;, 3)
+
+
+def test_title_escaped_delimiter_is_content():
+    assert parse_title(&#x27;&quot;a&#x27; + BS + &#x27;&quot;b&quot;&#x27;, 0) == (&#x27;a&quot;b&#x27;, 6)
+
+
+def test_parenthesized_title_rejects_unescaped_open_parenthesis():
+    assert parse_title(&quot;(a(b)&quot;, 0) is None
+
+
+def test_title_rejects_blank_line_inside():
+    assert parse_title(&#x27;&quot;a\n\nb&quot;&#x27;, 0) is None
+
+
+def test_unclosed_title_is_rejected():
+    assert parse_title(&#x27;&quot;abc&#x27;, 0) is None
+
+
+# Escape and entity processing
+def test_escaped_ampersand_does_not_decode_entity():
+    assert process_text(BS + &quot;&amp;amp;&quot;) == &quot;&amp;amp;&quot;
+
+
+def test_entity_is_decoded_in_one_pass():
+    assert process_text(&quot;&amp;ouml;&amp;#35;&quot;) == &quot;ö#&quot;
+
+
+def test_backslash_before_non_punctuation_stays_literal():
+    assert process_text(BS + &quot;a&quot;) == BS + &quot;a&quot;
+
+
+# Label normalization
+def test_label_normalization_collapses_whitespace_and_casefolds():
+    assert normalize_label(&quot;  Foo\n  Bar\t&quot;) == &quot;foo bar&quot;
+
+
+def test_label_normalization_is_idempotent():
+    once = normalize_label(&quot;A  B&quot;)
+    assert normalize_label(once) == once
+
+
+# Definition parsing
+def test_definition_with_title_on_same_line():
+    definitions, rest = parse_reference_definitions(&#x27;[foo]: /url &quot;title&quot;&#x27;)
+    assert [(d.label, d.destination, d.title) for d in definitions] == [(&quot;foo&quot;, &quot;/url&quot;, &quot;title&quot;)]
+    assert rest == &quot;&quot;
+
+
+def test_title_may_follow_destination_on_next_line():
+    definitions, rest = parse_reference_definitions(&#x27;[foo]: /url\n&quot;title&quot;&#x27;)
+    assert definitions[0].title == &quot;title&quot;
+    assert rest == &quot;&quot;
+
+
+def test_definition_without_title_when_title_has_trailing_text():
+    definitions, rest = parse_reference_definitions(&#x27;[foo]: /url\n&quot;title&quot; ok&#x27;)
+    assert definitions[0].title is None
+    assert rest == &#x27;&quot;title&quot; ok&#x27;
+
+
+def test_trailing_text_after_title_on_same_line_voids_definition():
+    definitions, rest = parse_reference_definitions(&#x27;[foo]: /url &quot;title&quot; ok&#x27;)
+    assert definitions == []
+    assert rest == &#x27;[foo]: /url &quot;title&quot; ok&#x27;
+
+
+def test_destination_cannot_be_omitted():
+    definitions, rest = parse_reference_definitions(&quot;[foo]:&quot;)
+    assert definitions == []
+    assert rest == &quot;[foo]:&quot;
+
+
+def test_definition_may_span_lines_before_destination():
+    definitions, rest = parse_reference_definitions(&quot;[foo]:\n/url&quot;)
+    assert [d.destination for d in definitions] == [&quot;/url&quot;]
+    assert rest == &quot;&quot;
+
+
+def test_label_may_span_lines_in_definition():
+    definitions, rest = parse_reference_definitions(&quot;[\nfoo\n]: /url\nbar&quot;)
+    assert definitions[0].label == &quot;\nfoo\n&quot;
+    assert rest == &quot;bar&quot;
+
+
+def test_multiple_definitions_are_consumed_in_order():
+    definitions, rest = parse_reference_definitions(&quot;[a]: /1\n[b]: /2\ntext&quot;)
+    assert [d.label for d in definitions] == [&quot;a&quot;, &quot;b&quot;]
+    assert rest == &quot;text&quot;
+
+
+# Reference map through the block parser
+def test_definition_is_added_to_reference_map_and_produces_no_block():
+    document = parse_blocks([&quot;[Foo  Bar]: /url &#x27;Title&#x27;&quot;])
+    assert document.children == []
+    assert document.refmap == {&quot;foo bar&quot;: (&quot;/url&quot;, &quot;Title&quot;)}
+
+
+def test_definition_without_title_maps_to_empty_title():
+    assert parse_blocks([&quot;[foo]: /url&quot;]).refmap == {&quot;foo&quot;: (&quot;/url&quot;, &quot;&quot;)}
+
+
+def test_first_definition_for_a_label_wins():
+    document = parse_blocks([&quot;[foo]: /first&quot;, &quot;&quot;, &quot;[FOO]: /second&quot;])
+    assert document.refmap == {&quot;foo&quot;: (&quot;/first&quot;, &quot;&quot;)}
+
+
+def test_definition_cannot_interrupt_paragraph():
+    document = parse_blocks([&quot;foo&quot;, &quot;[bar]: /url&quot;])
+    assert [child.raw_text for child in document.children] == [&quot;foo\n[bar]: /url&quot;]
+    assert document.refmap == {}
+
+
+def test_definition_may_be_followed_by_paragraph_without_blank_line():
+    document = parse_blocks([&quot;[foo]: /url&quot;, &quot;bar&quot;])
+    assert [child.raw_text for child in document.children] == [&quot;bar&quot;]
+    assert document.refmap == {&quot;foo&quot;: (&quot;/url&quot;, &quot;&quot;)}
+
+
+def test_definition_with_title_failing_on_later_line_keeps_destination():
+    document = parse_blocks([&quot;[foo]: /url&quot;, &#x27;&quot;title&quot; ok&#x27;])
+    assert document.refmap == {&quot;foo&quot;: (&quot;/url&quot;, &quot;&quot;)}
+    assert [child.raw_text for child in document.children] == [&#x27;&quot;title&quot; ok&#x27;]
+
+
+def test_title_with_blank_line_is_not_a_definition():
+    document = parse_blocks([&#x27;[foo]: /url &quot;title&#x27;, &quot;&quot;, &#x27;with blank line&quot;&#x27;])
+    assert document.refmap == {}
+    assert [child.raw_text for child in document.children] == [
+        &#x27;[foo]: /url &quot;title&#x27;,
+        &#x27;with blank line&quot;&#x27;,
+    ]
+
+
+def test_definition_destination_is_stored_after_escape_processing():
+    assert parse_blocks([&quot;[x]: /a&quot; + BS + &quot;_b&quot;]).refmap == {&quot;x&quot;: (&quot;/a_b&quot;, &quot;&quot;)}
+
+
+def test_reference_map_is_empty_for_document_without_definitions():
+    assert parse_blocks([&quot;just text&quot;]).refmap == {}
+
+
+def test_reference_map_build_is_repeatable():
+    lines = [&quot;[foo]: /url&quot;, &quot;&quot;, &quot;[foo]: /other&quot;]
+    assert parse_blocks(lines).refmap == parse_blocks(lines).refmap
+</pre></article>
+</main>
+</body>
+</html>

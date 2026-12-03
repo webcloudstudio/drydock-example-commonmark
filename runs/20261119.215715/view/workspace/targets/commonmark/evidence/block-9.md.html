@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>workspace/targets/commonmark/evidence/block-9.md</title>
+<link rel="stylesheet" href="../../../../../assets/kit.css">
+</head>
+<body>
+<main>
+<header class="fileheader"><div class="kind">Run artifact</div><h1>workspace/targets/commonmark/evidence/block-9.md</h1><div class="filenav"><a href="../../../../../index.html">&larr; Report</a><a href="../../../../../workspace/targets/commonmark/evidence/block-9.md">Raw file</a></div></header>
+<article class="doc"><h1>Evidence: Block 9 · Service (block-9)</h1>
+<ul><li>block type: block</li><li>date: 2026-11-19</li><li>resulting state: closed/verified</li><li>story points (combined assembled cost): 6988</li><li>execution id: 20261119.230343.066Z-94dffd7b</li></ul>
+<h2>Stories built</h2>
+<ul><li>Inline parser framework: text, soft line breaks, and block-over-inline precedence. (inl-001) [story]</li></ul>
+<h2>Stacked context</h2>
+<ul><li>stack: python_compact.md (SP 1245)</li><li>compass: COMPASS.md (SP 905)</li><li>implements: FEATURE-InlineText.md (SP 2313)</li><li>context: ARCHITECTURE_compact.md (SP 599)</li><li>stack: common_compact.md (SP 1653)</li></ul>
+<h2>Build directory changes</h2>
+<ul><li>commonmark_core/inlines.py</li><li>commonmark_core/render.py</li><li>tests/test_inlines.py</li><li>tests/test_package_contracts.py</li><li>tests/test_render_paragraphs.py</li></ul>
+<h2>Pre-build acceptance observation</h2>
+<ul><li>GREEN (prepassed): 562cbbfe-ab1a-581b-8bc6-80dbae58bd35 (FEATURE-InlineText.md)</li></ul>
+<p>intent: A plain line ending inside a paragraph is kept as a line ending (spec example 651). return code: 0 stdout: 1 passed, 0 failed, 0 errored, 654 skipped</p>
+<ul><li>GREEN (prepassed): 34fff605-dba7-5f4f-b68e-1829c76000f3 (FEATURE-InlineText.md)</li></ul>
+<p>intent: Spaces at the end of a line and at the start of the next line are removed around a soft break (spec example 652). return code: 0 stdout: 1 passed, 0 failed, 0 errored, 654 skipped</p>
+<ul><li>GREEN (prepassed): b8009821-6966-59db-9a5b-7134ab59a079 (FEATURE-InlineText.md)</li></ul>
+<p>intent: Ordinary punctuation without markdown meaning is passed through as text (spec example 653). return code: 0 stdout: 1 passed, 0 failed, 0 errored, 654 skipped</p>
+<ul><li>GREEN (prepassed): 3975b604-8fcf-51a7-9de0-68ad4d54ae49 (FEATURE-InlineText.md)</li></ul>
+<p>intent: Non-ASCII text is preserved in paragraph output (spec example 654). return code: 0 stdout: 1 passed, 0 failed, 0 errored, 654 skipped</p>
+<ul><li>GREEN (prepassed): 45e7450b-df46-5574-8b95-37f0be9e85eb (FEATURE-InlineText.md)</li></ul>
+<p>intent: Internal runs of spaces inside a line are preserved verbatim (spec example 655). return code: 0 stdout: 1 passed, 0 failed, 0 errored, 654 skipped</p>
+<h2>Post-build programmatic acceptance</h2>
+<ul><li>PASS: 562cbbfe-ab1a-581b-8bc6-80dbae58bd35 (FEATURE-InlineText.md)</li></ul>
+<p>intent: A plain line ending inside a paragraph is kept as a line ending (spec example 651). target interpreter: /home/barlo/projects/drydock/uat/CommonMark/runs/20261119.215715/build/.drydock-candidates/924c1fd4-fcce-4819-9836-2e375d50876d/1c516e56-630e-4381-89fc-80b7e58f1ff4/application/.venv/bin/python provisioning: not required return code: 0 stdout: 1 passed, 0 failed, 0 errored, 654 skipped</p>
+<ul><li>PASS: 34fff605-dba7-5f4f-b68e-1829c76000f3 (FEATURE-InlineText.md)</li></ul>
+<p>intent: Spaces at the end of a line and at the start of the next line are removed around a soft break (spec example 652). target interpreter: /home/barlo/projects/drydock/uat/CommonMark/runs/20261119.215715/build/.drydock-candidates/924c1fd4-fcce-4819-9836-2e375d50876d/1c516e56-630e-4381-89fc-80b7e58f1ff4/application/.venv/bin/python provisioning: not required return code: 0 stdout: 1 passed, 0 failed, 0 errored, 654 skipped</p>
+<ul><li>PASS: b8009821-6966-59db-9a5b-7134ab59a079 (FEATURE-InlineText.md)</li></ul>
+<p>intent: Ordinary punctuation without markdown meaning is passed through as text (spec example 653). target interpreter: /home/barlo/projects/drydock/uat/CommonMark/runs/20261119.215715/build/.drydock-candidates/924c1fd4-fcce-4819-9836-2e375d50876d/1c516e56-630e-4381-89fc-80b7e58f1ff4/application/.venv/bin/python provisioning: not required return code: 0 stdout: 1 passed, 0 failed, 0 errored, 654 skipped</p>
+<ul><li>PASS: 3975b604-8fcf-51a7-9de0-68ad4d54ae49 (FEATURE-InlineText.md)</li></ul>
+<p>intent: Non-ASCII text is preserved in paragraph output (spec example 654). target interpreter: /home/barlo/projects/drydock/uat/CommonMark/runs/20261119.215715/build/.drydock-candidates/924c1fd4-fcce-4819-9836-2e375d50876d/1c516e56-630e-4381-89fc-80b7e58f1ff4/application/.venv/bin/python provisioning: not required return code: 0 stdout: 1 passed, 0 failed, 0 errored, 654 skipped</p>
+<ul><li>PASS: 45e7450b-df46-5574-8b95-37f0be9e85eb (FEATURE-InlineText.md)</li></ul>
+<p>intent: Internal runs of spaces inside a line are preserved verbatim (spec example 655). target interpreter: /home/barlo/projects/drydock/uat/CommonMark/runs/20261119.215715/build/.drydock-candidates/924c1fd4-fcce-4819-9836-2e375d50876d/1c516e56-630e-4381-89fc-80b7e58f1ff4/application/.venv/bin/python provisioning: not required return code: 0 stdout: 1 passed, 0 failed, 0 errored, 654 skipped</p>
+<h2>Build summary</h2>
+<p>I&#x27;ll start by inspecting the build directory and the current state of the application files.The inline module is a pass-through stub, and the renderer escapes raw paragraph and heading text. Next I&#x27;ll check the existing tests, the spec examples, and the test baseline.The spec adds backslash escapes and entity decoding in this step, and it routes paragraph and heading text through the scanner. That will change two existing tests that pin the old pass-through behavior, so I&#x27;ll note those. First, a baseline run of the test suite and the four scoped acceptance checks.Baseline is 688 passing tests, and the four scoped acceptance probes already pass on the pass-through stub. Next I&#x27;ll replace the stub with the scanner: a trigger table, a handler registry, text merging, escapes, entities, and soft breaks.Next I&#x27;ll wire the scanner into the renderer for paragraphs and headings. The renderer finds the reference map by walking up to the document root.I&#x27;ll run the full test suite and the four scoped acceptance checks against the new code.Both failures are stub-era tests that pin the pass-through behavior this step is required to replace. Neither is a declared acceptance assertion, so I&#x27;ll update them to the new behavior rather than leave them red.Now the new test module. It covers the scanner&#x27;s public surface, the escape and entity handlers, soft breaks, literal triggers, handler registration, and block-over-inline precedence. Each test compares a returned value against an expected value.One of those tests hand-types a multi-code-point character. I&#x27;ll derive its expected value from the standard table instead, then run the suite.All 89 new inline tests pass. The file-changed notice is from my own <code>sed</code> import fix, so the content is as intended. Next I&#x27;ll run the full suite, re-run the acceptance checks with their true exit codes, and confirm <code>sources/</code> is untouched.One failure remains: <code>Inline</code> is declared <code>eq=False</code>, so the contract test&#x27;s equality check compares object identity. I&#x27;ll compare the node&#x27;s fields instead, which is what the test is meant to check.Inline parsing for block 9 is in place. The five scoped acceptance checks pass and the full pytest suite is green at 777 tests.</p>
+<p><strong>What changed</strong></p>
+<ul><li><code>commonmark_core/inlines.py</code>: the pass-through stub is now a left-to-right scanner. It has a trigger table, a handler registry (<code>register_handler</code>), text runs, backslash escapes, entity and numeric references, and soft breaks. Spaces before a line ending and leading spaces after it are removed. <code>render_inlines</code> escapes text and renders a soft break as a newline.</li><li><code>commonmark_core/render.py</code>: paragraphs and headings now go through <code>parse_inlines</code> and <code>render_inlines</code>. The reference map comes from the document root.</li><li><code>tests/test_inlines.py</code> (new, 89 tests): the scanner, escapes, entities, soft breaks, literal triggers, handler registration, rendering, and block-over-inline precedence through <code>markdown_to_html</code>.</li></ul>
+<p><strong>Existing tests I changed</strong> Two stub-era tests asserted pass-through behavior that this step is required to replace. Neither is a declared acceptance assertion.</p>
+<ul><li><code>test_render_paragraphs.py</code>: <code>a\*b</code> now expects <code>&lt;p&gt;a*b&lt;/p&gt;</code>, not the old backslash-preserving output.</li><li><code>test_package_contracts.py</code>: <code>parse_inlines(&quot;text&quot;, {})</code> now expects one text node, not <code>[]</code>.</li></ul>
+<p><strong>Verification</strong></p>
+<ul><li><code>uv run pytest -q</code>: 777 passed, 0 failed. The baseline before my changes was 688.</li><li>Scoped acceptance checks, spec examples 651 to 655, each run through <code>spec_tests.py</code> with its real exit code: all exit 0.</li><li><code>sources/</code> is untouched. I did not run <code>full_test.sh</code> because this story is scoped.</li><li>Nothing was committed.</li></ul>
+<p><strong>Choices I made where the spec was silent</strong></p>
+<ul><li>Adjacent text pieces from escapes and entities merge into one text node, so <code>a\*b</code> is a single node <code>a*b</code>.</li><li><code>register_handler</code> raises <code>ValueError</code> for any character that is not in the trigger table.</li><li>Trailing spaces before a line ending are all removed for now. The two-space hard break belongs to a later story.</li><li>A backslash before a line ending stays a literal backslash until the hard-break story claims it.</li><li><code>Node</code> is an alias for the existing <code>Inline</code> class, to match the spec&#x27;s naming.</li></ul>
+<p>&lt;blueprint-decisions&gt; [{&quot;spec&quot;:&quot;FEATURE-InlineText.md&quot;,&quot;severity&quot;:&quot;Low&quot;,&quot;subject&quot;:&quot;Adjacent text merging&quot;,&quot;decision&quot;:&quot;Text produced by escapes, entities and plain runs is merged into one text node. The spec only says a non-trigger run is one node, so I merged everything adjacent. Acceptable, or should escape and entity output stay as separate nodes?&quot;},{&quot;spec&quot;:&quot;FEATURE-InlineText.md&quot;,&quot;severity&quot;:&quot;Low&quot;,&quot;subject&quot;:&quot;Trigger registration validation&quot;,&quot;decision&quot;:&quot;register_handler rejects characters outside the trigger table with ValueError. The spec does not say what happens for other characters. Acceptable?&quot;}] &lt;/blueprint-decisions&gt;</p>
+<p>RESULT: SUCCESS</p>
+<p>FILES CHANGED:</p>
+<ul><li>commonmark_core/inlines.py</li><li>commonmark_core/render.py</li><li>tests/test_inlines.py</li><li>tests/test_package_contracts.py</li><li>tests/test_render_paragraphs.py</li></ul>
+<p>SUMMARY: Implemented the inline scanner for paragraph and heading text: trigger table and handler registry, literal text runs, backslash escapes, entity and numeric references, soft line breaks with surrounding space removal, and HTML escaping of text. Wired paragraph and heading rendering through <code>parse_inlines</code> and <code>render_inlines</code>. Checks run: <code>uv run --frozen pytest -q</code> gave 777 passed, 0 failed. The scoped spec checks for examples 651 to 655 each exited 0. <code>sources/</code> is unmodified. <code>full_test.sh</code> was not run because this story is scoped.</p></article>
+</main>
+</body>
+</html>

@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>evidence/prompt_outputs/20261119.222327.995Z_commonmark_build_claude.output.txt</title>
+<link rel="stylesheet" href="../../../assets/kit.css">
+</head>
+<body>
+<main>
+<header class="fileheader"><div class="kind">Run artifact</div><h1>evidence/prompt_outputs/20261119.222327.995Z_commonmark_build_claude.output.txt</h1><div class="filenav"><a href="../../../index.html">&larr; Report</a><a href="../../../evidence/prompt_outputs/20261119.222327.995Z_commonmark_build_claude.output.txt">Raw file</a></div></header>
+<article class="doc"><pre>The directory is a clean git repo with only `pyproject.toml` and the staged `sources/`. I&#x27;ll leave `sources/` untouched and build the package skeleton, launcher, tests, and environment.The `pyproject.toml` change is just uv&#x27;s own edit, so I&#x27;ll keep it. Next, the package modules.I see two problems in what I just wrote: `encode_url` has a redundant bounds expression and leaves a lone `%` unencoded, and `html.escape` also escapes `&#x27;`, which the architecture doesn&#x27;t call for. Fixing both.Next, the launcher, `.gitignore`, and README.Now the test suite. The acceptance assertions from ARCHITECTURE.md are the gates; I&#x27;m also writing finer tests beside them, reading back return values and process exit status rather than scraping output.Now I&#x27;ll make the launcher executable, sync the environment, and run the test suite plus the two declared acceptance checks.The tests can&#x27;t import `commonmark_core` because the application root isn&#x27;t on the path. The standard fix is `pythonpath = [&quot;.&quot;]` in the pytest config.All 64 tests pass. Now I&#x27;ll run the two declared acceptance checks verbatim from ARCHITECTURE.md (from a scratch directory outside the app), plus the launcher interface and the conformance entry point to see where it stands.Both declared acceptance checks pass. The conformance run fails as expected at this stage, since the parser is a pass-through. Let me confirm the final file set.The `sources/__pycache__` directory came from running the conformance harness. It&#x27;s gitignored, but I&#x27;ll remove it so `sources/` stays exactly as staged.RESULT: SUCCESS
+
+The Python scaffold and `commonmark_core` skeleton are in place. Both declared acceptance checks pass. The conformance suite fails as expected, since this block only adds pass-through stages. One documentation item was not done (see BLOCKERS).
+
+&lt;reusable-compact filename=&quot;ARCHITECTURE.md&quot;&gt;
+Project: uv application (`package = false`), Python &gt;=3.11, standard library only at runtime; dev dependency `pytest`; `pyproject.toml` + `uv.lock`; `.venv` via `uv venv`; `test_command: pytest -q` (tests/, pythonpath &quot;.&quot;).
+Entry: root executable `./commonmark` (POSIX sh; cds to its dir, prepends `.venv/bin` when present, `exec python3 -m commonmark_core`).
+Package `commonmark_core`:
+- `markdown_to_html(text: str) -&gt; str` (pipeline: `split_lines(normalize_input(text))` -&gt; `parse_blocks` -&gt; `render_html`)
+- `__main__.main() -&gt; int`, `convert(bytes) -&gt; bytes` (UTF-8 decode with errors=&quot;replace&quot;; output UTF-8)
+- `preprocess.normalize_input(str) -&gt; str` (U+0000 -&gt; U+FFFD); `preprocess.split_lines(str) -&gt; list[str]` (LF, CR, CRLF; no trailing empty line)
+- `blocks.Block(type, children, parent, is_open, raw_text, attrs)`; `blocks.Document(Block)` adds `refmap: dict[str, tuple[str, str]]`; `blocks.parse_blocks(lines: list[str]) -&gt; Document` (pass-through)
+- `inlines.Inline(type, text, children, attrs)`; `inlines.parse_inlines(text: str, refmap) -&gt; list[Inline]` (pass-through)
+- `render.render_html(Document) -&gt; str` (pass-through, returns &quot;&quot;)
+- `textutil.escape_html(str) -&gt; str` escapes &amp; &lt; &gt; &quot; only; `textutil.encode_url(str) -&gt; str` percent-encodes outside safe set, keeps valid %XX, encodes lone %.
+Obligations: no third-party runtime deps; no public Markdown implementation; `sources/` read-only.
+&lt;/reusable-compact&gt;
+
+&lt;blueprint-decisions&gt;
+[{&quot;spec&quot;:&quot;ARCHITECTURE.md&quot;,&quot;severity&quot;:&quot;Low&quot;,&quot;subject&quot;:&quot;Depth of skeleton implementations&quot;,&quot;decision&quot;:&quot;parse_blocks, parse_inlines and render_html are pass-throughs as the spec requires. I fully implemented preprocess (normalize_input, split_lines) and textutil (escape_html, encode_url) because their declared round-trip behavior is small and fully specified; the AC checks depend on textutil. Acceptable, or should these revert to pass-throughs on replan?&quot;},{&quot;spec&quot;:&quot;ARCHITECTURE.md&quot;,&quot;severity&quot;:&quot;Low&quot;,&quot;subject&quot;:&quot;Launcher environment activation&quot;,&quot;decision&quot;:&quot;The launcher activates .venv by prepending .venv/bin to PATH and setting VIRTUAL_ENV, rather than sourcing activate, to stay safe under set -u. Behavior is equivalent for python3 resolution.&quot;}]
+&lt;/blueprint-decisions&gt;
+
+FILES CHANGED:
+- pyproject.toml (requires-python &gt;=3.11, `package = false`, pytest config with `testpaths` and `pythonpath`, dev group `pytest`)
+- uv.lock (new, via `uv add --dev pytest`)
+- .gitignore
+- README.md
+- commonmark (executable POSIX launcher)
+- commonmark_core/__init__.py
+- commonmark_core/__main__.py
+- commonmark_core/blocks.py
+- commonmark_core/inlines.py
+- commonmark_core/preprocess.py
+- commonmark_core/render.py
+- commonmark_core/textutil.py
+- tests/test_package_contracts.py
+- tests/test_preprocess.py
+- tests/test_textutil.py
+- tests/test_launcher.py
+
+SUMMARY:
+- Environment: `uv venv` created `.venv` (Python 3.12.13 satisfies &gt;=3.11); `uv sync` and `uv lock --check` both succeed.
+- `.venv/bin/pytest -q`: 64 passed, 0 failed (run after adding `pythonpath = [&quot;.&quot;]`, which was needed for the package to import from tests).
+- Declared acceptance checks, run verbatim from ARCHITECTURE.md with the venv Python from a scratch directory: `foundation-module-contracts` exit 0; `foundation-textutil-roundtrip` exit 0.
+- Launcher: `./commonmark` with stdin `# Hi` exits 0 with empty stdout (expected for the pass-through); invalid UTF-8 input also exits 0.
+- `sh sources/full_test.sh`: exit 1, &quot;1 passed, 654 failed&quot;. Expected at this stage, since the parser is not implemented yet. This is not a verdict on this block.
+- `sources/` is untouched. I removed the `sources/__pycache__` created by running the harness.
+- Nothing was committed or staged, per the build rules.
+
+BLOCKERS:
+- ARCHITECTURE.md was not updated with the two-phase pipeline and module ownership table. The only copy lives in the protected Drydock blueprint directory (`workspace/targets/commonmark/blueprint/`), which the build write guardrail forbids modifying. The pipeline and ownership content is in the ARCHITECTURE.md reusable compact above for Drydock to record.</pre></article>
+</main>
+</body>
+</html>

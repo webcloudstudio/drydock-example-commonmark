@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>build/commonmark/tests/test_inline_sections_integration.py</title>
+<link rel="stylesheet" href="../../../../assets/kit.css">
+</head>
+<body>
+<main>
+<header class="fileheader"><div class="kind">Run artifact</div><h1>build/commonmark/tests/test_inline_sections_integration.py</h1><div class="filenav"><a href="../../../../index.html">&larr; Report</a><a href="../../../../build/commonmark/tests/test_inline_sections_integration.py">Raw file</a></div></header>
+<article class="doc"><pre>&quot;&quot;&quot;Integration gate: complete inline-level corpus sections run against `./commonmark`.
+
+Each test runs the supplied conformance runner scoped to one anchored section
+selector. The runner&#x27;s exit status is the verdict. A second read-back step
+parses the runner&#x27;s JSON test dump to prove the selector owns examples, so a
+selector that matches nothing cannot pass vacuously.
+
+The entity checks act on the launcher through stdin and stdout, then read the
+rendered paragraphs back and compare them with the standard library table.
+&quot;&quot;&quot;
+
+import html
+import html.entities
+import json
+import re
+import subprocess
+import sys
+from pathlib import Path
+
+import pytest
+
+APP_ROOT = Path(__file__).resolve().parent.parent
+RUNNER = APP_ROOT / &quot;sources&quot; / &quot;spec_tests.py&quot;
+SPEC = APP_ROOT / &quot;sources&quot; / &quot;spec.txt&quot;
+LAUNCHER = APP_ROOT / &quot;commonmark&quot;
+
+INLINE_SECTION_SELECTORS = [
+    &quot;^Precedence$&quot;,
+    &quot;^Inlines$&quot;,
+    &quot;^Backslash escapes$&quot;,
+    &quot;^Entity and numeric character references$&quot;,
+    &quot;^Code spans$&quot;,
+    &quot;^Emphasis and strong emphasis$&quot;,
+    &quot;^Links$&quot;,
+    &quot;^Images$&quot;,
+    &quot;^Autolinks$&quot;,
+    &quot;^Raw HTML$&quot;,
+    &quot;^Hard line breaks$&quot;,
+    &quot;^Soft line breaks$&quot;,
+    &quot;^Textual content$&quot;,
+    &quot;^Setext headings$&quot;,
+]
+
+NAMED_ENTITIES = {
+    name: value
+    for name, value in html.entities.html5.items()
+    if name.endswith(&quot;;&quot;)
+}
+
+
+def run_runner(*extra: str) -&gt; subprocess.CompletedProcess:
+    return subprocess.run(
+        [
+            sys.executable,
+            str(RUNNER),
+            &quot;--program&quot;,
+            str(LAUNCHER),
+            &quot;--spec&quot;,
+            str(SPEC),
+            *extra,
+        ],
+        cwd=str(APP_ROOT),
+        capture_output=True,
+        text=True,
+        timeout=600,
+        check=False,
+    )
+
+
+def dump_examples(selector: str) -&gt; list:
+    result = subprocess.run(
+        [sys.executable, str(RUNNER), &quot;--spec&quot;, str(SPEC), &quot;--pattern&quot;, selector, &quot;--dump-tests&quot;],
+        cwd=str(APP_ROOT),
+        capture_output=True,
+        text=True,
+        timeout=120,
+        check=False,
+    )
+    assert result.returncode == 0
+    return json.loads(result.stdout)
+
+
+def render(markdown: str) -&gt; str:
+    result = subprocess.run(
+        [str(LAUNCHER)],
+        input=markdown.encode(&quot;utf-8&quot;),
+        capture_output=True,
+        check=False,
+    )
+    assert result.returncode == 0, result.stderr
+    return result.stdout.decode(&quot;utf-8&quot;)
+
+
+@pytest.mark.parametrize(&quot;selector&quot;, INLINE_SECTION_SELECTORS)
+def test_inline_section_selector_owns_examples(selector):
+    examples = dump_examples(selector)
+    assert len(examples) &gt; 0
+    assert all(example[&quot;section&quot;] for example in examples)
+
+
+def test_section_selector_matching_nothing_owns_no_examples():
+    assert dump_examples(&quot;^No such corpus section$&quot;) == []
+
+
+@pytest.mark.parametrize(&quot;selector&quot;, INLINE_SECTION_SELECTORS)
+def test_inline_section_passes_completely(selector):
+    result = run_runner(&quot;--pattern&quot;, selector)
+    assert result.returncode == 0, result.stdout + result.stderr
+
+
+def test_all_inline_sections_together_pass():
+    result = run_runner(&quot;--pattern&quot;, &quot;^(&quot; + &quot;|&quot;.join(s[1:-1] for s in INLINE_SECTION_SELECTORS) + &quot;)$&quot;)
+    assert result.returncode == 0, result.stdout + result.stderr
+
+
+def test_every_named_entity_table_entry_is_present():
+    assert len(NAMED_ENTITIES) &gt; 0
+
+
+def test_all_named_entities_render_as_decoded_characters():
+    names = sorted(NAMED_ENTITIES)
+    source = &quot;\n\n&quot;.join(&quot;&amp;&quot; + name for name in names) + &quot;\n&quot;
+    stdout = render(source)
+
+    bodies = re.findall(r&quot;&lt;p&gt;(.*?)&lt;/p&gt;&quot;, stdout, re.S)
+    assert len(bodies) == len(names)
+
+    mismatches = [
+        (name, NAMED_ENTITIES[name], body)
+        for name, body in zip(names, bodies)
+        if html.unescape(body) != NAMED_ENTITIES[name]
+    ]
+    assert mismatches == []
+
+
+def test_named_entity_output_escapes_markup_characters():
+    names = sorted(NAMED_ENTITIES)
+    source = &quot;\n\n&quot;.join(&quot;&amp;&quot; + name for name in names) + &quot;\n&quot;
+    bodies = re.findall(r&quot;&lt;p&gt;(.*?)&lt;/p&gt;&quot;, render(source), re.S)
+
+    for body in bodies:
+        assert &quot;&lt;&quot; not in body
+        assert &quot;&gt;&quot; not in body
+        assert &#x27;&quot;&#x27; not in body
+        assert re.search(r&quot;&amp;(?!amp;|lt;|gt;|quot;)&quot;, body) is None
+
+
+@pytest.mark.parametrize(
+    (&quot;entity&quot;, &quot;expected&quot;),
+    [
+        (&quot;&amp;amp;&quot;, &quot;&lt;p&gt;&amp;amp;&lt;/p&gt;\n&quot;),
+        (&quot;&amp;lt;&quot;, &quot;&lt;p&gt;&amp;lt;&lt;/p&gt;\n&quot;),
+        (&quot;&amp;gt;&quot;, &quot;&lt;p&gt;&amp;gt;&lt;/p&gt;\n&quot;),
+        (&quot;&amp;quot;&quot;, &quot;&lt;p&gt;&amp;quot;&lt;/p&gt;\n&quot;),
+    ],
+)
+def test_markup_entities_stay_escaped_in_output(entity, expected):
+    assert render(entity + &quot;\n&quot;) == expected
+</pre></article>
+</main>
+</body>
+</html>

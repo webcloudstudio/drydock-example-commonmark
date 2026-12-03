@@ -1,0 +1,2273 @@
+=== BEGIN ARTIFACT FEATURE-InlineText.md ===
+# FEATURE: Inline Text
+
+| Field       | Value |
+|-------------|-------|
+| Version     | 20261119 V1 |
+| Description | Inline parser framework: left-to-right scanner, literal text, escapes and entities, soft line breaks, and HTML text escaping. |
+
+## Purpose
+
+Provide `commonmark_core.inlines.parse_inlines(text, refmap)`, the second-phase entry point that
+turns the raw content of one paragraph or heading into a list of inline nodes. It also provides
+the renderer for those nodes. Later stories (code spans, autolinks, raw HTML, delimiter runs,
+brackets, hard breaks) plug into the scanner through registered handlers.
+
+## Status
+
+Planned. Phase 2 (inline parsing).
+
+## Trigger
+
+The block renderer calls `parse_inlines` for the raw content of every paragraph and every ATX or
+setext heading. No other block type receives inline parsing. Block structure always takes
+precedence over inline structure: the scanner only ever sees the raw content of one leaf block.
+
+## Sequence
+
+1. The block phase supplies the raw content string (already stripped of leading and trailing
+   spaces and tabs) and the reference map built in phase 1.
+2. `InlineParser` holds `subject`, `pos`, `refmap`, and the node list. It scans left to right.
+3. A character-class table maps each special trigger character to a registered handler. The
+   triggers are line feed, backslash, backtick, `&`, `<`, `*`, `_`, `[`, `]` and `!`. Stories after
+   this one register handlers via `register_handler(char, fn)`. A handler returns whether it
+   consumed input; if not, the character becomes literal text.
+4. Any run of characters that are not triggers becomes a single text node.
+5. This story implements the handlers for backslash escapes, entity and numeric references (using
+   the escape_processing and entity_decoding modules from the stories that provide them), and line
+   endings. Until a later story registers a handler, its trigger character is emitted as literal text.
+6. A line ending becomes a soft break node. Spaces and tabs at the end of the line before the
+   line ending, and leading spaces on the following line, are removed.
+7. Rendering escapes `&`, `<`, `>` and `"` in text nodes. A soft break renders as a newline.
+
+## Interface
+
+- `parse_inlines(text: str, refmap) -> list[Node]`
+- `render_inlines(nodes) -> str`
+- `register_handler(char: str, fn)` for later stories.
+- Node kinds in this story: text and softbreak. Later stories add code, html, emph, strong, link,
+  image and hardbreak.
+
+## Routes
+
+- None.
+
+## Reads
+
+- Raw leaf-block content and the reference map.
+
+## Writes
+
+- Standard output only, through the existing renderer.
+
+## Questions
+
+- Trailing spaces before a line ending are removed here. The hard-break story later turns two or
+  more such spaces into a hard break before removal. Assumption: this story does not implement it.
+- Examples in the `Precedence` section need list items, which this story does not depend on. They
+  are gated by the later block-section integration story.
+
+## Programmatic Acceptance
+
+=== AC inl001-ex651 ===
+Intent: A plain line ending inside a paragraph is kept as a line ending (spec example 651).
+Suite: scoped
+Probe: --dump-tests
+Probe Count: json
+Cite: sources/spec.txt:9402-9408
+
+import subprocess
+import sys
+
+result = subprocess.run(
+    [sys.executable, "sources/spec_tests.py", "--program", "./commonmark", "--spec", "sources/spec.txt", "--pattern", "Soft line breaks", "--number", "651"],
+    capture_output=True, text=True,
+)
+print(result.stdout)
+print(result.stderr, file=sys.stderr)
+assert result.returncode == 0
+=== END AC inl001-ex651 ===
+
+=== AC inl001-ex652 ===
+Intent: Spaces at the end of a line and at the start of the next line are removed around a soft break (spec example 652).
+Suite: scoped
+Probe: --dump-tests
+Probe Count: json
+Cite: sources/spec.txt:9414-9420
+
+import subprocess
+import sys
+
+result = subprocess.run(
+    [sys.executable, "sources/spec_tests.py", "--program", "./commonmark", "--spec", "sources/spec.txt", "--pattern", "Soft line breaks", "--number", "652"],
+    capture_output=True, text=True,
+)
+print(result.stdout)
+print(result.stderr, file=sys.stderr)
+assert result.returncode == 0
+=== END AC inl001-ex652 ===
+
+=== AC inl001-ex653 ===
+Intent: Ordinary punctuation without markdown meaning is passed through as text (spec example 653).
+Suite: scoped
+Probe: --dump-tests
+Probe Count: json
+Cite: sources/spec.txt:9434-9438
+
+import subprocess
+import sys
+
+result = subprocess.run(
+    [sys.executable, "sources/spec_tests.py", "--program", "./commonmark", "--spec", "sources/spec.txt", "--pattern", "Textual content", "--number", "653"],
+    capture_output=True, text=True,
+)
+print(result.stdout)
+print(result.stderr, file=sys.stderr)
+assert result.returncode == 0
+=== END AC inl001-ex653 ===
+
+=== AC inl001-ex654 ===
+Intent: Non-ASCII text is preserved in paragraph output (spec example 654).
+Suite: scoped
+Probe: --dump-tests
+Probe Count: json
+Cite: sources/spec.txt:9441-9445
+
+import subprocess
+import sys
+
+result = subprocess.run(
+    [sys.executable, "sources/spec_tests.py", "--program", "./commonmark", "--spec", "sources/spec.txt", "--pattern", "Textual content", "--number", "654"],
+    capture_output=True, text=True,
+)
+print(result.stdout)
+print(result.stderr, file=sys.stderr)
+assert result.returncode == 0
+=== END AC inl001-ex654 ===
+
+=== AC inl001-ex655 ===
+Intent: Internal runs of spaces inside a line are preserved verbatim (spec example 655).
+Suite: scoped
+Probe: --dump-tests
+Probe Count: json
+Cite: sources/spec.txt:9450-9454
+
+import subprocess
+import sys
+
+result = subprocess.run(
+    [sys.executable, "sources/spec_tests.py", "--program", "./commonmark", "--spec", "sources/spec.txt", "--pattern", "Textual content", "--number", "655"],
+    capture_output=True, text=True,
+)
+print(result.stdout)
+print(result.stderr, file=sys.stderr)
+assert result.returncode == 0
+=== END AC inl001-ex655 ===
+
+## User Acceptance
+
+- None.
+
+## Guardrails
+
+- Never use a public Markdown implementation.
+- Do not special-case spec examples or edit the supplied runner assets under `sources/`.
+- Inline parsing only receives the raw content of a single leaf block; it never alters block structure.
+- Text nodes are HTML-escaped on output; no raw input reaches output except through the raw HTML story.
+=== END ARTIFACT ===
+=== BEGIN ARTIFACT FEATURE-CodeSpans.md ===
+# FEATURE: Code Spans
+
+| Field       | Value |
+|-------------|-------|
+| Version     | 20261119 V1 |
+| Description | Inline code spans delimited by equal-length backtick strings, with the spec's content normalization. |
+
+## Purpose
+
+Register a handler for the backtick trigger in the inline scanner so that code spans are
+recognized per the CommonMark 0.31.2 "Code spans" section.
+
+## Status
+
+Planned. Phase 2.
+
+## Trigger
+
+The inline scanner meets a backtick character.
+
+## Sequence
+
+1. Read the full backtick string at the current position (a maximal run of backticks).
+2. Scan forward for the next backtick string of exactly equal length. Longer or shorter strings
+   do not close the span.
+3. If found, the content between them is normalized: line endings become spaces; then if the
+   content both begins and ends with a space character and is not entirely spaces, one space is
+   removed from each end. Only the space character counts, not other Unicode whitespace.
+4. The node renders as `<code>` with HTML-escaped content. Interior spaces are not collapsed.
+   Backslash escapes and entity references are not processed inside the span.
+5. If no matching closer exists, the whole opening backtick string is emitted as literal text and
+   scanning resumes after it.
+6. Because the scanner is left to right, a code span has the same precedence as autolinks and raw
+   HTML: whichever construct starts leftmost wins. Code spans bind more tightly than emphasis and
+   link brackets.
+
+## Interface
+
+- Handler registered for the backtick character via `register_handler`.
+- Node kind `code` with a literal string.
+
+## Routes
+
+- None.
+
+## Reads
+
+- Subject text of the current leaf block.
+
+## Writes
+
+- A `code` inline node.
+
+## Questions
+
+- Spec examples 345 to 348 mix code spans with raw HTML and autolinks. Assumption: they are gated
+  by the inline-sections integration story after those capabilities exist.
+
+## Programmatic Acceptance
+
+=== AC cs-ex330 ===
+Intent: A simple code span renders as code (spec example 330).
+Suite: scoped
+Probe: --dump-tests
+Probe Count: json
+Cite: sources/spec.txt:5908-5912
+
+import subprocess
+import sys
+
+result = subprocess.run(
+    [sys.executable, "sources/spec_tests.py", "--program", "./commonmark", "--spec", "sources/spec.txt", "--pattern", "Code spans", "--number", "330"],
+    capture_output=True, text=True,
+)
+print(result.stdout)
+print(result.stderr, file=sys.stderr)
+assert result.returncode == 0
+=== END AC cs-ex330 ===
+
+=== AC cs-ex331 ===
+Intent: Double-backtick delimiters allow a literal backtick, and one space is stripped from each side (spec example 331).
+Suite: scoped
+Probe: --dump-tests
+Probe Count: json
+Cite: sources/spec.txt:5919-5923
+
+import subprocess
+import sys
+
+result = subprocess.run(
+    [sys.executable, "sources/spec_tests.py", "--program", "./commonmark", "--spec", "sources/spec.txt", "--pattern", "Code spans", "--number", "331"],
+    capture_output=True, text=True,
+)
+print(result.stdout)
+print(result.stderr, file=sys.stderr)
+assert result.returncode == 0
+=== END AC cs-ex331 ===
+
+=== AC cs-ex332 ===
+Intent: Stripping the surrounding spaces lets a span contain only backticks (spec example 332).
+Suite: scoped
+Probe: --dump-tests
+Probe Count: json
+Cite: sources/spec.txt:5929-5933
+
+import subprocess
+import sys
+
+result = subprocess.run(
+    [sys.executable, "sources/spec_tests.py", "--program", "./commonmark", "--spec", "sources/spec.txt", "--pattern", "Code spans", "--number", "332"],
+    capture_output=True, text=True,
+)
+print(result.stdout)
+print(result.stderr, file=sys.stderr)
+assert result.returncode == 0
+=== END AC cs-ex332 ===
+
+=== AC cs-ex333 ===
+Intent: Only one space is stripped from each side of a code span (spec example 333).
+Suite: scoped
+Probe: --dump-tests
+Probe Count: json
+Cite: sources/spec.txt:5937-5941
+
+import subprocess
+import sys
+
+result = subprocess.run(
+    [sys.executable, "sources/spec_tests.py", "--program", "./commonmark", "--spec", "sources/spec.txt", "--pattern", "Code spans", "--number", "333"],
+    capture_output=True, text=True,
+)
+print(result.stdout)
+print(result.stderr, file=sys.stderr)
+assert result.returncode == 0
+=== END AC cs-ex333 ===
+
+=== AC cs-ex334 ===
+Intent: Stripping only happens when a space is on both sides (spec example 334).
+Suite: scoped
+Probe: --dump-tests
+Probe Count: json
+Cite: sources/spec.txt:5946-5950
+
+import subprocess
+import sys
+
+result = subprocess.run(
+    [sys.executable, "sources/spec_tests.py", "--program", "./commonmark", "--spec", "sources/spec.txt", "--pattern", "Code spans", "--number", "334"],
+    capture_output=True, text=True,
+)
+print(result.stdout)
+print(result.stderr, file=sys.stderr)
+assert result.returncode == 0
+=== END AC cs-ex334 ===
+
+=== AC cs-ex335 ===
+Intent: Only the space character is stripped, not other Unicode whitespace (spec example 335).
+Suite: scoped
+Probe: --dump-tests
+Probe Count: json
+Cite: sources/spec.txt:5955-5959
+
+import subprocess
+import sys
+
+result = subprocess.run(
+    [sys.executable, "sources/spec_tests.py", "--program", "./commonmark", "--spec", "sources/spec.txt", "--pattern", "Code spans", "--number", "335"],
+    capture_output=True, text=True,
+)
+print(result.stdout)
+print(result.stderr, file=sys.stderr)
+assert result.returncode == 0
+=== END AC cs-ex335 ===
+
+=== AC cs-ex336 ===
+Intent: A code span made entirely of spaces is not stripped (spec example 336).
+Suite: scoped
+Probe: --dump-tests
+Probe Count: json
+Cite: sources/spec.txt:5963-5969
+
+import subprocess
+import sys
+
+result = subprocess.run(
+    [sys.executable, "sources/spec_tests.py", "--program", "./commonmark", "--spec", "sources/spec.txt", "--pattern", "Code spans", "--number", "336"],
+    capture_output=True, text=True,
+)
+print(result.stdout)
+print(result.stderr, file=sys.stderr)
+assert result.returncode == 0
+=== END AC cs-ex336 ===
+
+=== AC cs-ex337 ===
+Intent: Line endings inside a code span are treated as spaces (spec example 337).
+Suite: scoped
+Probe: --dump-tests
+Probe Count: json
+Cite: sources/spec.txt:5974-5982
+
+import subprocess
+import sys
+
+result = subprocess.run(
+    [sys.executable, "sources/spec_tests.py", "--program", "./commonmark", "--spec", "sources/spec.txt", "--pattern", "Code spans", "--number", "337"],
+    capture_output=True, text=True,
+)
+print(result.stdout)
+print(result.stderr, file=sys.stderr)
+assert result.returncode == 0
+=== END AC cs-ex337 ===
+
+=== AC cs-ex338 ===
+Intent: A trailing space before the closing line is kept when only one side has a space (spec example 338).
+Suite: scoped
+Probe: --dump-tests
+Probe Count: json
+Cite: sources/spec.txt:5984-5990
+
+import subprocess
+import sys
+
+result = subprocess.run(
+    [sys.executable, "sources/spec_tests.py", "--program", "./commonmark", "--spec", "sources/spec.txt", "--pattern", "Code spans", "--number", "338"],
+    capture_output=True, text=True,
+)
+print(result.stdout)
+print(result.stderr, file=sys.stderr)
+assert result.returncode == 0
+=== END AC cs-ex338 ===
+
+=== AC cs-ex339 ===
+Intent: Interior spaces in a code span are not collapsed (spec example 339).
+Suite: scoped
+Probe: --dump-tests
+Probe Count: json
+Cite: sources/spec.txt:5995-6000
+
+import subprocess
+import sys
+
+result = subprocess.run(
+    [sys.executable, "sources/spec_tests.py", "--program", "./commonmark", "--spec", "sources/spec.txt", "--pattern", "Code spans", "--number", "339"],
+    capture_output=True, text=True,
+)
+print(result.stdout)
+print(result.stderr, file=sys.stderr)
+assert result.returncode == 0
+=== END AC cs-ex339 ===
+
+=== AC cs-ex340 ===
+Intent: Backslashes are literal inside a code span, so a backslash before a backtick does not escape it (spec example 340).
+Suite: scoped
+Probe: --dump-tests
+Probe Count: json
+Cite: sources/spec.txt:6012-6016
+
+import subprocess
+import sys
+
+result = subprocess.run(
+    [sys.executable, "sources/spec_tests.py", "--program", "./commonmark", "--spec", "sources/spec.txt", "--pattern", "Code spans", "--number", "340"],
+    capture_output=True, text=True,
+)
+print(result.stdout)
+print(result.stderr, file=sys.stderr)
+assert result.returncode == 0
+=== END AC cs-ex340 ===
+
+=== AC cs-ex341 ===
+Intent: A longer delimiter lets the content contain a shorter backtick string (spec example 341).
+Suite: scoped
+Probe: --dump-tests
+Probe Count: json
+Cite: sources/spec.txt:6023-6027
+
+import subprocess
+import sys
+
+result = subprocess.run(
+    [sys.executable, "sources/spec_tests.py", "--program", "./commonmark", "--spec", "sources/spec.txt", "--pattern", "Code spans", "--number", "341"],
+    capture_output=True, text=True,
+)
+print(result.stdout)
+print(result.stderr, file=sys.stderr)
+assert result.returncode == 0
+=== END AC cs-ex341 ===
+
+=== AC cs-ex342 ===
+Intent: A single-backtick span may contain a double-backtick string (spec example 342).
+Suite: scoped
+Probe: --dump-tests
+Probe Count: json
+Cite: sources/spec.txt:6029-6033
+
+import subprocess
+import sys
+
+result = subprocess.run(
+    [sys.executable, "sources/spec_tests.py", "--program", "./commonmark", "--spec", "sources/spec.txt", "--pattern", "Code spans", "--number", "342"],
+    capture_output=True, text=True,
+)
+print(result.stdout)
+print(result.stderr, file=sys.stderr)
+assert result.returncode == 0
+=== END AC cs-ex342 ===
+
+=== AC cs-ex343 ===
+Intent: Code span backticks take precedence over an emphasis marker inside the span (spec example 343).
+Suite: scoped
+Probe: --dump-tests
+Probe Count: json
+Cite: sources/spec.txt:6041-6045
+
+import subprocess
+import sys
+
+result = subprocess.run(
+    [sys.executable, "sources/spec_tests.py", "--program", "./commonmark", "--spec", "sources/spec.txt", "--pattern", "Code spans", "--number", "343"],
+    capture_output=True, text=True,
+)
+print(result.stdout)
+print(result.stderr, file=sys.stderr)
+assert result.returncode == 0
+=== END AC cs-ex343 ===
+
+=== AC cs-ex344 ===
+Intent: A code span swallows what would otherwise be link text brackets and destination (spec example 344).
+Suite: scoped
+Probe: --dump-tests
+Probe Count: json
+Cite: sources/spec.txt:6050-6054
+
+import subprocess
+import sys
+
+result = subprocess.run(
+    [sys.executable, "sources/spec_tests.py", "--program", "./commonmark", "--spec", "sources/spec.txt", "--pattern", "Code spans", "--number", "344"],
+    capture_output=True, text=True,
+)
+print(result.stdout)
+print(result.stderr, file=sys.stderr)
+assert result.returncode == 0
+=== END AC cs-ex344 ===
+
+=== AC cs-ex349 ===
+Intent: An opening backtick string with no equal-length closer is literal text (spec example 349).
+Suite: scoped
+Probe: --dump-tests
+Probe Count: json
+Cite: sources/spec.txt:6097-6101
+
+import subprocess
+import sys
+
+result = subprocess.run(
+    [sys.executable, "sources/spec_tests.py", "--program", "./commonmark", "--spec", "sources/spec.txt", "--pattern", "Code spans", "--number", "349"],
+    capture_output=True, text=True,
+)
+print(result.stdout)
+print(result.stderr, file=sys.stderr)
+assert result.returncode == 0
+=== END AC cs-ex349 ===
+
+=== AC cs-ex350 ===
+Intent: A lone backtick with no closer stays literal (spec example 350).
+Suite: scoped
+Probe: --dump-tests
+Probe Count: json
+Cite: sources/spec.txt:6104-6108
+
+import subprocess
+import sys
+
+result = subprocess.run(
+    [sys.executable, "sources/spec_tests.py", "--program", "./commonmark", "--spec", "sources/spec.txt", "--pattern", "Code spans", "--number", "350"],
+    capture_output=True, text=True,
+)
+print(result.stdout)
+print(result.stderr, file=sys.stderr)
+assert result.returncode == 0
+=== END AC cs-ex350 ===
+
+=== AC cs-ex351 ===
+Intent: Opening and closing backtick strings must be equal in length, so a single backtick stays literal before a double-backtick span (spec example 351).
+Suite: scoped
+Probe: --dump-tests
+Probe Count: json
+Cite: sources/spec.txt:6113-6117
+
+import subprocess
+import sys
+
+result = subprocess.run(
+    [sys.executable, "sources/spec_tests.py", "--program", "./commonmark", "--spec", "sources/spec.txt", "--pattern", "Code spans", "--number", "351"],
+    capture_output=True, text=True,
+)
+print(result.stdout)
+print(result.stderr, file=sys.stderr)
+assert result.returncode == 0
+=== END AC cs-ex351 ===
+
+## User Acceptance
+
+- None.
+
+## Guardrails
+
+- Never use a public Markdown implementation.
+- Backslash escapes and entity references are never processed inside a code span.
+- Do not special-case spec examples or edit the supplied runner assets under `sources/`.
+- Do not require raw HTML or autolink capabilities in this story; cross-feature examples 345 to 348 are gated by the later integration story.
+=== END ARTIFACT ===
+=== BEGIN ARTIFACT FEATURE-Autolinks.md ===
+# FEATURE: Autolinks
+
+| Field       | Value |
+|-------------|-------|
+| Version     | 20261119 V1 |
+| Description | URI and email autolinks written between angle brackets. |
+
+## Purpose
+
+Register an inline handler for `<` that recognizes URI autolinks and email autolinks per the
+CommonMark 0.31.2 "Autolinks" section.
+
+## Status
+
+Planned. Phase 2.
+
+## Trigger
+
+The inline scanner meets `<` and the raw HTML handler (a separate story) has not claimed it. The
+autolink check is attempted before the tag check where both could match, since the grammars do not overlap.
+
+## Sequence
+
+1. URI autolink: `<`, a scheme (2 to 32 characters: an ASCII letter followed by ASCII letters,
+   digits, `+`, `.`, `-`), a colon, zero or more characters other than ASCII control characters,
+   space, `<` and `>`, then `>`.
+2. Email autolink: `<`, an address matching the HTML5 email regex given in the spec, then `>`.
+3. The link text is the raw URI or address, HTML-escaped. Backslash escapes and entity references
+   do not apply inside.
+4. The href is the URI, or `mailto:` followed by the address for email. It is percent-encoded
+   (backslash, backtick, brackets, non-ASCII and other unsafe characters become `%XX` from UTF-8)
+   and HTML-escaped (`&` becomes `&amp;`) as the spec examples show.
+5. If neither form matches, the `<` is left to other handlers or emitted as escaped text.
+
+## Interface
+
+- Handler logic for `<` registered via `register_handler`.
+- Node kind `link` with destination, no title and a text child.
+- A shared URL-normalization helper for percent-encoding, usable by the link stories.
+
+## Routes
+
+- None.
+
+## Reads
+
+- Subject text of the current leaf block.
+
+## Writes
+
+- A link inline node.
+
+## Questions
+
+- Characters kept as-is in hrefs: unreserved characters, reserved URL characters, and an existing
+  `%`. Assumption: all other characters are percent-encoded per the spec examples.
+
+## Programmatic Acceptance
+
+=== AC al-ex596 ===
+Intent: A simple http URI autolink becomes a link whose text is the URI (spec example 596).
+Suite: scoped
+Probe: --dump-tests
+Probe Count: json
+Cite: sources/spec.txt:8805-8809
+
+import subprocess
+import sys
+
+result = subprocess.run(
+    [sys.executable, "sources/spec_tests.py", "--program", "./commonmark", "--spec", "sources/spec.txt", "--pattern", "Autolinks", "--number", "596"],
+    capture_output=True, text=True,
+)
+print(result.stdout)
+print(result.stderr, file=sys.stderr)
+assert result.returncode == 0
+=== END AC al-ex596 ===
+
+=== AC al-ex597 ===
+Intent: Ampersands in an autolink are escaped in both href and text (spec example 597).
+Suite: scoped
+Probe: --dump-tests
+Probe Count: json
+Cite: sources/spec.txt:8812-8816
+
+import subprocess
+import sys
+
+result = subprocess.run(
+    [sys.executable, "sources/spec_tests.py", "--program", "./commonmark", "--spec", "sources/spec.txt", "--pattern", "Autolinks", "--number", "597"],
+    capture_output=True, text=True,
+)
+print(result.stdout)
+print(result.stderr, file=sys.stderr)
+assert result.returncode == 0
+=== END AC al-ex597 ===
+
+=== AC al-ex598 ===
+Intent: An irc scheme autolink with a port is accepted (spec example 598).
+Suite: scoped
+Probe: --dump-tests
+Probe Count: json
+Cite: sources/spec.txt:8819-8823
+
+import subprocess
+import sys
+
+result = subprocess.run(
+    [sys.executable, "sources/spec_tests.py", "--program", "./commonmark", "--spec", "sources/spec.txt", "--pattern", "Autolinks", "--number", "598"],
+    capture_output=True, text=True,
+)
+print(result.stdout)
+print(result.stderr, file=sys.stderr)
+assert result.returncode == 0
+=== END AC al-ex598 ===
+
+=== AC al-ex599 ===
+Intent: An uppercase scheme is accepted and its case preserved (spec example 599).
+Suite: scoped
+Probe: --dump-tests
+Probe Count: json
+Cite: sources/spec.txt:8828-8832
+
+import subprocess
+import sys
+
+result = subprocess.run(
+    [sys.executable, "sources/spec_tests.py", "--program", "./commonmark", "--spec", "sources/spec.txt", "--pattern", "Autolinks", "--number", "599"],
+    capture_output=True, text=True,
+)
+print(result.stdout)
+print(result.stderr, file=sys.stderr)
+assert result.returncode == 0
+=== END AC al-ex599 ===
+
+=== AC al-ex600 ===
+Intent: A scheme containing plus signs is accepted (spec example 600).
+Suite: scoped
+Probe: --dump-tests
+Probe Count: json
+Cite: sources/spec.txt:8840-8844
+
+import subprocess
+import sys
+
+result = subprocess.run(
+    [sys.executable, "sources/spec_tests.py", "--program", "./commonmark", "--spec", "sources/spec.txt", "--pattern", "Autolinks", "--number", "600"],
+    capture_output=True, text=True,
+)
+print(result.stdout)
+print(result.stderr, file=sys.stderr)
+assert result.returncode == 0
+=== END AC al-ex600 ===
+
+=== AC al-ex601 ===
+Intent: A made-up scheme with a comma in the rest of the URI is accepted (spec example 601).
+Suite: scoped
+Probe: --dump-tests
+Probe Count: json
+Cite: sources/spec.txt:8847-8851
+
+import subprocess
+import sys
+
+result = subprocess.run(
+    [sys.executable, "sources/spec_tests.py", "--program", "./commonmark", "--spec", "sources/spec.txt", "--pattern", "Autolinks", "--number", "601"],
+    capture_output=True, text=True,
+)
+print(result.stdout)
+print(result.stderr, file=sys.stderr)
+assert result.returncode == 0
+=== END AC al-ex601 ===
+
+=== AC al-ex602 ===
+Intent: A URI with dots as its path is accepted (spec example 602).
+Suite: scoped
+Probe: --dump-tests
+Probe Count: json
+Cite: sources/spec.txt:8854-8858
+
+import subprocess
+import sys
+
+result = subprocess.run(
+    [sys.executable, "sources/spec_tests.py", "--program", "./commonmark", "--spec", "sources/spec.txt", "--pattern", "Autolinks", "--number", "602"],
+    capture_output=True, text=True,
+)
+print(result.stdout)
+print(result.stderr, file=sys.stderr)
+assert result.returncode == 0
+=== END AC al-ex602 ===
+
+=== AC al-ex603 ===
+Intent: A scheme followed by a host and port without slashes is accepted (spec example 603).
+Suite: scoped
+Probe: --dump-tests
+Probe Count: json
+Cite: sources/spec.txt:8861-8865
+
+import subprocess
+import sys
+
+result = subprocess.run(
+    [sys.executable, "sources/spec_tests.py", "--program", "./commonmark", "--spec", "sources/spec.txt", "--pattern", "Autolinks", "--number", "603"],
+    capture_output=True, text=True,
+)
+print(result.stdout)
+print(result.stderr, file=sys.stderr)
+assert result.returncode == 0
+=== END AC al-ex603 ===
+
+=== AC al-ex604 ===
+Intent: A URI containing a space is not an autolink (spec example 604).
+Suite: scoped
+Probe: --dump-tests
+Probe Count: json
+Cite: sources/spec.txt:8870-8874
+
+import subprocess
+import sys
+
+result = subprocess.run(
+    [sys.executable, "sources/spec_tests.py", "--program", "./commonmark", "--spec", "sources/spec.txt", "--pattern", "Autolinks", "--number", "604"],
+    capture_output=True, text=True,
+)
+print(result.stdout)
+print(result.stderr, file=sys.stderr)
+assert result.returncode == 0
+=== END AC al-ex604 ===
+
+=== AC al-ex605 ===
+Intent: Backslashes inside an autolink are literal and percent-encoded in the href (spec example 605).
+Suite: scoped
+Probe: --dump-tests
+Probe Count: json
+Cite: sources/spec.txt:8879-8883
+
+import subprocess
+import sys
+
+result = subprocess.run(
+    [sys.executable, "sources/spec_tests.py", "--program", "./commonmark", "--spec", "sources/spec.txt", "--pattern", "Autolinks", "--number", "605"],
+    capture_output=True, text=True,
+)
+print(result.stdout)
+print(result.stderr, file=sys.stderr)
+assert result.returncode == 0
+=== END AC al-ex605 ===
+
+=== AC al-ex606 ===
+Intent: An email autolink gets a mailto href (spec example 606).
+Suite: scoped
+Probe: --dump-tests
+Probe Count: json
+Cite: sources/spec.txt:8901-8905
+
+import subprocess
+import sys
+
+result = subprocess.run(
+    [sys.executable, "sources/spec_tests.py", "--program", "./commonmark", "--spec", "sources/spec.txt", "--pattern", "Autolinks", "--number", "606"],
+    capture_output=True, text=True,
+)
+print(result.stdout)
+print(result.stderr, file=sys.stderr)
+assert result.returncode == 0
+=== END AC al-ex606 ===
+
+=== AC al-ex607 ===
+Intent: An email address with a plus sign and mixed case is accepted (spec example 607).
+Suite: scoped
+Probe: --dump-tests
+Probe Count: json
+Cite: sources/spec.txt:8908-8912
+
+import subprocess
+import sys
+
+result = subprocess.run(
+    [sys.executable, "sources/spec_tests.py", "--program", "./commonmark", "--spec", "sources/spec.txt", "--pattern", "Autolinks", "--number", "607"],
+    capture_output=True, text=True,
+)
+print(result.stdout)
+print(result.stderr, file=sys.stderr)
+assert result.returncode == 0
+=== END AC al-ex607 ===
+
+=== AC al-ex608 ===
+Intent: Backslash escapes do not work inside email autolinks, so the angle brackets are plain text (spec example 608).
+Suite: scoped
+Probe: --dump-tests
+Probe Count: json
+Cite: sources/spec.txt:8917-8921
+
+import subprocess
+import sys
+
+result = subprocess.run(
+    [sys.executable, "sources/spec_tests.py", "--program", "./commonmark", "--spec", "sources/spec.txt", "--pattern", "Autolinks", "--number", "608"],
+    capture_output=True, text=True,
+)
+print(result.stdout)
+print(result.stderr, file=sys.stderr)
+assert result.returncode == 0
+=== END AC al-ex608 ===
+
+=== AC al-ex609 ===
+Intent: Empty angle brackets are not an autolink (spec example 609).
+Suite: scoped
+Probe: --dump-tests
+Probe Count: json
+Cite: sources/spec.txt:8926-8930
+
+import subprocess
+import sys
+
+result = subprocess.run(
+    [sys.executable, "sources/spec_tests.py", "--program", "./commonmark", "--spec", "sources/spec.txt", "--pattern", "Autolinks", "--number", "609"],
+    capture_output=True, text=True,
+)
+print(result.stdout)
+print(result.stderr, file=sys.stderr)
+assert result.returncode == 0
+=== END AC al-ex609 ===
+
+=== AC al-ex610 ===
+Intent: Spaces inside the brackets prevent an autolink (spec example 610).
+Suite: scoped
+Probe: --dump-tests
+Probe Count: json
+Cite: sources/spec.txt:8933-8937
+
+import subprocess
+import sys
+
+result = subprocess.run(
+    [sys.executable, "sources/spec_tests.py", "--program", "./commonmark", "--spec", "sources/spec.txt", "--pattern", "Autolinks", "--number", "610"],
+    capture_output=True, text=True,
+)
+print(result.stdout)
+print(result.stderr, file=sys.stderr)
+assert result.returncode == 0
+=== END AC al-ex610 ===
+
+=== AC al-ex611 ===
+Intent: A one-letter scheme is too short to be an autolink (spec example 611).
+Suite: scoped
+Probe: --dump-tests
+Probe Count: json
+Cite: sources/spec.txt:8940-8944
+
+import subprocess
+import sys
+
+result = subprocess.run(
+    [sys.executable, "sources/spec_tests.py", "--program", "./commonmark", "--spec", "sources/spec.txt", "--pattern", "Autolinks", "--number", "611"],
+    capture_output=True, text=True,
+)
+print(result.stdout)
+print(result.stderr, file=sys.stderr)
+assert result.returncode == 0
+=== END AC al-ex611 ===
+
+=== AC al-ex612 ===
+Intent: A bare dotted name without a scheme or at-sign is not an autolink (spec example 612).
+Suite: scoped
+Probe: --dump-tests
+Probe Count: json
+Cite: sources/spec.txt:8947-8951
+
+import subprocess
+import sys
+
+result = subprocess.run(
+    [sys.executable, "sources/spec_tests.py", "--program", "./commonmark", "--spec", "sources/spec.txt", "--pattern", "Autolinks", "--number", "612"],
+    capture_output=True, text=True,
+)
+print(result.stdout)
+print(result.stderr, file=sys.stderr)
+assert result.returncode == 0
+=== END AC al-ex612 ===
+
+=== AC al-ex613 ===
+Intent: A URL without angle brackets is not linked (spec example 613).
+Suite: scoped
+Probe: --dump-tests
+Probe Count: json
+Cite: sources/spec.txt:8954-8958
+
+import subprocess
+import sys
+
+result = subprocess.run(
+    [sys.executable, "sources/spec_tests.py", "--program", "./commonmark", "--spec", "sources/spec.txt", "--pattern", "Autolinks", "--number", "613"],
+    capture_output=True, text=True,
+)
+print(result.stdout)
+print(result.stderr, file=sys.stderr)
+assert result.returncode == 0
+=== END AC al-ex613 ===
+
+=== AC al-ex614 ===
+Intent: An email address without angle brackets is not linked (spec example 614).
+Suite: scoped
+Probe: --dump-tests
+Probe Count: json
+Cite: sources/spec.txt:8961-8965
+
+import subprocess
+import sys
+
+result = subprocess.run(
+    [sys.executable, "sources/spec_tests.py", "--program", "./commonmark", "--spec", "sources/spec.txt", "--pattern", "Autolinks", "--number", "614"],
+    capture_output=True, text=True,
+)
+print(result.stdout)
+print(result.stderr, file=sys.stderr)
+assert result.returncode == 0
+=== END AC al-ex614 ===
+
+## User Acceptance
+
+- None.
+
+## Guardrails
+
+- Never use a public Markdown implementation.
+- Backslash escapes and entity references are not processed inside autolinks.
+- Do not special-case spec examples or edit the supplied runner assets under `sources/`.
+=== END ARTIFACT ===
+=== BEGIN ARTIFACT FEATURE-RawHtml.md ===
+# FEATURE: Raw HTML
+
+| Field       | Value |
+|-------------|-------|
+| Version     | 20261119 V1 |
+| Description | Inline HTML tags recognized per the spec grammar and passed through verbatim. |
+
+## Purpose
+
+Register inline handling of `<` for raw HTML tags per the CommonMark 0.31.2 "Raw HTML" section.
+
+## Status
+
+Planned. Phase 2.
+
+## Trigger
+
+The inline scanner meets `<` and the autolink handler did not match.
+
+## Sequence
+
+Match, at the current position, one of the following, and emit the matched text unchanged as an
+`html` inline node:
+
+1. Open tag: `<`, a tag name (ASCII letter then letters, digits or hyphens), zero or more
+   attributes, optional spaces, tabs and up to one line ending, an optional `/`, then `>`.
+   An attribute is whitespace (spaces, tabs, up to one line ending), an attribute name (ASCII letter,
+   `_` or `:` followed by letters, digits, `_`, `.`, `:`, `-`) and an optional value specification:
+   optional whitespace, `=`, optional whitespace, and an unquoted value (nonempty, none of whitespace,
+   `"`, `'`, `=`, `<`, `>`, backtick), a single-quoted value or a double-quoted value.
+2. Closing tag: `</`, a tag name, optional whitespace with up to one line ending, `>`.
+3. Comment: `<!-->`, `<!--->`, or `<!--` followed by text not containing `-->` and then `-->`.
+4. Processing instruction: `<?` up to the first `?>`.
+5. Declaration: `<!`, an ASCII letter, characters up to the first `>`.
+6. CDATA section: `<![CDATA[` up to the first `]]>`.
+
+If none match, the `<` is emitted as escaped text (`&lt;`). Backslash escapes and entity
+references are not processed inside tags; text between tags is processed normally. Line endings
+inside a tag are kept verbatim.
+
+## Interface
+
+- Handler logic for `<` registered via `register_handler`.
+- Node kind `html` with a literal string.
+
+## Routes
+
+- None.
+
+## Reads
+
+- Subject text of the current leaf block.
+
+## Writes
+
+- An `html` inline node.
+
+## Questions
+
+- Example 635 requires block quotes and is gated by the later integration story.
+
+## Programmatic Acceptance
+
+=== AC rh-ex615 ===
+Intent: Simple open tags are passed through as raw HTML (spec example 615).
+Suite: scoped
+Probe: --dump-tests
+Probe Count: json
+Cite: sources/spec.txt:9041-9045
+
+import subprocess
+import sys
+
+result = subprocess.run(
+    [sys.executable, "sources/spec_tests.py", "--program", "./commonmark", "--spec", "sources/spec.txt", "--pattern", "Raw HTML", "--number", "615"],
+    capture_output=True, text=True,
+)
+print(result.stdout)
+print(result.stderr, file=sys.stderr)
+assert result.returncode == 0
+=== END AC rh-ex615 ===
+
+=== AC rh-ex616 ===
+Intent: Self-closing tags are recognized (spec example 616).
+Suite: scoped
+Probe: --dump-tests
+Probe Count: json
+Cite: sources/spec.txt:9050-9054
+
+import subprocess
+import sys
+
+result = subprocess.run(
+    [sys.executable, "sources/spec_tests.py", "--program", "./commonmark", "--spec", "sources/spec.txt", "--pattern", "Raw HTML", "--number", "616"],
+    capture_output=True, text=True,
+)
+print(result.stdout)
+print(result.stderr, file=sys.stderr)
+assert result.returncode == 0
+=== END AC rh-ex616 ===
+
+=== AC rh-ex617 ===
+Intent: Whitespace, including a line ending, is allowed inside tags (spec example 617).
+Suite: scoped
+Probe: --dump-tests
+Probe Count: json
+Cite: sources/spec.txt:9059-9065
+
+import subprocess
+import sys
+
+result = subprocess.run(
+    [sys.executable, "sources/spec_tests.py", "--program", "./commonmark", "--spec", "sources/spec.txt", "--pattern", "Raw HTML", "--number", "617"],
+    capture_output=True, text=True,
+)
+print(result.stdout)
+print(result.stderr, file=sys.stderr)
+assert result.returncode == 0
+=== END AC rh-ex617 ===
+
+=== AC rh-ex618 ===
+Intent: Tags with quoted and unquoted attributes across a line ending are recognized (spec example 618).
+Suite: scoped
+Probe: --dump-tests
+Probe Count: json
+Cite: sources/spec.txt:9070-9076
+
+import subprocess
+import sys
+
+result = subprocess.run(
+    [sys.executable, "sources/spec_tests.py", "--program", "./commonmark", "--spec", "sources/spec.txt", "--pattern", "Raw HTML", "--number", "618"],
+    capture_output=True, text=True,
+)
+print(result.stdout)
+print(result.stderr, file=sys.stderr)
+assert result.returncode == 0
+=== END AC rh-ex618 ===
+
+=== AC rh-ex619 ===
+Intent: Custom tag names with hyphens are accepted (spec example 619).
+Suite: scoped
+Probe: --dump-tests
+Probe Count: json
+Cite: sources/spec.txt:9081-9085
+
+import subprocess
+import sys
+
+result = subprocess.run(
+    [sys.executable, "sources/spec_tests.py", "--program", "./commonmark", "--spec", "sources/spec.txt", "--pattern", "Raw HTML", "--number", "619"],
+    capture_output=True, text=True,
+)
+print(result.stdout)
+print(result.stderr, file=sys.stderr)
+assert result.returncode == 0
+=== END AC rh-ex619 ===
+
+=== AC rh-ex620 ===
+Intent: Tag names must start with a letter, so numeric or underscore names stay text (spec example 620).
+Suite: scoped
+Probe: --dump-tests
+Probe Count: json
+Cite: sources/spec.txt:9090-9094
+
+import subprocess
+import sys
+
+result = subprocess.run(
+    [sys.executable, "sources/spec_tests.py", "--program", "./commonmark", "--spec", "sources/spec.txt", "--pattern", "Raw HTML", "--number", "620"],
+    capture_output=True, text=True,
+)
+print(result.stdout)
+print(result.stderr, file=sys.stderr)
+assert result.returncode == 0
+=== END AC rh-ex620 ===
+
+=== AC rh-ex621 ===
+Intent: An illegal attribute name makes the tag text, not HTML (spec example 621).
+Suite: scoped
+Probe: --dump-tests
+Probe Count: json
+Cite: sources/spec.txt:9099-9103
+
+import subprocess
+import sys
+
+result = subprocess.run(
+    [sys.executable, "sources/spec_tests.py", "--program", "./commonmark", "--spec", "sources/spec.txt", "--pattern", "Raw HTML", "--number", "621"],
+    capture_output=True, text=True,
+)
+print(result.stdout)
+print(result.stderr, file=sys.stderr)
+assert result.returncode == 0
+=== END AC rh-ex621 ===
+
+=== AC rh-ex622 ===
+Intent: Illegal attribute values make tags text (spec example 622).
+Suite: scoped
+Probe: --dump-tests
+Probe Count: json
+Cite: sources/spec.txt:9108-9112
+
+import subprocess
+import sys
+
+result = subprocess.run(
+    [sys.executable, "sources/spec_tests.py", "--program", "./commonmark", "--spec", "sources/spec.txt", "--pattern", "Raw HTML", "--number", "622"],
+    capture_output=True, text=True,
+)
+print(result.stdout)
+print(result.stderr, file=sys.stderr)
+assert result.returncode == 0
+=== END AC rh-ex622 ===
+
+=== AC rh-ex623 ===
+Intent: Illegal whitespace in tags makes them text (spec example 623).
+Suite: scoped
+Probe: --dump-tests
+Probe Count: json
+Cite: sources/spec.txt:9117-9127
+
+import subprocess
+import sys
+
+result = subprocess.run(
+    [sys.executable, "sources/spec_tests.py", "--program", "./commonmark", "--spec", "sources/spec.txt", "--pattern", "Raw HTML", "--number", "623"],
+    capture_output=True, text=True,
+)
+print(result.stdout)
+print(result.stderr, file=sys.stderr)
+assert result.returncode == 0
+=== END AC rh-ex623 ===
+
+=== AC rh-ex624 ===
+Intent: Missing whitespace between attributes makes the tag text (spec example 624).
+Suite: scoped
+Probe: --dump-tests
+Probe Count: json
+Cite: sources/spec.txt:9132-9136
+
+import subprocess
+import sys
+
+result = subprocess.run(
+    [sys.executable, "sources/spec_tests.py", "--program", "./commonmark", "--spec", "sources/spec.txt", "--pattern", "Raw HTML", "--number", "624"],
+    capture_output=True, text=True,
+)
+print(result.stdout)
+print(result.stderr, file=sys.stderr)
+assert result.returncode == 0
+=== END AC rh-ex624 ===
+
+=== AC rh-ex625 ===
+Intent: Closing tags are recognized, including trailing whitespace before the bracket (spec example 625).
+Suite: scoped
+Probe: --dump-tests
+Probe Count: json
+Cite: sources/spec.txt:9141-9145
+
+import subprocess
+import sys
+
+result = subprocess.run(
+    [sys.executable, "sources/spec_tests.py", "--program", "./commonmark", "--spec", "sources/spec.txt", "--pattern", "Raw HTML", "--number", "625"],
+    capture_output=True, text=True,
+)
+print(result.stdout)
+print(result.stderr, file=sys.stderr)
+assert result.returncode == 0
+=== END AC rh-ex625 ===
+
+=== AC rh-ex626 ===
+Intent: A closing tag with attributes is not valid HTML and stays text (spec example 626).
+Suite: scoped
+Probe: --dump-tests
+Probe Count: json
+Cite: sources/spec.txt:9150-9154
+
+import subprocess
+import sys
+
+result = subprocess.run(
+    [sys.executable, "sources/spec_tests.py", "--program", "./commonmark", "--spec", "sources/spec.txt", "--pattern", "Raw HTML", "--number", "626"],
+    capture_output=True, text=True,
+)
+print(result.stdout)
+print(result.stderr, file=sys.stderr)
+assert result.returncode == 0
+=== END AC rh-ex626 ===
+
+=== AC rh-ex627 ===
+Intent: A comment containing hyphens and a line ending is passed through (spec example 627).
+Suite: scoped
+Probe: --dump-tests
+Probe Count: json
+Cite: sources/spec.txt:9159-9165
+
+import subprocess
+import sys
+
+result = subprocess.run(
+    [sys.executable, "sources/spec_tests.py", "--program", "./commonmark", "--spec", "sources/spec.txt", "--pattern", "Raw HTML", "--number", "627"],
+    capture_output=True, text=True,
+)
+print(result.stdout)
+print(result.stderr, file=sys.stderr)
+assert result.returncode == 0
+=== END AC rh-ex627 ===
+
+=== AC rh-ex628 ===
+Intent: The short comment forms are recognized and the trailing text is escaped (spec example 628).
+Suite: scoped
+Probe: --dump-tests
+Probe Count: json
+Cite: sources/spec.txt:9167-9174
+
+import subprocess
+import sys
+
+result = subprocess.run(
+    [sys.executable, "sources/spec_tests.py", "--program", "./commonmark", "--spec", "sources/spec.txt", "--pattern", "Raw HTML", "--number", "628"],
+    capture_output=True, text=True,
+)
+print(result.stdout)
+print(result.stderr, file=sys.stderr)
+assert result.returncode == 0
+=== END AC rh-ex628 ===
+
+=== AC rh-ex629 ===
+Intent: A processing instruction is passed through (spec example 629).
+Suite: scoped
+Probe: --dump-tests
+Probe Count: json
+Cite: sources/spec.txt:9179-9183
+
+import subprocess
+import sys
+
+result = subprocess.run(
+    [sys.executable, "sources/spec_tests.py", "--program", "./commonmark", "--spec", "sources/spec.txt", "--pattern", "Raw HTML", "--number", "629"],
+    capture_output=True, text=True,
+)
+print(result.stdout)
+print(result.stderr, file=sys.stderr)
+assert result.returncode == 0
+=== END AC rh-ex629 ===
+
+=== AC rh-ex630 ===
+Intent: A declaration is passed through (spec example 630).
+Suite: scoped
+Probe: --dump-tests
+Probe Count: json
+Cite: sources/spec.txt:9188-9192
+
+import subprocess
+import sys
+
+result = subprocess.run(
+    [sys.executable, "sources/spec_tests.py", "--program", "./commonmark", "--spec", "sources/spec.txt", "--pattern", "Raw HTML", "--number", "630"],
+    capture_output=True, text=True,
+)
+print(result.stdout)
+print(result.stderr, file=sys.stderr)
+assert result.returncode == 0
+=== END AC rh-ex630 ===
+
+=== AC rh-ex631 ===
+Intent: A CDATA section is passed through (spec example 631).
+Suite: scoped
+Probe: --dump-tests
+Probe Count: json
+Cite: sources/spec.txt:9197-9201
+
+import subprocess
+import sys
+
+result = subprocess.run(
+    [sys.executable, "sources/spec_tests.py", "--program", "./commonmark", "--spec", "sources/spec.txt", "--pattern", "Raw HTML", "--number", "631"],
+    capture_output=True, text=True,
+)
+print(result.stdout)
+print(result.stderr, file=sys.stderr)
+assert result.returncode == 0
+=== END AC rh-ex631 ===
+
+=== AC rh-ex632 ===
+Intent: Entity references inside an HTML attribute are preserved verbatim (spec example 632).
+Suite: scoped
+Probe: --dump-tests
+Probe Count: json
+Cite: sources/spec.txt:9207-9211
+
+import subprocess
+import sys
+
+result = subprocess.run(
+    [sys.executable, "sources/spec_tests.py", "--program", "./commonmark", "--spec", "sources/spec.txt", "--pattern", "Raw HTML", "--number", "632"],
+    capture_output=True, text=True,
+)
+print(result.stdout)
+print(result.stderr, file=sys.stderr)
+assert result.returncode == 0
+=== END AC rh-ex632 ===
+
+=== AC rh-ex633 ===
+Intent: Backslash escapes do not apply inside HTML attributes (spec example 633).
+Suite: scoped
+Probe: --dump-tests
+Probe Count: json
+Cite: sources/spec.txt:9216-9220
+
+import subprocess
+import sys
+
+result = subprocess.run(
+    [sys.executable, "sources/spec_tests.py", "--program", "./commonmark", "--spec", "sources/spec.txt", "--pattern", "Raw HTML", "--number", "633"],
+    capture_output=True, text=True,
+)
+print(result.stdout)
+print(result.stderr, file=sys.stderr)
+assert result.returncode == 0
+=== END AC rh-ex633 ===
+
+=== AC rh-ex634 ===
+Intent: A backslash cannot escape the closing quote of an attribute value, so the tag is text (spec example 634).
+Suite: scoped
+Probe: --dump-tests
+Probe Count: json
+Cite: sources/spec.txt:9223-9227
+
+import subprocess
+import sys
+
+result = subprocess.run(
+    [sys.executable, "sources/spec_tests.py", "--program", "./commonmark", "--spec", "sources/spec.txt", "--pattern", "Raw HTML", "--number", "634"],
+    capture_output=True, text=True,
+)
+print(result.stdout)
+print(result.stderr, file=sys.stderr)
+assert result.returncode == 0
+=== END AC rh-ex634 ===
+
+## User Acceptance
+
+- None.
+
+## Guardrails
+
+- Never use a public Markdown implementation.
+- Matched tags are output verbatim; non-matching `<` is escaped.
+- Do not special-case spec examples or edit the supplied runner assets under `sources/`.
+- Do not require block quotes in this story; example 635 is gated by the later integration story.
+=== END ARTIFACT ===
+=== BEGIN ARTIFACT FEATURE-Emphasis.md ===
+# FEATURE: Emphasis
+
+| Field       | Value |
+|-------------|-------|
+| Version     | 20261119 V1 |
+| Description | Emphasis and strong emphasis via the spec appendix delimiter-stack algorithm. |
+
+## Purpose
+
+Implement `*` and `_` emphasis and strong emphasis by following the Appendix "process emphasis"
+procedure directly, and expose the delimiter stack for the link story.
+
+## Status
+
+Planned. Phase 2.
+
+## Trigger
+
+The inline scanner meets a run of `*` or `_`, and later the end of the inline text.
+
+## Sequence
+
+1. On a delimiter run, emit a text node holding the run and push a delimiter stack entry on a
+   doubly linked list. It records the text node, the character, the original count, the current
+   count, and `can_open` and `can_close`.
+2. Compute flanking using the characters before and after the run. Start and end of the text
+   count as Unicode whitespace. Whitespace is the Unicode `Zs` category plus tab, line feed, form
+   feed and carriage return. Punctuation is Unicode categories P and S (via `unicodedata`) plus the
+   ASCII punctuation characters.
+   - Left-flanking: not followed by whitespace, and either not followed by punctuation, or followed
+     by punctuation and preceded by whitespace or punctuation.
+   - Right-flanking: the mirror image.
+   - For `*`: can_open is left-flanking; can_close is right-flanking.
+   - For `_`: can_open is left-flanking and (not right-flanking or preceded by punctuation);
+     can_close is right-flanking and (not left-flanking or followed by punctuation).
+3. `process_emphasis(stack_bottom)` keeps `openers_bottom` per delimiter character, closer length
+   modulo 3, and whether the closer can also open. It repeats: find the first potential closer
+   after `stack_bottom`; look back for a valid opener of the same character that can open, above
+   the relevant `openers_bottom`. If either the closer or opener can both open and close, the sum of
+   the original lengths of the two runs must not be a multiple of 3 unless both lengths are
+   multiples of 3.
+4. If an opener is found: strong when both spans have at least 2 characters, otherwise emphasis.
+   Insert the node after the opener text node; its children are the inlines between. Remove
+   delimiters between opener and closer from the stack. Remove 1 or 2 characters from the opener
+   and closer text nodes; delete nodes that become empty, and remove their stack entries. If
+   the closer is removed, continue from the next stack element.
+5. If none is found: set `openers_bottom` for this key to the element before the closer; if the
+   closer cannot open, remove it from the stack; advance.
+6. Run once at the end of the inline text with `stack_bottom` NULL, then remove all remaining
+   delimiters. Leftover delimiter characters render as literal text.
+7. Code spans, autolinks and raw HTML are consumed before any delimiter inside them is seen, so
+   they bind more tightly than emphasis.
+
+## Interface
+
+- `DelimiterStack` (doubly linked list) with `push`, `remove` and `process_emphasis(stack_bottom)`,
+  owned by the inline parser, so the link story can push `[` and `![` entries and call
+  `process_emphasis` with a bracket as `stack_bottom`.
+- Node kinds `emph` and `strong` with child lists.
+
+## Routes
+
+- None.
+
+## Reads
+
+- Subject characters adjacent to each delimiter run.
+
+## Writes
+
+- `emph` and `strong` nodes; delimiter text nodes are shortened or removed.
+
+## Questions
+
+- The examples in the `Emphasis and strong emphasis` section that contain links (406, 421, 424,
+  435, 475, 476) need the link stories and are gated by the later integration story, which also
+  runs the whole section. Assumption: the acceptance checks below sample each of rules 1 to 17,
+  and the integration story gates every example.
+
+## Programmatic Acceptance
+
+=== AC em-ex352 ===
+Intent: Basic asterisk emphasis (spec example 352).
+Suite: scoped
+Probe: --dump-tests
+Probe Count: json
+Cite: sources/spec.txt:6330-6334
+
+import subprocess
+import sys
+
+result = subprocess.run(
+    [sys.executable, "sources/spec_tests.py", "--program", "./commonmark", "--spec", "sources/spec.txt", "--pattern", "Emphasis and strong emphasis", "--number", "352"],
+    capture_output=True, text=True,
+)
+print(result.stdout)
+print(result.stderr, file=sys.stderr)
+assert result.returncode == 0
+=== END AC em-ex352 ===
+
+=== AC em-ex353 ===
+Intent: An opening asterisk followed by whitespace does not open emphasis (spec example 353).
+Suite: scoped
+Probe: --dump-tests
+Probe Count: json
+Cite: sources/spec.txt:6340-6344
+
+import subprocess
+import sys
+
+result = subprocess.run(
+    [sys.executable, "sources/spec_tests.py", "--program", "./commonmark", "--spec", "sources/spec.txt", "--pattern", "Emphasis and strong emphasis", "--number", "353"],
+    capture_output=True, text=True,
+)
+print(result.stdout)
+print(result.stderr, file=sys.stderr)
+assert result.returncode == 0
+=== END AC em-ex353 ===
+
+=== AC em-ex354 ===
+Intent: An asterisk preceded by an alphanumeric and followed by punctuation is not left-flanking (spec example 354).
+Suite: scoped
+Probe: --dump-tests
+Probe Count: json
+Cite: sources/spec.txt:6351-6355
+
+import subprocess
+import sys
+
+result = subprocess.run(
+    [sys.executable, "sources/spec_tests.py", "--program", "./commonmark", "--spec", "sources/spec.txt", "--pattern", "Emphasis and strong emphasis", "--number", "354"],
+    capture_output=True, text=True,
+)
+print(result.stdout)
+print(result.stderr, file=sys.stderr)
+assert result.returncode == 0
+=== END AC em-ex354 ===
+
+=== AC em-ex355 ===
+Intent: A Unicode non-breaking space counts as whitespace for flanking (spec example 355).
+Suite: scoped
+Probe: --dump-tests
+Probe Count: json
+Cite: sources/spec.txt:6360-6364
+
+import subprocess
+import sys
+
+result = subprocess.run(
+    [sys.executable, "sources/spec_tests.py", "--program", "./commonmark", "--spec", "sources/spec.txt", "--pattern", "Emphasis and strong emphasis", "--number", "355"],
+    capture_output=True, text=True,
+)
+print(result.stdout)
+print(result.stderr, file=sys.stderr)
+assert result.returncode == 0
+=== END AC em-ex355 ===
+
+=== AC em-ex356 ===
+Intent: Unicode symbols count as punctuation for flanking (spec example 356).
+Suite: scoped
+Probe: --dump-tests
+Probe Count: json
+Cite: sources/spec.txt:6369-6382
+
+import subprocess
+import sys
+
+result = subprocess.run(
+    [sys.executable, "sources/spec_tests.py", "--program", "./commonmark", "--spec", "sources/spec.txt", "--pattern", "Emphasis and strong emphasis", "--number", "356"],
+    capture_output=True, text=True,
+)
+print(result.stdout)
+print(result.stderr, file=sys.stderr)
+assert result.returncode == 0
+=== END AC em-ex356 ===
+
+=== AC em-ex357 ===
+Intent: Intraword emphasis with asterisks is permitted (spec example 357).
+Suite: scoped
+Probe: --dump-tests
+Probe Count: json
+Cite: sources/spec.txt:6387-6391
+
+import subprocess
+import sys
+
+result = subprocess.run(
+    [sys.executable, "sources/spec_tests.py", "--program", "./commonmark", "--spec", "sources/spec.txt", "--pattern", "Emphasis and strong emphasis", "--number", "357"],
+    capture_output=True, text=True,
+)
+print(result.stdout)
+print(result.stderr, file=sys.stderr)
+assert result.returncode == 0
+=== END AC em-ex357 ===
+
+=== AC em-ex358 ===
+Intent: Intraword asterisk emphasis between digits (spec example 358).
+Suite: scoped
+Probe: --dump-tests
+Probe Count: json
+Cite: sources/spec.txt:6394-6398
+
+import subprocess
+import sys
+
+result = subprocess.run(
+    [sys.executable, "sources/spec_tests.py", "--program", "./commonmark", "--spec", "sources/spec.txt", "--pattern", "Emphasis and strong emphasis", "--number", "358"],
+    capture_output=True, text=True,
+)
+print(result.stdout)
+print(result.stderr, file=sys.stderr)
+assert result.returncode == 0
+=== END AC em-ex358 ===
+
+=== AC em-ex359 ===
+Intent: Basic underscore emphasis (spec example 359).
+Suite: scoped
+Probe: --dump-tests
+Probe Count: json
+Cite: sources/spec.txt:6403-6407
+
+import subprocess
+import sys
+
+result = subprocess.run(
+    [sys.executable, "sources/spec_tests.py", "--program", "./commonmark", "--spec", "sources/spec.txt", "--pattern", "Emphasis and strong emphasis", "--number", "359"],
+    capture_output=True, text=True,
+)
+print(result.stdout)
+print(result.stderr, file=sys.stderr)
+assert result.returncode == 0
+=== END AC em-ex359 ===
+
+=== AC em-ex362 ===
+Intent: Underscore emphasis is not allowed inside words (spec example 362).
+Suite: scoped
+Probe: --dump-tests
+Probe Count: json
+Cite: sources/spec.txt:6432-6436
+
+import subprocess
+import sys
+
+result = subprocess.run(
+    [sys.executable, "sources/spec_tests.py", "--program", "./commonmark", "--spec", "sources/spec.txt", "--pattern", "Emphasis and strong emphasis", "--number", "362"],
+    capture_output=True, text=True,
+)
+print(result.stdout)
+print(result.stderr, file=sys.stderr)
+assert result.returncode == 0
+=== END AC em-ex362 ===
+
+=== AC em-ex364 ===
+Intent: Underscore intraword rule applies to non-ASCII letters (spec example 364).
+Suite: scoped
+Probe: --dump-tests
+Probe Count: json
+Cite: sources/spec.txt:6446-6450
+
+import subprocess
+import sys
+
+result = subprocess.run(
+    [sys.executable, "sources/spec_tests.py", "--program", "./commonmark", "--spec", "sources/spec.txt", "--pattern", "Emphasis and strong emphasis", "--number", "364"],
+    capture_output=True, text=True,
+)
+print(result.stdout)
+print(result.stderr, file=sys.stderr)
+assert result.returncode == 0
+=== END AC em-ex364 ===
+
+=== AC em-ex366 ===
+Intent: An underscore that is both flanking but preceded by punctuation can open emphasis (spec example 366).
+Suite: scoped
+Probe: --dump-tests
+Probe Count: json
+Cite: sources/spec.txt:6467-6471
+
+import subprocess
+import sys
+
+result = subprocess.run(
+    [sys.executable, "sources/spec_tests.py", "--program", "./commonmark", "--spec", "sources/spec.txt", "--pattern", "Emphasis and strong emphasis", "--number", "366"],
+    capture_output=True, text=True,
+)
+print(result.stdout)
+print(result.stderr, file=sys.stderr)
+assert result.returncode == 0
+=== END AC em-ex366 ===
+
+=== AC em-ex371 ===
+Intent: Nested emphasis with punctuation around the inner span (spec example 371).
+Suite: scoped
+Probe: --dump-tests
+Probe Count: json
+Cite: sources/spec.txt:6521-6525
+
+import subprocess
+import sys
+
+result = subprocess.run(
+    [sys.executable, "sources/spec_tests.py", "--program", "./commonmark", "--spec", "sources/spec.txt", "--pattern", "Emphasis and strong emphasis", "--number", "371"],
+    capture_output=True, text=True,
+)
+print(result.stdout)
+print(result.stderr, file=sys.stderr)
+assert result.returncode == 0
+=== END AC em-ex371 ===
+
+=== AC em-ex375 ===
+Intent: Underscore emphasis nested within underscore emphasis (spec example 375).
+Suite: scoped
+Probe: --dump-tests
+Probe Count: json
+Cite: sources/spec.txt:6562-6566
+
+import subprocess
+import sys
+
+result = subprocess.run(
+    [sys.executable, "sources/spec_tests.py", "--program", "./commonmark", "--spec", "sources/spec.txt", "--pattern", "Emphasis and strong emphasis", "--number", "375"],
+    capture_output=True, text=True,
+)
+print(result.stdout)
+print(result.stderr, file=sys.stderr)
+assert result.returncode == 0
+=== END AC em-ex375 ===
+
+=== AC em-ex378 ===
+Intent: Underscores inside an underscore-delimited span stay literal (spec example 378).
+Suite: scoped
+Probe: --dump-tests
+Probe Count: json
+Cite: sources/spec.txt:6585-6589
+
+import subprocess
+import sys
+
+result = subprocess.run(
+    [sys.executable, "sources/spec_tests.py", "--program", "./commonmark", "--spec", "sources/spec.txt", "--pattern", "Emphasis and strong emphasis", "--number", "378"],
+    capture_output=True, text=True,
+)
+print(result.stdout)
+print(result.stderr, file=sys.stderr)
+assert result.returncode == 0
+=== END AC em-ex378 ===
+
+=== AC em-ex380 ===
+Intent: Basic strong emphasis with double asterisks (spec example 380).
+Suite: scoped
+Probe: --dump-tests
+Probe Count: json
+Cite: sources/spec.txt:6605-6609
+
+import subprocess
+import sys
+
+result = subprocess.run(
+    [sys.executable, "sources/spec_tests.py", "--program", "./commonmark", "--spec", "sources/spec.txt", "--pattern", "Emphasis and strong emphasis", "--number", "380"],
+    capture_output=True, text=True,
+)
+print(result.stdout)
+print(result.stderr, file=sys.stderr)
+assert result.returncode == 0
+=== END AC em-ex380 ===
+
+=== AC em-ex391 ===
+Intent: Nested strong emphasis with double underscores around punctuation (spec example 391).
+Suite: scoped
+Probe: --dump-tests
+Probe Count: json
+Cite: sources/spec.txt:6704-6708
+
+import subprocess
+import sys
+
+result = subprocess.run(
+    [sys.executable, "sources/spec_tests.py", "--program", "./commonmark", "--spec", "sources/spec.txt", "--pattern", "Emphasis and strong emphasis", "--number", "391"],
+    capture_output=True, text=True,
+)
+print(result.stdout)
+print(result.stderr, file=sys.stderr)
+assert result.returncode == 0
+=== END AC em-ex391 ===
+
+=== AC em-ex404 ===
+Intent: Strong emphasis with intraword double underscores inside the span (spec example 404).
+Suite: scoped
+Probe: --dump-tests
+Probe Count: json
+Cite: sources/spec.txt:6831-6835
+
+import subprocess
+import sys
+
+result = subprocess.run(
+    [sys.executable, "sources/spec_tests.py", "--program", "./commonmark", "--spec", "sources/spec.txt", "--pattern", "Emphasis and strong emphasis", "--number", "404"],
+    capture_output=True, text=True,
+)
+print(result.stdout)
+print(result.stderr, file=sys.stderr)
+assert result.returncode == 0
+=== END AC em-ex404 ===
+
+=== AC em-ex407 ===
+Intent: Emphasis may span a line ending (spec example 407).
+Suite: scoped
+Probe: --dump-tests
+Probe Count: json
+Cite: sources/spec.txt:6861-6867
+
+import subprocess
+import sys
+
+result = subprocess.run(
+    [sys.executable, "sources/spec_tests.py", "--program", "./commonmark", "--spec", "sources/spec.txt", "--pattern", "Emphasis and strong emphasis", "--number", "407"],
+    capture_output=True, text=True,
+)
+print(result.stdout)
+print(result.stderr, file=sys.stderr)
+assert result.returncode == 0
+=== END AC em-ex407 ===
+
+=== AC em-ex411 ===
+Intent: Emphasis nested directly within emphasis using the same delimiter (spec example 411).
+Suite: scoped
+Probe: --dump-tests
+Probe Count: json
+Cite: sources/spec.txt:6894-6898
+
+import subprocess
+import sys
+
+result = subprocess.run(
+    [sys.executable, "sources/spec_tests.py", "--program", "./commonmark", "--spec", "sources/spec.txt", "--pattern", "Emphasis and strong emphasis", "--number", "411"],
+    capture_output=True, text=True,
+)
+print(result.stdout)
+print(result.stderr, file=sys.stderr)
+assert result.returncode == 0
+=== END AC em-ex411 ===
+
+=== AC em-ex413 ===
+Intent: Strong emphasis inside emphasis with no interior whitespace (spec example 413).
+Suite: scoped
+Probe: --dump-tests
+Probe Count: json
+Cite: sources/spec.txt:6907-6911
+
+import subprocess
+import sys
+
+result = subprocess.run(
+    [sys.executable, "sources/spec_tests.py", "--program", "./commonmark", "--spec", "sources/spec.txt", "--pattern", "Emphasis and strong emphasis", "--number", "413"],
+    capture_output=True, text=True,
+)
+print(result.stdout)
+print(result.stderr, file=sys.stderr)
+assert result.returncode == 0
+=== END AC em-ex413 ===
+
+=== AC em-ex414 ===
+Intent: The multiple-of-3 rule prevents two consecutive emphasis sections (spec example 414).
+Suite: scoped
+Probe: --dump-tests
+Probe Count: json
+Cite: sources/spec.txt:6931-6935
+
+import subprocess
+import sys
+
+result = subprocess.run(
+    [sys.executable, "sources/spec_tests.py", "--program", "./commonmark", "--spec", "sources/spec.txt", "--pattern", "Emphasis and strong emphasis", "--number", "414"],
+    capture_output=True, text=True,
+)
+print(result.stdout)
+print(result.stderr, file=sys.stderr)
+assert result.returncode == 0
+=== END AC em-ex414 ===
+
+=== AC em-ex419 ===
+Intent: Long delimiter runs with leftover literal asterisks outside the nesting (spec example 419).
+Suite: scoped
+Probe: --dump-tests
+Probe Count: json
+Cite: sources/spec.txt:6975-6979
+
+import subprocess
+import sys
+
+result = subprocess.run(
+    [sys.executable, "sources/spec_tests.py", "--program", "./commonmark", "--spec", "sources/spec.txt", "--pattern", "Emphasis and strong emphasis", "--number", "419"],
+    capture_output=True, text=True,
+)
+print(result.stdout)
+print(result.stderr, file=sys.stderr)
+assert result.returncode == 0
+=== END AC em-ex419 ===
+
+=== AC em-ex420 ===
+Intent: Indefinite levels of mixed emphasis and strong emphasis nesting (spec example 420).
+Suite: scoped
+Probe: --dump-tests
+Probe Count: json
+Cite: sources/spec.txt:6984-6988
+
+import subprocess
+import sys
+
+result = subprocess.run(
+    [sys.executable, "sources/spec_tests.py", "--program", "./commonmark", "--spec", "sources/spec.txt", "--pattern", "Emphasis and strong emphasis", "--number", "420"],
+    capture_output=True, text=True,
+)
+print(result.stdout)
+print(result.stderr, file=sys.stderr)
+assert result.returncode == 0
+=== END AC em-ex420 ===
+
+=== AC em-ex434 ===
+Intent: Strong and emphasis nesting across a line ending (spec example 434).
+Suite: scoped
+Probe: --dump-tests
+Probe Count: json
+Cite: sources/spec.txt:7097-7103
+
+import subprocess
+import sys
+
+result = subprocess.run(
+    [sys.executable, "sources/spec_tests.py", "--program", "./commonmark", "--spec", "sources/spec.txt", "--pattern", "Emphasis and strong emphasis", "--number", "434"],
+    capture_output=True, text=True,
+)
+print(result.stdout)
+print(result.stderr, file=sys.stderr)
+assert result.returncode == 0
+=== END AC em-ex434 ===
+
+=== AC em-ex439 ===
+Intent: An escaped asterisk inside emphasis is allowed at the span edge (spec example 439).
+Suite: scoped
+Probe: --dump-tests
+Probe Count: json
+Cite: sources/spec.txt:7139-7143
+
+import subprocess
+import sys
+
+result = subprocess.run(
+    [sys.executable, "sources/spec_tests.py", "--program", "./commonmark", "--spec", "sources/spec.txt", "--pattern", "Emphasis and strong emphasis", "--number", "439"],
+    capture_output=True, text=True,
+)
+print(result.stdout)
+print(result.stderr, file=sys.stderr)
+assert result.returncode == 0
+=== END AC em-ex439 ===
+
+=== AC em-ex444 ===
+Intent: Unmatched excess opening asterisks appear outside the emphasis (spec example 444).
+Suite: scoped
+Probe: --dump-tests
+Probe Count: json
+Cite: sources/spec.txt:7178-7182
+
+import subprocess
+import sys
+
+result = subprocess.run(
+    [sys.executable, "sources/spec_tests.py", "--program", "./commonmark", "--spec", "sources/spec.txt", "--pattern", "Emphasis and strong emphasis", "--number", "444"],
+    capture_output=True, text=True,
+)
+print(result.stdout)
+print(result.stderr, file=sys.stderr)
+assert result.returncode == 0
+=== END AC em-ex444 ===
+
+=== AC em-ex447 ===
+Intent: Four opening asterisks and one closer leave three literal asterisks outside (spec example 447).
+Suite: scoped
+Probe: --dump-tests
+Probe Count: json
+Cite: sources/spec.txt:7199-7203
+
+import subprocess
+import sys
+
+result = subprocess.run(
+    [sys.executable, "sources/spec_tests.py", "--program", "./commonmark", "--spec", "sources/spec.txt", "--pattern", "Emphasis and strong emphasis", "--number", "447"],
+    capture_output=True, text=True,
+)
+print(result.stdout)
+print(result.stderr, file=sys.stderr)
+assert result.returncode == 0
+=== END AC em-ex447 ===
+
+=== AC em-ex456 ===
+Intent: Unmatched excess underscores appear outside the emphasis (spec example 456).
+Suite: scoped
+Probe: --dump-tests
+Probe Count: json
+Cite: sources/spec.txt:7265-7269
+
+import subprocess
+import sys
+
+result = subprocess.run(
+    [sys.executable, "sources/spec_tests.py", "--program", "./commonmark", "--spec", "sources/spec.txt", "--pattern", "Emphasis and strong emphasis", "--number", "456"],
+    capture_output=True, text=True,
+)
+print(result.stdout)
+print(result.stderr, file=sys.stderr)
+assert result.returncode == 0
+=== END AC em-ex456 ===
+
+=== AC em-ex458 ===
+Intent: Three opening underscores and a double closer leave one literal underscore (spec example 458).
+Suite: scoped
+Probe: --dump-tests
+Probe Count: json
+Cite: sources/spec.txt:7283-7287
+
+import subprocess
+import sys
+
+result = subprocess.run(
+    [sys.executable, "sources/spec_tests.py", "--program", "./commonmark", "--spec", "sources/spec.txt", "--pattern", "Emphasis and strong emphasis", "--number", "458"],
+    capture_output=True, text=True,
+)
+print(result.stdout)
+print(result.stderr, file=sys.stderr)
+assert result.returncode == 0
+=== END AC em-ex458 ===
+
+=== AC em-ex463 ===
+Intent: Emphasis directly inside emphasis requires different delimiters (spec example 463).
+Suite: scoped
+Probe: --dump-tests
+Probe Count: json
+Cite: sources/spec.txt:7321-7325
+
+import subprocess
+import sys
+
+result = subprocess.run(
+    [sys.executable, "sources/spec_tests.py", "--program", "./commonmark", "--spec", "sources/spec.txt", "--pattern", "Emphasis and strong emphasis", "--number", "463"],
+    capture_output=True, text=True,
+)
+print(result.stdout)
+print(result.stderr, file=sys.stderr)
+assert result.returncode == 0
+=== END AC em-ex463 ===
+
+=== AC em-ex469 ===
+Intent: Triple asterisks produce emphasis wrapping strong emphasis (spec example 469).
+Suite: scoped
+Probe: --dump-tests
+Probe Count: json
+Cite: sources/spec.txt:7372-7376
+
+import subprocess
+import sys
+
+result = subprocess.run(
+    [sys.executable, "sources/spec_tests.py", "--program", "./commonmark", "--spec", "sources/spec.txt", "--pattern", "Emphasis and strong emphasis", "--number", "469"],
+    capture_output=True, text=True,
+)
+print(result.stdout)
+print(result.stderr, file=sys.stderr)
+assert result.returncode == 0
+=== END AC em-ex469 ===
+
+=== AC em-ex471 ===
+Intent: When two spans overlap, the first takes precedence (spec example 471).
+Suite: scoped
+Probe: --dump-tests
+Probe Count: json
+Cite: sources/spec.txt:7388-7392
+
+import subprocess
+import sys
+
+result = subprocess.run(
+    [sys.executable, "sources/spec_tests.py", "--program", "./commonmark", "--spec", "sources/spec.txt", "--pattern", "Emphasis and strong emphasis", "--number", "471"],
+    capture_output=True, text=True,
+)
+print(result.stdout)
+print(result.stderr, file=sys.stderr)
+assert result.returncode == 0
+=== END AC em-ex471 ===
+
+=== AC em-ex472 ===
+Intent: Overlapping strong and emphasis spans resolve to the first one (spec example 472).
+Suite: scoped
+Probe: --dump-tests
+Probe Count: json
+Cite: sources/spec.txt:7395-7399
+
+import subprocess
+import sys
+
+result = subprocess.run(
+    [sys.executable, "sources/spec_tests.py", "--program", "./commonmark", "--spec", "sources/spec.txt", "--pattern", "Emphasis and strong emphasis", "--number", "472"],
+    capture_output=True, text=True,
+)
+print(result.stdout)
+print(result.stderr, file=sys.stderr)
+assert result.returncode == 0
+=== END AC em-ex472 ===
+
+=== AC em-ex473 ===
+Intent: With two spans sharing a closer, the shorter one that opens later wins (spec example 473).
+Suite: scoped
+Probe: --dump-tests
+Probe Count: json
+Cite: sources/spec.txt:7404-7408
+
+import subprocess
+import sys
+
+result = subprocess.run(
+    [sys.executable, "sources/spec_tests.py", "--program", "./commonmark", "--spec", "sources/spec.txt", "--pattern", "Emphasis and strong emphasis", "--number", "473"],
+    capture_output=True, text=True,
+)
+print(result.stdout)
+print(result.stderr, file=sys.stderr)
+assert result.returncode == 0
+=== END AC em-ex473 ===
+
+=== AC em-ex477 ===
+Intent: Raw HTML binds more tightly than emphasis, so an asterisk in an attribute value is not a delimiter (spec example 477).
+Suite: scoped
+Probe: --dump-tests
+Probe Count: json
+Cite: sources/spec.txt:7434-7438
+
+import subprocess
+import sys
+
+result = subprocess.run(
+    [sys.executable, "sources/spec_tests.py", "--program", "./commonmark", "--spec", "sources/spec.txt", "--pattern", "Emphasis and strong emphasis", "--number", "477"],
+    capture_output=True, text=True,
+)
+print(result.stdout)
+print(result.stderr, file=sys.stderr)
+assert result.returncode == 0
+=== END AC em-ex477 ===
+
+=== AC em-ex480 ===
+Intent: A code span binds more tightly than emphasis, so an asterisk inside it is not a delimiter (spec example 480).
+Suite: scoped
+Probe: --dump-tests
+Probe Count: json
+Cite: sources/spec.txt:7455-7459
+
+import subprocess
+import sys
+
+result = subprocess.run(
+    [sys.executable, "sources/spec_tests.py", "--program", "./commonmark", "--spec", "sources/spec.txt", "--pattern", "Emphasis and strong emphasis", "--number", "480"],
+    capture_output=True, text=True,
+)
+print(result.stdout)
+print(result.stderr, file=sys.stderr)
+assert result.returncode == 0
+=== END AC em-ex480 ===
+
+=== AC em-ex482 ===
+Intent: An autolink binds more tightly than emphasis, so asterisks inside its URI are not delimiters (spec example 482).
+Suite: scoped
+Probe: --dump-tests
+Probe Count: json
+Cite: sources/spec.txt:7469-7473
+
+import subprocess
+import sys
+
+result = subprocess.run(
+    [sys.executable, "sources/spec_tests.py", "--program", "./commonmark", "--spec", "sources/spec.txt", "--pattern", "Emphasis and strong emphasis", "--number", "482"],
+    capture_output=True, text=True,
+)
+print(result.stdout)
+print(result.stderr, file=sys.stderr)
+assert result.returncode == 0
+=== END AC em-ex482 ===
+
+## User Acceptance
+
+- None.
+
+## Guardrails
+
+- Never use a public Markdown implementation.
+- Follow the Appendix "process emphasis" algorithm directly; do not substitute a regex-based approach.
+- Do not special-case spec examples or edit the supplied runner assets under `sources/`.
+- Do not require link or image capabilities in this story; examples that contain links are gated by the later integration story.
+=== END ARTIFACT ===

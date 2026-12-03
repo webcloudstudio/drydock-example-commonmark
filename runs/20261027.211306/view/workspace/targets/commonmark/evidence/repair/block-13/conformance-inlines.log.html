@@ -1,0 +1,400 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>workspace/targets/commonmark/evidence/repair/block-13/conformance-inlines.log</title>
+<link rel="stylesheet" href="../../../../../../../assets/kit.css">
+</head>
+<body>
+<main>
+<header class="fileheader"><div class="kind">Run artifact</div><h1>workspace/targets/commonmark/evidence/repair/block-13/conformance-inlines.log</h1><div class="filenav"><a href="../../../../../../../index.html">&larr; Report</a><a href="../../../../../../../workspace/targets/commonmark/evidence/repair/block-13/conformance-inlines.log">Raw file</a></div></header>
+<article class="doc"><pre>Example 406 (lines 6854-6858) Emphasis and strong emphasis
+*foo [bar](/url)*
+
+--- expected HTML
++++ actual HTML
+@@ -1 +1 @@
+-&lt;p&gt;&lt;em&gt;foo &lt;a href=&quot;/url&quot;&gt;bar&lt;/a&gt;&lt;/em&gt;&lt;/p&gt;
++&lt;p&gt;*foo &lt;a href=&quot;/url&quot;&gt;bar&lt;/a&gt;*&lt;/p&gt;
+
+Example 421 (lines 6991-6995) Emphasis and strong emphasis
+*foo [*bar*](/url)*
+
+--- expected HTML
++++ actual HTML
+@@ -1 +1 @@
+-&lt;p&gt;&lt;em&gt;foo &lt;a href=&quot;/url&quot;&gt;&lt;em&gt;bar&lt;/em&gt;&lt;/a&gt;&lt;/em&gt;&lt;/p&gt;
++&lt;p&gt;*foo &lt;a href=&quot;/url&quot;&gt;&lt;em&gt;bar&lt;/em&gt;&lt;/a&gt;*&lt;/p&gt;
+
+Example 424 (lines 7020-7024) Emphasis and strong emphasis
+**foo [bar](/url)**
+
+--- expected HTML
++++ actual HTML
+@@ -1 +1 @@
+-&lt;p&gt;&lt;strong&gt;foo &lt;a href=&quot;/url&quot;&gt;bar&lt;/a&gt;&lt;/strong&gt;&lt;/p&gt;
++&lt;p&gt;**foo &lt;a href=&quot;/url&quot;&gt;bar&lt;/a&gt;**&lt;/p&gt;
+
+Example 435 (lines 7106-7110) Emphasis and strong emphasis
+**foo [*bar*](/url)**
+
+--- expected HTML
++++ actual HTML
+@@ -1 +1 @@
+-&lt;p&gt;&lt;strong&gt;foo &lt;a href=&quot;/url&quot;&gt;&lt;em&gt;bar&lt;/em&gt;&lt;/a&gt;&lt;/strong&gt;&lt;/p&gt;
++&lt;p&gt;**foo &lt;a href=&quot;/url&quot;&gt;&lt;em&gt;bar&lt;/em&gt;&lt;/a&gt;**&lt;/p&gt;
+
+Example 439 (lines 7139-7143) Emphasis and strong emphasis
+foo *\**
+
+--- expected HTML
++++ actual HTML
+@@ -1 +1 @@
+-&lt;p&gt;foo &lt;em&gt;*&lt;/em&gt;&lt;/p&gt;
++&lt;p&gt;foo ***&lt;/p&gt;
+
+Example 442 (lines 7160-7164) Emphasis and strong emphasis
+foo **\***
+
+--- expected HTML
++++ actual HTML
+@@ -1 +1 @@
+-&lt;p&gt;foo &lt;strong&gt;*&lt;/strong&gt;&lt;/p&gt;
++&lt;p&gt;foo *****&lt;/p&gt;
+
+Example 451 (lines 7230-7234) Emphasis and strong emphasis
+foo _\__
+
+--- expected HTML
++++ actual HTML
+@@ -1 +1 @@
+-&lt;p&gt;foo &lt;em&gt;_&lt;/em&gt;&lt;/p&gt;
++&lt;p&gt;foo ___&lt;/p&gt;
+
+Example 454 (lines 7251-7255) Emphasis and strong emphasis
+foo __\___
+
+--- expected HTML
++++ actual HTML
+@@ -1 +1 @@
+-&lt;p&gt;foo &lt;strong&gt;_&lt;/strong&gt;&lt;/p&gt;
++&lt;p&gt;foo _____&lt;/p&gt;
+
+Example 480 (lines 7455-7459) Emphasis and strong emphasis
+*a `*`*
+
+--- expected HTML
++++ actual HTML
+@@ -1 +1 @@
+-&lt;p&gt;&lt;em&gt;a &lt;code&gt;*&lt;/code&gt;&lt;/em&gt;&lt;/p&gt;
++&lt;p&gt;*a &lt;code&gt;*&lt;/code&gt;*&lt;/p&gt;
+
+Example 481 (lines 7462-7466) Emphasis and strong emphasis
+_a `_`_
+
+--- expected HTML
++++ actual HTML
+@@ -1 +1 @@
+-&lt;p&gt;&lt;em&gt;a &lt;code&gt;_&lt;/code&gt;&lt;/em&gt;&lt;/p&gt;
++&lt;p&gt;_a &lt;code&gt;_&lt;/code&gt;_&lt;/p&gt;
+
+Example 491 (lines 7616-7620) Links
+[link](&lt;/my uri&gt;)
+
+--- expected HTML
++++ actual HTML
+@@ -1 +1 @@
+-&lt;p&gt;&lt;a href=&quot;/my%20uri&quot;&gt;link&lt;/a&gt;&lt;/p&gt;
++&lt;p&gt;[link](&lt;/my&gt;)&lt;/p&gt;
+
+Example 518 (lines 7895-7899) Links
+[link *foo **bar** `#`*](/uri)
+
+--- expected HTML
++++ actual HTML
+@@ -1 +1 @@
+-&lt;p&gt;&lt;a href=&quot;/uri&quot;&gt;link &lt;em&gt;foo &lt;strong&gt;bar&lt;/strong&gt; &lt;code&gt;#&lt;/code&gt;&lt;/em&gt;&lt;/a&gt;&lt;/p&gt;
++&lt;p&gt;&lt;a href=&quot;/uri&quot;&gt;link *foo &lt;strong&gt;bar&lt;/strong&gt; &lt;code&gt;#&lt;/code&gt;*&lt;/a&gt;&lt;/p&gt;
+
+Example 519 (lines 7902-7906) Links
+[![moon](moon.jpg)](/uri)
+
+--- expected HTML
++++ actual HTML
+@@ -1 +1 @@
+-&lt;p&gt;&lt;a href=&quot;/uri&quot;&gt;&lt;img alt=&quot;moon&quot; src=&quot;moon.jpg&quot;&gt;&lt;/a&gt;&lt;/p&gt;
++&lt;p&gt;&lt;a href=&quot;/uri&quot;&gt;![moon](moon.jpg)&lt;/a&gt;&lt;/p&gt;
+
+Example 520 (lines 7911-7915) Links
+[foo [bar](/uri)](/uri)
+
+--- expected HTML
++++ actual HTML
+@@ -1 +1 @@
+-&lt;p&gt;[foo &lt;a href=&quot;/uri&quot;&gt;bar&lt;/a&gt;](/uri)&lt;/p&gt;
++&lt;p&gt;&lt;a href=&quot;/uri&quot;&gt;foo [bar](/uri)&lt;/a&gt;&lt;/p&gt;
+
+Example 521 (lines 7918-7922) Links
+[foo *[bar [baz](/uri)](/uri)*](/uri)
+
+--- expected HTML
++++ actual HTML
+@@ -1 +1 @@
+-&lt;p&gt;[foo &lt;em&gt;[bar &lt;a href=&quot;/uri&quot;&gt;baz&lt;/a&gt;](/uri)&lt;/em&gt;](/uri)&lt;/p&gt;
++&lt;p&gt;&lt;a href=&quot;/uri&quot;&gt;foo &lt;em&gt;[bar [baz](/uri)](/uri)&lt;/em&gt;&lt;/a&gt;&lt;/p&gt;
+
+Example 522 (lines 7925-7929) Links
+![[[foo](uri1)](uri2)](uri3)
+
+--- expected HTML
++++ actual HTML
+@@ -1 +1 @@
+-&lt;p&gt;&lt;img alt=&quot;[foo](uri2)&quot; src=&quot;uri3&quot;&gt;&lt;/p&gt;
++&lt;p&gt;![&lt;a href=&quot;uri2&quot;&gt;[foo](uri1)&lt;/a&gt;](uri3)&lt;/p&gt;
+
+Example 528 (lines 7976-7980) Links
+[foo&lt;https://example.com/?search=](uri)&gt;
+
+--- expected HTML
++++ actual HTML
+@@ -1 +1 @@
+-&lt;p&gt;[foo&lt;a href=&quot;https://example.com/?search=%5D(uri)&quot;&gt;https://example.com/?search=](uri)&lt;/a&gt;&lt;/p&gt;
++&lt;p&gt;&lt;a href=&quot;uri&quot;&gt;foo&amp;lt;https://example.com/?search=&lt;/a&gt;&amp;gt;&lt;/p&gt;
+
+Example 532 (lines 8049-8055) Links
+[link *foo **bar** `#`*][ref]
+
+[ref]: /uri
+
+--- expected HTML
++++ actual HTML
+@@ -1 +1 @@
+-&lt;p&gt;&lt;a href=&quot;/uri&quot;&gt;link &lt;em&gt;foo &lt;strong&gt;bar&lt;/strong&gt; &lt;code&gt;#&lt;/code&gt;&lt;/em&gt;&lt;/a&gt;&lt;/p&gt;
++&lt;p&gt;&lt;a href=&quot;/uri&quot;&gt;link *foo &lt;strong&gt;bar&lt;/strong&gt; &lt;code&gt;#&lt;/code&gt;*&lt;/a&gt;&lt;/p&gt;
+
+Example 533 (lines 8058-8064) Links
+[![moon](moon.jpg)][ref]
+
+[ref]: /uri
+
+--- expected HTML
++++ actual HTML
+@@ -1 +1 @@
+-&lt;p&gt;&lt;a href=&quot;/uri&quot;&gt;&lt;img alt=&quot;moon&quot; src=&quot;moon.jpg&quot;&gt;&lt;/a&gt;&lt;/p&gt;
++&lt;p&gt;&lt;a href=&quot;/uri&quot;&gt;![moon](moon.jpg)&lt;/a&gt;&lt;/p&gt;
+
+Example 534 (lines 8069-8075) Links
+[foo [bar](/uri)][ref]
+
+[ref]: /uri
+
+--- expected HTML
++++ actual HTML
+@@ -1 +1 @@
+-&lt;p&gt;[foo &lt;a href=&quot;/uri&quot;&gt;bar&lt;/a&gt;]&lt;a href=&quot;/uri&quot;&gt;ref&lt;/a&gt;&lt;/p&gt;
++&lt;p&gt;&lt;a href=&quot;/uri&quot;&gt;foo [bar](/uri)&lt;/a&gt;&lt;/p&gt;
+
+Example 535 (lines 8078-8084) Links
+[foo *bar [baz][ref]*][ref]
+
+[ref]: /uri
+
+--- expected HTML
++++ actual HTML
+@@ -1 +1 @@
+-&lt;p&gt;[foo &lt;em&gt;bar &lt;a href=&quot;/uri&quot;&gt;baz&lt;/a&gt;&lt;/em&gt;]&lt;a href=&quot;/uri&quot;&gt;ref&lt;/a&gt;&lt;/p&gt;
++&lt;p&gt;&lt;a href=&quot;/uri&quot;&gt;foo &lt;em&gt;bar [baz][ref]&lt;/em&gt;&lt;/a&gt;&lt;/p&gt;
+
+Example 540 (lines 8132-8138) Links
+[foo&lt;https://example.com/?search=][ref]&gt;
+
+[ref]: /uri
+
+--- expected HTML
++++ actual HTML
+@@ -1 +1 @@
+-&lt;p&gt;[foo&lt;a href=&quot;https://example.com/?search=%5D%5Bref%5D&quot;&gt;https://example.com/?search=][ref]&lt;/a&gt;&lt;/p&gt;
++&lt;p&gt;&lt;a href=&quot;/uri&quot;&gt;foo&amp;lt;https://example.com/?search=&lt;/a&gt;&amp;gt;&lt;/p&gt;
+
+Example 554 (lines 8319-8330) Links
+[
+ ]
+
+[
+ ]: /uri
+
+--- expected HTML
++++ actual HTML
+@@ -1 +1 @@
+-&lt;p&gt;[ ]&lt;/p&gt;&lt;p&gt;[ ]: /uri&lt;/p&gt;
++&lt;p&gt;&lt;a href=&quot;/uri&quot;&gt; &lt;/a&gt;&lt;/p&gt;
+
+Example 577 (lines 8589-8593) Images
+![foo [bar](/url)](/url2)
+
+--- expected HTML
++++ actual HTML
+@@ -1 +1 @@
+-&lt;p&gt;&lt;img alt=&quot;foo bar&quot; src=&quot;/url2&quot;&gt;&lt;/p&gt;
++&lt;p&gt;![foo &lt;a href=&quot;/url&quot;&gt;bar&lt;/a&gt;](/url2)&lt;/p&gt;
+
+Example 579 (lines 8612-8618) Images
+![foo *bar*][foobar]
+
+[FOOBAR]: train.jpg &quot;train &amp; tracks&quot;
+
+--- expected HTML
++++ actual HTML
+@@ -1 +1 @@
+-&lt;p&gt;&lt;img alt=&quot;foo bar&quot; src=&quot;train.jpg&quot; title=&quot;train &amp;amp; tracks&quot;&gt;&lt;/p&gt;
++&lt;p&gt;![foo &lt;em&gt;bar&lt;/em&gt;]&lt;a href=&quot;train.jpg&quot; title=&quot;train &amp;amp; tracks&quot;&gt;foobar&lt;/a&gt;&lt;/p&gt;
+
+Example 582 (lines 8635-8639) Images
+![foo](&lt;url&gt;)
+
+--- expected HTML
++++ actual HTML
+@@ -1 +1 @@
+-&lt;p&gt;&lt;img alt=&quot;foo&quot; src=&quot;url&quot;&gt;&lt;/p&gt;
++&lt;p&gt;![foo](&lt;url&gt;)&lt;/p&gt;
+
+Example 584 (lines 8651-8657) Images
+![foo][bar]
+
+[bar]: /url
+
+--- expected HTML
++++ actual HTML
+@@ -1 +1 @@
+-&lt;p&gt;&lt;img alt=&quot;foo&quot; src=&quot;/url&quot;&gt;&lt;/p&gt;
++&lt;p&gt;![foo]&lt;a href=&quot;/url&quot;&gt;bar&lt;/a&gt;&lt;/p&gt;
+
+Example 585 (lines 8660-8666) Images
+![foo][bar]
+
+[BAR]: /url
+
+--- expected HTML
++++ actual HTML
+@@ -1 +1 @@
+-&lt;p&gt;&lt;img alt=&quot;foo&quot; src=&quot;/url&quot;&gt;&lt;/p&gt;
++&lt;p&gt;![foo]&lt;a href=&quot;/url&quot;&gt;bar&lt;/a&gt;&lt;/p&gt;
+
+Example 595 (lines 8772-8778) Images
+\![foo]
+
+[foo]: /url &quot;title&quot;
+
+--- expected HTML
++++ actual HTML
+@@ -1 +1 @@
+-&lt;p&gt;!&lt;a href=&quot;/url&quot; title=&quot;title&quot;&gt;foo&lt;/a&gt;&lt;/p&gt;
++&lt;p&gt;\&lt;img alt=&quot;foo&quot; src=&quot;/url&quot; title=&quot;title&quot;&gt;&lt;/p&gt;
+
+Example 618 (lines 9070-9076) Raw HTML
+&lt;a foo=&quot;bar&quot; bam = &#x27;baz &lt;em&gt;&quot;&lt;/em&gt;&#x27;
+_boolean zoop:33=zoop:33 /&gt;
+
+--- expected HTML
++++ actual HTML
+@@ -1 +1 @@
+-&lt;p&gt;&lt;a &#x27;baz &lt;em bam=&quot;&quot; foo=&quot;bar&quot;&gt;&quot;&lt;/em&gt;&#x27; _boolean zoop:33=zoop:33 /&gt;&lt;/p&gt;
++&lt;p&gt;&amp;lt;a foo=&amp;quot;bar&amp;quot; bam = &#x27;baz &lt;em&gt;&amp;quot;&lt;/em&gt;&#x27; _boolean zoop:33=zoop:33 /&amp;gt;&lt;/p&gt;
+
+Example 621 (lines 9099-9103) Raw HTML
+&lt;a h*#ref=&quot;hi&quot;&gt;
+
+--- expected HTML
++++ actual HTML
+@@ -1 +1 @@
+-&lt;p&gt;&amp;lt;a h*#ref=&amp;quot;hi&amp;quot;&amp;gt;&lt;/p&gt;
++&lt;a h*#ref=&quot;hi&quot;&gt; 
+
+Example 623 (lines 9117-9127) Raw HTML
+&lt; a&gt;&lt;
+foo&gt;&lt;bar/ &gt;
+&lt;foo bar=baz
+bim!bop /&gt;
+
+--- expected HTML
++++ actual HTML
+@@ -1 +1 @@
+-&lt;p&gt;&amp;lt; a&amp;gt;&amp;lt; foo&amp;gt;&amp;lt;bar/ &amp;gt; &amp;lt;foo bar=baz bim!bop /&amp;gt;&lt;/p&gt;
++&lt;p&gt;&amp;lt; a&amp;gt;&amp;lt; foo&amp;gt;&amp;lt;bar/ &amp;gt; &lt;foo bar=&quot;baz&quot; bim!bop&gt;&lt;/p&gt;
+
+Example 624 (lines 9132-9136) Raw HTML
+&lt;a href=&#x27;bar&#x27;title=title&gt;
+
+--- expected HTML
++++ actual HTML
+@@ -1 +1 @@
+-&lt;p&gt;&amp;lt;a href=&#x27;bar&#x27;title=title&amp;gt;&lt;/p&gt;
++&lt;a href=&quot;bar&quot; title=&quot;title&quot;&gt; 
+
+Example 626 (lines 9150-9154) Raw HTML
+&lt;/a href=&quot;foo&quot;&gt;
+
+--- expected HTML
++++ actual HTML
+@@ -1 +1 @@
+-&lt;p&gt;&amp;lt;/a href=&amp;quot;foo&amp;quot;&amp;gt;&lt;/p&gt;
++&lt;/a&gt; 
+
+Example 631 (lines 9197-9201) Raw HTML
+foo &lt;![CDATA[&gt;&amp;&lt;]]&gt;
+
+--- expected HTML
++++ actual HTML
+@@ -1 +1 @@
+-&lt;p&gt;foo &lt;![CDATA[&gt;&amp;&lt;]]&gt;&lt;/p&gt;
++&lt;p&gt;foo &lt;![CDATA[&gt;&amp;amp;&amp;lt;]]&amp;gt;&lt;/p&gt;
+
+Example 634 (lines 9223-9227) Raw HTML
+&lt;a href=&quot;\&quot;&quot;&gt;
+
+--- expected HTML
++++ actual HTML
+@@ -1 +1 @@
+-&lt;p&gt;&amp;lt;a href=&amp;quot;&amp;quot;&amp;quot;&amp;gt;&lt;/p&gt;
++&lt;a &quot; href=&quot;\&quot;&gt; 
+
+Example 641 (lines 9306-9312) Hard line breaks
+*foo  
+bar*
+
+--- expected HTML
++++ actual HTML
+@@ -1 +1 @@
+-&lt;p&gt;&lt;em&gt;foo&lt;br&gt;bar&lt;/em&gt;&lt;/p&gt;
++&lt;p&gt;*foo&lt;br&gt;bar*&lt;/p&gt;
+
+Example 642 (lines 9315-9321) Hard line breaks
+*foo\
+bar*
+
+--- expected HTML
++++ actual HTML
+@@ -1 +1 @@
+-&lt;p&gt;&lt;em&gt;foo&lt;br&gt;bar&lt;/em&gt;&lt;/p&gt;
++&lt;p&gt;*foo&lt;br&gt;bar*&lt;/p&gt;
+
+318 passed, 38 failed, 0 errored, 299 skipped
+
+--- stderr ---
+
+--- drydock: progress ---
+cases: pass=318 fail=38 error=0 skip=299 total=655 from=result.stdout
+--- drydock: end progress ---
+--- drydock: values at failure ---
+  result = CompletedProcess(args=[&#x27;/mnt/c/Users/barlo/projects/drydock/uat/CommonMark/runs/20261027.211306/build/commonmark/.venv/bin/python&#x27;, &#x27;sources/spec_tests.py&#x27;, &#x27;--program&#x27;, &#x27;/mnt/c/Users/barlo/projects/drydock/uat/CommonMark/runs/20261027.211306/build/commonmark/commonmark&#x27;, &#x27;--spec&#x27;, &#x27;sources/spec.txt&#x27;, &#x27;--pattern&#x27;, &#x27;^(Backslash escapes|Entity and numeric character references|Code spans|Emphasis and… (+8441 chars)
+--- drydock: end values ---
+Traceback (most recent call last):
+  File &quot;conformance-inlines.py&quot;, line 12, in &lt;module&gt;
+    assert result.returncode == 0
+           ^^^^^^^^^^^^^^^^^^^^^^
+AssertionError
+</pre></article>
+</main>
+</body>
+</html>

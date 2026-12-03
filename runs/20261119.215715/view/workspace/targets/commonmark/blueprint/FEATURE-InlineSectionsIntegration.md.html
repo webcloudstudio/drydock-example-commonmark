@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>workspace/targets/commonmark/blueprint/FEATURE-InlineSectionsIntegration.md</title>
+<link rel="stylesheet" href="../../../../../assets/kit.css">
+</head>
+<body>
+<main>
+<header class="fileheader"><div class="kind">Run artifact</div><h1>workspace/targets/commonmark/blueprint/FEATURE-InlineSectionsIntegration.md</h1><div class="filenav"><a href="../../../../../index.html">&larr; Report</a><a href="../../../../../workspace/targets/commonmark/blueprint/FEATURE-InlineSectionsIntegration.md">Raw file</a></div></header>
+<article class="doc"><hr>
+<p>drydock_blueprint_id: 1c11dccd-8685-4536-907a-39cf18a779a1 drydock_core_id: 1c11dccd-8685-4536-907a-39cf18a779a1</p>
+<hr>
+<h1>FEATURE: Inline Sections Integration</h1>
+<div class="scroll"><table><thead><tr><th>Field</th><th>Value</th></tr></thead><tbody><tr><td>Version</td><td>20261119 V1</td></tr><tr><td>Description</td><td>Gates every complete inline-level corpus section, plus the setext section, once all inline capabilities exist.</td></tr></tbody></table></div>
+<h2>Purpose</h2>
+<p>This is an assembly story. All block and inline capabilities now exist, so each corpus section that mixes in inline constructs runs complete with the supplied runner. Each section is its own criterion. Cross-feature defects they expose are fixed in the product, never in <code>sources/</code>.</p>
+<p>The <code>Setext headings</code> section is included. Its examples that need emphasis, code spans, raw HTML or escapes could not run in the setext story, so this story is where they are first executed.</p>
+<p>A direct check also confirms that every HTML5 named entity decodes to the value in the Python standard library table.</p>
+<h2>Behavior</h2>
+<ul><li>Each listed section passes completely, using anchored selectors so only that section runs.</li><li>Every named entity in <code>html.entities.html5</code> whose key ends with <code>;</code> renders as its decoded character, with <code>&amp;</code>, <code>&lt;</code>, <code>&gt;</code> and <code>&quot;</code> escaped in the output.</li></ul>
+<h2>Programmatic Acceptance</h2>
+<p>=== AC integ-setext ===<br>Intent: All examples of the setext headings section pass, including those using emphasis, code spans, raw HTML and escapes.<br>Suite: scoped<br>Requires: executable=python3; scope=test<br>Probe: --dump-tests<br>Probe Count: json</p>
+<p>import os</p>
+<p>import subprocess import sys</p>
+<p>result = subprocess.run( [&quot;python3&quot;, &quot;sources/spec_tests.py&quot;, &quot;--program&quot;, os.path.abspath(&quot;commonmark&quot;), &quot;--spec&quot;, &quot;sources/spec.txt&quot;, &quot;--pattern&quot;, &quot;^Setext headings$&quot;], capture_output=True, text=True, ) print(result.stdout) print(result.stderr, file=sys.stderr) assert result.returncode == 0 === END AC integ-setext ===</p>
+<p>=== AC integ-precedence ===<br>Intent: Block structure takes precedence over inline structure, as the precedence section shows.<br>Suite: scoped<br>Requires: executable=python3; scope=test<br>Probe: --dump-tests<br>Probe Count: json</p>
+<p>import os</p>
+<p>import subprocess import sys</p>
+<p>result = subprocess.run( [&quot;python3&quot;, &quot;sources/spec_tests.py&quot;, &quot;--program&quot;, os.path.abspath(&quot;commonmark&quot;), &quot;--spec&quot;, &quot;sources/spec.txt&quot;, &quot;--pattern&quot;, &quot;^Precedence$&quot;], capture_output=True, text=True, ) print(result.stdout) print(result.stderr, file=sys.stderr) assert result.returncode == 0 === END AC integ-precedence ===</p>
+<p>=== AC integ-inlines ===<br>Intent: Inlines are parsed left to right, so a code span closes before a stray backtick is read.<br>Suite: scoped<br>Requires: executable=python3; scope=test<br>Probe: --dump-tests<br>Probe Count: json</p>
+<p>import os</p>
+<p>import subprocess import sys</p>
+<p>result = subprocess.run( [&quot;python3&quot;, &quot;sources/spec_tests.py&quot;, &quot;--program&quot;, os.path.abspath(&quot;commonmark&quot;), &quot;--spec&quot;, &quot;sources/spec.txt&quot;, &quot;--pattern&quot;, &quot;^Inlines$&quot;], capture_output=True, text=True, ) print(result.stdout) print(result.stderr, file=sys.stderr) assert result.returncode == 0 === END AC integ-inlines ===</p>
+<p>=== AC integ-backslash-escapes ===<br>Intent: Backslash escapes work in text, URLs, titles, labels and info strings, and not in code, autolinks or raw HTML.<br>Suite: scoped<br>Requires: executable=python3; scope=test<br>Probe: --dump-tests<br>Probe Count: json</p>
+<p>import os</p>
+<p>import subprocess import sys</p>
+<p>result = subprocess.run( [&quot;python3&quot;, &quot;sources/spec_tests.py&quot;, &quot;--program&quot;, os.path.abspath(&quot;commonmark&quot;), &quot;--spec&quot;, &quot;sources/spec.txt&quot;, &quot;--pattern&quot;, &quot;^Backslash escapes$&quot;], capture_output=True, text=True, ) print(result.stdout) print(result.stderr, file=sys.stderr) assert result.returncode == 0 === END AC integ-backslash-escapes ===</p>
+<p>=== AC integ-entities ===<br>Intent: Entity and numeric character references decode in text, URLs, titles and info strings, and stay literal in code.<br>Suite: scoped<br>Requires: executable=python3; scope=test<br>Probe: --dump-tests<br>Probe Count: json</p>
+<p>import os</p>
+<p>import subprocess import sys</p>
+<p>result = subprocess.run( [&quot;python3&quot;, &quot;sources/spec_tests.py&quot;, &quot;--program&quot;, os.path.abspath(&quot;commonmark&quot;), &quot;--spec&quot;, &quot;sources/spec.txt&quot;, &quot;--pattern&quot;, &quot;^Entity and numeric character references$&quot;], capture_output=True, text=True, ) print(result.stdout) print(result.stderr, file=sys.stderr) assert result.returncode == 0 === END AC integ-entities ===</p>
+<p>=== AC integ-code-spans ===<br>Intent: Code spans open and close on equal-length backtick strings, with the documented space stripping and line ending handling.<br>Suite: scoped<br>Requires: executable=python3; scope=test<br>Probe: --dump-tests<br>Probe Count: json</p>
+<p>import os</p>
+<p>import subprocess import sys</p>
+<p>result = subprocess.run( [&quot;python3&quot;, &quot;sources/spec_tests.py&quot;, &quot;--program&quot;, os.path.abspath(&quot;commonmark&quot;), &quot;--spec&quot;, &quot;sources/spec.txt&quot;, &quot;--pattern&quot;, &quot;^Code spans$&quot;], capture_output=True, text=True, ) print(result.stdout) print(result.stderr, file=sys.stderr) assert result.returncode == 0 === END AC integ-code-spans ===</p>
+<p>=== AC integ-emphasis ===<br>Intent: Emphasis and strong emphasis follow the flanking-run rules and the delimiter-run algorithm.<br>Suite: scoped<br>Requires: executable=python3; scope=test<br>Probe: --dump-tests<br>Probe Count: json</p>
+<p>import os</p>
+<p>import subprocess import sys</p>
+<p>result = subprocess.run( [&quot;python3&quot;, &quot;sources/spec_tests.py&quot;, &quot;--program&quot;, os.path.abspath(&quot;commonmark&quot;), &quot;--spec&quot;, &quot;sources/spec.txt&quot;, &quot;--pattern&quot;, &quot;^Emphasis and strong emphasis$&quot;], capture_output=True, text=True, ) print(result.stdout) print(result.stderr, file=sys.stderr) assert result.returncode == 0 === END AC integ-emphasis ===</p>
+<p>=== AC integ-links ===<br>Intent: Inline links and full, collapsed and shortcut reference links resolve destinations, titles and labels correctly.<br>Suite: scoped<br>Requires: executable=python3; scope=test<br>Probe: --dump-tests<br>Probe Count: json</p>
+<p>import os</p>
+<p>import subprocess import sys</p>
+<p>result = subprocess.run( [&quot;python3&quot;, &quot;sources/spec_tests.py&quot;, &quot;--program&quot;, os.path.abspath(&quot;commonmark&quot;), &quot;--spec&quot;, &quot;sources/spec.txt&quot;, &quot;--pattern&quot;, &quot;^Links$&quot;], capture_output=True, text=True, ) print(result.stdout) print(result.stderr, file=sys.stderr) assert result.returncode == 0 === END AC integ-links ===</p>
+<p>=== AC integ-images ===<br>Intent: Images render with plain-text alt content for inline, reference, collapsed and shortcut forms.<br>Suite: scoped<br>Requires: executable=python3; scope=test<br>Probe: --dump-tests<br>Probe Count: json</p>
+<p>import os</p>
+<p>import subprocess import sys</p>
+<p>result = subprocess.run( [&quot;python3&quot;, &quot;sources/spec_tests.py&quot;, &quot;--program&quot;, os.path.abspath(&quot;commonmark&quot;), &quot;--spec&quot;, &quot;sources/spec.txt&quot;, &quot;--pattern&quot;, &quot;^Images$&quot;], capture_output=True, text=True, ) print(result.stdout) print(result.stderr, file=sys.stderr) assert result.returncode == 0 === END AC integ-images ===</p>
+<p>=== AC integ-autolinks ===<br>Intent: URI and email autolinks are recognised, and malformed ones are left as escaped text.<br>Suite: scoped<br>Requires: executable=python3; scope=test<br>Probe: --dump-tests<br>Probe Count: json</p>
+<p>import os</p>
+<p>import subprocess import sys</p>
+<p>result = subprocess.run( [&quot;python3&quot;, &quot;sources/spec_tests.py&quot;, &quot;--program&quot;, os.path.abspath(&quot;commonmark&quot;), &quot;--spec&quot;, &quot;sources/spec.txt&quot;, &quot;--pattern&quot;, &quot;^Autolinks$&quot;], capture_output=True, text=True, ) print(result.stdout) print(result.stderr, file=sys.stderr) assert result.returncode == 0 === END AC integ-autolinks ===</p>
+<p>=== AC integ-raw-html ===<br>Intent: Valid inline HTML tags, comments, instructions, declarations and CDATA pass through, and invalid ones are escaped.<br>Suite: scoped<br>Requires: executable=python3; scope=test<br>Probe: --dump-tests<br>Probe Count: json</p>
+<p>import os</p>
+<p>import subprocess import sys</p>
+<p>result = subprocess.run( [&quot;python3&quot;, &quot;sources/spec_tests.py&quot;, &quot;--program&quot;, os.path.abspath(&quot;commonmark&quot;), &quot;--spec&quot;, &quot;sources/spec.txt&quot;, &quot;--pattern&quot;, &quot;^Raw HTML$&quot;], capture_output=True, text=True, ) print(result.stdout) print(result.stderr, file=sys.stderr) assert result.returncode == 0 === END AC integ-raw-html ===</p>
+<p>=== AC integ-hard-breaks ===<br>Intent: Two trailing spaces or a backslash before a line ending give a hard break inside a block, but not at the block end or inside code and tags.<br>Suite: scoped<br>Requires: executable=python3; scope=test<br>Probe: --dump-tests<br>Probe Count: json</p>
+<p>import os</p>
+<p>import subprocess import sys</p>
+<p>result = subprocess.run( [&quot;python3&quot;, &quot;sources/spec_tests.py&quot;, &quot;--program&quot;, os.path.abspath(&quot;commonmark&quot;), &quot;--spec&quot;, &quot;sources/spec.txt&quot;, &quot;--pattern&quot;, &quot;^Hard line breaks$&quot;], capture_output=True, text=True, ) print(result.stdout) print(result.stderr, file=sys.stderr) assert result.returncode == 0 === END AC integ-hard-breaks ===</p>
+<p>=== AC integ-soft-breaks ===<br>Intent: Ordinary line endings become soft breaks, with spaces around them removed.<br>Suite: scoped<br>Requires: executable=python3; scope=test<br>Probe: --dump-tests<br>Probe Count: json</p>
+<p>import os</p>
+<p>import subprocess import sys</p>
+<p>result = subprocess.run( [&quot;python3&quot;, &quot;sources/spec_tests.py&quot;, &quot;--program&quot;, os.path.abspath(&quot;commonmark&quot;), &quot;--spec&quot;, &quot;sources/spec.txt&quot;, &quot;--pattern&quot;, &quot;^Soft line breaks$&quot;], capture_output=True, text=True, ) print(result.stdout) print(result.stderr, file=sys.stderr) assert result.returncode == 0 === END AC integ-soft-breaks ===</p>
+<p>=== AC integ-textual-content ===<br>Intent: Characters with no special meaning, including non-ASCII letters and repeated spaces, pass through as plain text.<br>Suite: scoped<br>Requires: executable=python3; scope=test<br>Probe: --dump-tests<br>Probe Count: json</p>
+<p>import os</p>
+<p>import subprocess import sys</p>
+<p>result = subprocess.run( [&quot;python3&quot;, &quot;sources/spec_tests.py&quot;, &quot;--program&quot;, os.path.abspath(&quot;commonmark&quot;), &quot;--spec&quot;, &quot;sources/spec.txt&quot;, &quot;--pattern&quot;, &quot;^Textual content$&quot;], capture_output=True, text=True, ) print(result.stdout) print(result.stderr, file=sys.stderr) assert result.returncode == 0 === END AC integ-textual-content ===</p>
+<p>=== AC integ-all-named-entities ===<br>Intent: Every HTML5 named entity in the standard library table, written as its own paragraph, renders as the decoded character.<br>Encoding: utf-8<br>Requires: executable=python3; scope=test</p>
+<p>import html import html.entities import os import re import subprocess</p>
+<p>program = os.path.abspath(&quot;commonmark&quot;) table = {k: v for k, v in html.entities.html5.items() if k.endswith(&quot;;&quot;)} names = sorted(table) values = [table[n] for n in names] source = &quot;\n\n&quot;.join(&quot;&amp;&quot; + n for n in names) + &quot;\n&quot; result = subprocess.run( [program], input=source, capture_output=True, text=True, encoding=&quot;utf-8&quot;, ) print(result.stderr) assert result.returncode == 0 bodies = re.findall(r&quot;&lt;p&gt;(.*?)&lt;/p&gt;&quot;, result.stdout, re.S) print(len(names), &quot;entities,&quot;, len(bodies), &quot;paragraphs&quot;) assert len(bodies) == len(values) bad = [(n, v, b) for n, v, b in zip(names, values, bodies) if html.unescape(b) != v] print(len(bad), &quot;mismatches&quot;) for item in bad[:20]: print(repr(item)) assert not bad === END AC integ-all-named-entities ===</p>
+<h2>User Acceptance</h2>
+<ul><li>None.</li></ul>
+<h2>Guardrails</h2>
+<ul><li>Do not modify anything under <code>sources/</code>.</li><li>Do not filter the corpus or special-case examples; fix the product behavior instead.</li><li>The entity table must come from the Python standard library or a vendored copy, never a Markdown library.</li></ul></article>
+</main>
+</body>
+</html>

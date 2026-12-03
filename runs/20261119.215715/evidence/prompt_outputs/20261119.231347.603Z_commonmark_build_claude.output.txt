@@ -1,0 +1,38 @@
+I'll start by inspecting the build directory and the current state of the application files.The tree is clean and has a lot of existing inline code. Next I'll read the inline parser, renderer, and related modules before changing anything.The inline framework is in place: `*`, `_`, `[`, `]`, `!` are triggers with no handlers yet, and the line-ending handler produces only soft breaks. Next I'll read the spec's process-emphasis appendix and get a baseline from the existing tests and the scoped conformance checks.The spec appendix is clear. Before writing code, I'll check the existing test conventions and the baseline result of the scoped conformance patterns.Baseline: the emphasis section has 87 failing examples and the hard-break section has 7 failing, with the existing 913 unit tests passing. I'll implement the delimiter stack and `process_emphasis` directly from the appendix in a new `emphasis.py` module, then wire it into the inline scanner.Next I'll wire the delimiter stack into the inline parser: a non-merging delimiter node, the run handler, end-of-text processing, and the hard-break logic in the line-ending handler.All edits applied. Now I'll run the existing unit tests and the two scoped conformance sections.Two things to look at. The hard-break section now passes 15/15, and emphasis passes 126 of 132 scoped examples. The one unit-test failure is `test_spaces_before_line_ending_are_removed`, which asserts that three trailing spaces give a soft break. The spec (example 636 and the HardBreaks feature) says two or more spaces give a hard break, so that test encodes behavior this step changes. I'll check the neighbouring tests and the six remaining emphasis failures before deciding anything.The six remaining emphasis failures (examples 406, 421, 424, 435, 475, 476) all contain inline links, which the spec's Feature gates to the later link story. None of them is in this block's acceptance list, and the 126 non-link examples pass.
+
+For the unit test, I'll correct it to the specified behavior (three spaces is a hard break, one space is a soft break) and report the change. Then I'll add tests for emphasis and hard breaks that read back the node tree and the rendered HTML.Next, the hard-break test file. Then I'll run both new files and check each expectation against the spec, not just against whatever the code produces.Both failures are mistakes in my test expectations, not in the code:
+- `*` between whitespace and `!` is left-flanking (followed by punctuation but preceded by whitespace), so `(True, False)` is correct.
+- `* foo bar*` at line start is a bullet list at block level, so the inline case needs a leading letter.
+
+I'll fix both expectations and rerun.Two of my comments were inaccurate: the `*foo**bar**baz*` test isn't about an unmatched opener, and the `_foo*` comment cites the wrong example. I'll correct those, then run the full suite and both scoped conformance sections.All 988 unit tests pass, and every declared acceptance example exits 0. A zero exit could be vacuous if the filter matched nothing, so I'll confirm a sample actually executed and look at the working-tree changes.RESULT: SUCCESS
+
+FILES CHANGED:
+- commonmark_core/emphasis.py (new)
+- commonmark_core/inlines.py
+- tests/test_inlines.py
+- tests/test_emphasis.py (new)
+- tests/test_hard_breaks.py (new)
+
+SUMMARY:
+- **Emphasis (inl-005):** `emphasis.py` holds the flanking rules (Unicode whitespace and punctuation, with the `_` intraword rules), a doubly linked `DelimiterStack`, and `process_emphasis(stack, nodes, stack_bottom, wrap)`. It follows the appendix procedure, including `openers_bottom` keyed by delimiter, closer length mod 3, and can-open, plus the multiple-of-3 rule. The inline parser owns the stack, `*` and `_` runs get their own delimiter nodes, and processing runs once at the end of the inline text. Leftover delimiters render as literal text. `emph` and `strong` nodes render as `<em>` and `<strong>`. `stack_bottom` is supported so the link story can pass a bracket entry.
+- **Hard breaks (inl-011):** the line-ending handler now emits a `hard_break` node for two or more trailing spaces, or for an unescaped trailing backslash, which is removed from the output. Otherwise it stays a soft break. Code spans and raw HTML consume their own line endings before this handler runs, and paragraph and heading trailing whitespace is already stripped, so no break occurs there.
+- **Existing test corrected:** `test_spaces_before_line_ending_are_removed` asserted that three spaces give a soft break. That contradicts spec example 638 and the HardBreaks feature, so I changed it to a hard break and added a one-space soft-break test. Please confirm this is the behavior you want.
+
+Choices I made that you can redirect:
+- The valid-opener rule follows the appendix wording, not the Feature's paraphrase. The two are equivalent.
+- A backslash break keeps any spaces before the backslash, as cmark does.
+- Adjacent text nodes are merged after processing, so the node tree stays clean.
+
+Checks run in this step (all in the build directory):
+- `.venv/bin/pytest -q`: 988 passed, 0 failed. Baseline was 913 passed.
+- All 35 Emphasis acceptance examples (352–482) and all 13 Hard line breaks acceptance examples (636–650) were run individually with the declared commands. Each exited 0 with "1 passed".
+- Full scoped section runs: Emphasis 126 passed, 6 failed; Hard line breaks 15 passed, 0 failed.
+
+The 6 emphasis failures are examples 406, 421, 424, 435, 475 and 476. All contain inline links, which the Feature gates to the later link story. None is in this block's acceptance list. I did not run the unscoped `sources/full_test.sh`.
+
+BLOCKERS:
+- None for this block.
+
+<blueprint-decisions>
+[{"spec":"FEATURE-HardBreaks.md","severity":"Low","subject":"Existing unit test for three trailing spaces","decision":"tests/test_inlines.py asserted a soft break for three trailing spaces, which contradicts the spec and this feature (two or more spaces make a hard break). I changed that test to expect a hard break and added a one-space soft-break test. Is that acceptable?"}]
+</blueprint-decisions>

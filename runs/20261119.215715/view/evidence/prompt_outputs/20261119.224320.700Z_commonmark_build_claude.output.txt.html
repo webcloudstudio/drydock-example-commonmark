@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>evidence/prompt_outputs/20261119.224320.700Z_commonmark_build_claude.output.txt</title>
+<link rel="stylesheet" href="../../../assets/kit.css">
+</head>
+<body>
+<main>
+<header class="fileheader"><div class="kind">Run artifact</div><h1>evidence/prompt_outputs/20261119.224320.700Z_commonmark_build_claude.output.txt</h1><div class="filenav"><a href="../../../index.html">&larr; Report</a><a href="../../../evidence/prompt_outputs/20261119.224320.700Z_commonmark_build_claude.output.txt">Raw file</a></div></header>
+<article class="doc"><pre>I&#x27;ll start by inspecting the build directory and the current state of the application.The parser has block quotes, but no list containers yet. Before designing the change, I&#x27;ll check the existing tests&#x27; conventions and whether any test depends on the internal `_quotes` stack.The `.venv` exists, so I&#x27;ll use it for pytest. Next I&#x27;ll get a baseline of the unit tests and the list-items conformance examples, plus the list of example numbers in that section.Baseline is green: 529 unit tests pass. The section has 48 examples (255–302). I&#x27;ll print the ones I haven&#x27;t read yet so I can see every case the parser has to handle.Baseline is clear. Key facts before I design the change:
+
+- `parse_blocks` tracks open containers in a flat `_quotes` stack. Lists need a stack that also holds list and list-item containers, so I&#x27;m generalizing that.
+- No test touches `_quotes`, so the refactor is contained.
+- The pattern run shows 8 passing and 40 failing in this section. Those baseline numbers matter for the regression check.
+
+I&#x27;ll check how the normalizer treats whitespace, since that decides how tight `&lt;li&gt;` output must look.The normalizer collapses whitespace around block tags, so tight `&lt;li&gt;` output can follow the spec&#x27;s compact form.
+
+My plan, before I edit:
+
+- **Containers:** replace the `_quotes` stack with `_stack`, holding block quotes, lists, and list items. A list is matched without consuming text, so a list stays in the stack while its items match.
+- **Lists:** a list is kept across a new item of the same type. A blank line can close an item without closing its list (`-`, blank, blank, `  foo` must end the list, while `-` blank blank `- c` should keep it).
+- **Items:** an item&#x27;s content is re-parsed by the normal block-start path, so nested lists, quotes, headings, and code all work inside items.
+- **Rendering:** lists render tight by default, so direct paragraphs of an item are emitted without `&lt;p&gt;`.
+
+I&#x27;ll rewrite `blocks.py` in full, keeping every existing helper byte-for-byte except where the container logic changes.I left two junk placeholder lines in the file (`_THEMATIC_BREAK_OPEN` and `_FENCE_OPEN_UNUSED`). They are unused, so I&#x27;ll remove them.Next, rendering. Lists emit `&lt;ul&gt;`/`&lt;ol&gt;` with an optional `start`, and items emit `&lt;li&gt;`. Direct paragraphs of a tight list item drop their `&lt;p&gt;` wrapper, but paragraphs nested inside a quote keep it.Now I&#x27;ll run the existing unit tests, then the declared scope for this block: the `List items` section only.Unit tests stay green at 529. Every declared acceptance example passes except **282**, which is an acceptance criterion. I&#x27;ll look at its diff.The expected output shows `-` followed by one blank line ends the item. My rule let one blank through, so I had the count off by one. I&#x27;ll check examples 280 and 281 before I change it, so the fix matches the whole group.The spec&#x27;s rule is simpler than I wrote: an item that starts blank is empty, and the first blank line after its marker ends it. The &quot;one blank line&quot; allowance is the marker line itself. I&#x27;ll simplify `_match_item` to match that and drop the unneeded counter.I&#x27;ll update the `Block` docstring to match the two item attributes that remain.Next, I&#x27;ll re-run the unit tests and the full section, then check that every failing example is one the spec gates out (loose-list detection or setext headings).All 23 declared acceptance examples now exit 0. The 17 remaining failures in the section are exactly the set the spec gates out: 256, 258, 260, 261, 264, 265, 266, 272, 273, 275, 276, 279, 288, 289, 290, 292 (loose-list detection, FEATURE-Lists.md) and 302 (setext headings). None of them is a failure of this block.
+
+Next I&#x27;ll write the project&#x27;s unit tests. I&#x27;ll probe the behaviours I plan to pin down, so each expected value is checked against the spec rather than just copied from output.Nearly all of these match the spec. Two things to fix:
+
+1. **Formatting:** a tight item renders as `&lt;li&gt;a\n&lt;/li&gt;`. The normalizer hides that, but the raw output should be `&lt;li&gt;a&lt;/li&gt;`, so the newline should appear only between blocks.
+2. **Known gap, not a bug here:** `- a` / two blanks / `  b` gives `a\nb` in one tight paragraph group. The spec wants two loose paragraphs, which is gated by FEATURE-Lists.md (example 264 is in the gated set).
+
+I&#x27;ll fix the newline placement in `render.py`.The paragraph branch still appends `\n` on its own, so I&#x27;ll make it return bare text and let the item renderer place separators.Now I&#x27;ll check whether the unit tests can compare the 23 declared examples strictly against the spec&#x27;s own HTML. If the output matches byte-for-byte, the unit tests can prove each declared assertion directly, without relying on the normalizer.Seven of the 23 differ only by one newline after `&lt;li&gt;` when the item opens with a block element. That matches the spec&#x27;s own layout, which puts a newline before any block that opens an item and keeps tight text inline. I&#x27;ll adopt that layout so the output matches the spec byte-for-byte.All 23 declared examples now match the spec byte-for-byte, and the section total is unchanged at 31 of 48, with the same 17 gated failures. Unit tests are still green.
+
+Next is the project test file. Its hand-written cases cover every behaviour the spec calls out. The 23 declared examples go in as well, using the spec&#x27;s own HTML, so each declared assertion is also proven at the unit level. I&#x27;ll generate that table from the spec so the strings aren&#x27;t hand-copied.Two things to fix before running: the nested-list helper passes `keepends=True` strings into `parse_blocks`, which expects bare lines, and one test name reads badly.Now I&#x27;ll fill the declared-examples table from the spec dump. The script rewrites only the placeholder inside the new test file and reads from `/tmp`, so nothing under `sources/` changes.The test file already contained the inserted table, so the message about it changing on disk is just my own scripted edit. It&#x27;s expected, and I&#x27;m keeping it. The 94 list-item tests pass. Next I&#x27;ll run the full unit suite, the scoped conformance run, and a check for leftover placeholders.The unit suite is at 623 passing (529 existing plus 94 new). All 23 declared examples exit 0. I&#x27;ll confirm the 17 remaining failures are still the gated set after the final render change.The list-item block is implemented. All 23 declared acceptance examples pass, and the unit suite is green at 623 tests.
+
+**Verification**
+- `.venv/bin/python -m pytest -q`: 623 passed (529 existing, 94 new).
+- Scoped conformance, `--pattern &#x27;^List items$&#x27;`: 31 passed, 17 failed. Each of the 23 declared examples exits 0 individually. I did not run `sources/full_test.sh` because this story is scoped.
+- The 17 failures are exactly the spec&#x27;s gated set: 256, 258, 260, 261, 264, 265, 266, 272, 273, 275, 276, 279, 288, 289, 290, 292 need loose-list detection (FEATURE-Lists.md), and 302 needs setext headings. They are expected to fail in this block.
+
+**What changed**
+- `commonmark_core/blocks.py`: the flat `_quotes` stack is now a container stack of block quotes, lists, and list items. Lists are matched without consuming text. A blank line can close an item without closing its list, so a following item of the same type continues it.
+- `commonmark_core/render.py`: emits `&lt;ul&gt;`/`&lt;ol&gt;` (with `start` when not 1) and `&lt;li&gt;`. Lists render tight, so direct paragraphs of an item have no `&lt;p&gt;`. Output matches the spec byte-for-byte for all 23 declared examples.
+- `tests/test_list_items.py`: 94 tests covering markers, start numbers, content offsets, blank-start items, thematic-break precedence, paragraph interruption, lazy continuation, nesting, block-tree attributes, and idempotence. The 23 declared examples are also checked against the spec&#x27;s HTML.
+
+**Choices I made**
+- List items are handled by a dedicated path rather than the `_BLOCK_STARTS` hook tuple. A list item has to reuse the open list, which the generic interrupt would close.
+- A list item whose marker line is blank ends at the first blank line that follows, per example 282.
+
+&lt;blueprint-decisions&gt;
+[{&quot;spec&quot;:&quot;FEATURE-ListItems.md&quot;,&quot;severity&quot;:&quot;Low&quot;,&quot;subject&quot;:&quot;List item start is not in the block-start hook tuple&quot;,&quot;decision&quot;:&quot;Block starts are a hook tuple, but list items reuse an open list, which the generic interrupt would close. I handle them in a separate _start_list_item path, checked after the hook tuple so thematic breaks keep precedence. Is that acceptable, or should list items move into the hook tuple on replan?&quot;}]
+&lt;/blueprint-decisions&gt;
+
+RESULT: SUCCESS
+
+FILES CHANGED:
+- commonmark_core/blocks.py
+- commonmark_core/render.py
+- tests/test_list_items.py
+
+SUMMARY:
+List items are implemented per FEATURE-ListItems.md. The block parser now tracks lists and list items on the same container stack as block quotes. Lists render tight by default. All 23 declared acceptance examples pass with exit 0 and match the spec HTML byte-for-byte. The unit suite passes (623 tests). The scoped list-items section has 31 of 48 passing; the 17 failures are the examples the spec gates to FEATURE-Lists.md (loose lists) and to setext headings (example 302). The full conformance suite was not run because this story is scoped.
+
+BLOCKERS:
+- None. The 17 gated failures are expected for this block; they belong to FEATURE-Lists.md and the setext integration story.</pre></article>
+</main>
+</body>
+</html>

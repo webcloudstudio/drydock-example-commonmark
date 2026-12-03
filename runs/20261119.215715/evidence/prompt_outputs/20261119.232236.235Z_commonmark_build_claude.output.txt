@@ -1,0 +1,38 @@
+I'll start by checking the current state of the build directory.The combined output was too large, so I'll read the key files individually.The inline link code is in place. Next I'll check the delimiter model, how the refmap is populated, and the current state of the Links spec section.The Links section currently has 36 failures. Next I'll check how the refmap is stored and how the harness reports failures, so I can target the reference-link examples.Several failing examples (533, for instance) involve images, which the spec gates to a later story. I'll implement the reference forms, then sort out what remains. First I'll check the existing test conventions.I have what I need. The plan, all in `commonmark_core/inlines.py` plus a small helper in the same module:
+
+- Record each `[` opener's source index so the shortcut label can be taken from the raw text.
+- After the inline tail fails, try the full form (`[text][label]`), then collapsed (`[text][]`), then shortcut (`[text]`). The shortcut is only tried when no label follows.
+- Reuse `parse_label` for label validity and `normalize_label` for matching. Reuse `_build_link` so links never nest.The edits are in. Next I'll rerun the Links section and the project test suite to see where things stand.Reference-link examples now pass. Three Links examples still fail: 519, 522 and 533. I'll look at 519 and 522 to see whether they belong to this block.All three remaining failures are image examples (`![...]`). Images are not implemented yet, and the spec gates example 533 to a later story, so they are outside this block. Next I'll add a dedicated test file for the reference forms, using full-document HTML comparisons as the oracle.Before running this, I re-read the file and found several mistakes I need to fix. One test has an `or True` that makes it always pass, one expects an output that doesn't match the spec semantics (`[*foo*]` is matched on raw text, so it needs a `[*foo*]` definition), and some expected HTML is missing the second paragraph produced by definition-like lines. I'll rewrite the file with corrected expectations.One more expectation is wrong: in `[*foo*]` with no matching definition, the `*` markers still form emphasis, so the literal output is `[<em>foo</em>]`. I'll correct that and run the tests.The earlier full run used `.venv/bin/pytest`, so I'll use that.All 32 new tests pass. Next I'll run the full project suite and confirm each declared acceptance example (529–573) passes individually, not just in the section run.The reference forms are implemented and every declared example in this block passes.
+
+Summary:
+- **Declared acceptance examples** (529, 541, 543, 544, 545, 555, 559, 567, 570, 571, 572, 573): all pass when run individually with the Links pattern.
+- **Links section**: 87 passed, 3 failed. Before this change it was 54 passed, 36 failed. The three remaining failures (519, 522, 533) all involve image syntax (`![...]`), which is not implemented yet and is outside this block.
+- **Project suite**: `.venv/bin/pytest -q` passes, 1075 tests, including 32 new ones.
+
+Commands run:
+- `python3 sources/spec_tests.py --program "$PWD/commonmark" --spec sources/spec.txt --pattern '^Links$'`
+- The same command with `-n` for each declared example
+- `.venv/bin/pytest -q`
+
+I did not run the other spec sections or the unscoped `full_test.sh`, since this step declares only the Links scope. Nothing is committed.
+
+Choices I made:
+- **Shortcut fallback**: a shortcut is attempted only when no valid label follows `]`. An invalid label such as `[ ]` does not block it, so `[foo][ ]` with `foo` defined gives a link followed by literal `[ ]`. This follows the spec's "not followed by [] or a link label" wording.
+- **Label source**: the `[` opener records its source index in its node attributes. That lets the shortcut label be read back as raw text, validated with the existing `parse_label`.
+- **Matching and links**: matching uses `normalize_label` on the raw label. Links are built through the existing `_build_link`, so nesting rules are unchanged.
+
+Files changed:
+- `commonmark_core/inlines.py`: adds `_reference_tail` and `_text_label`, and records `bracket_pos` on `[` openers.
+- `tests/test_reference_links.py`: new file with 32 tests. They compare full-document HTML output and inline node attributes.
+
+RESULT: SUCCESS
+
+FILES CHANGED:
+- commonmark_core/inlines.py
+- tests/test_reference_links.py
+
+SUMMARY:
+Implemented full, collapsed and shortcut reference links in the look-for-link procedure, after the inline form fails. Matching uses normalized raw labels and the first definition wins. Declared examples 529, 541, 543, 544, 545, 555, 559, 567, 570, 571, 572 and 573 pass. The project suite passes with 1075 tests. Links section: 87 passed, 3 failed (519, 522, 533), all image-related and outside this block.
+
+BLOCKERS:
+- Examples 519, 522 and 533 need image support (`![...]`), which is not in this block.

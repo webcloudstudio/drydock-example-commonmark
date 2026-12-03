@@ -1,0 +1,17 @@
+#!/bin/sh
+# commonmark — CommonMark 0.31.2 parser launcher.
+# Reads UTF-8 Markdown on stdin and writes HTML on stdout.
+set -eu
+
+SCRIPT_DIR=$(cd "$(dirname "$0")" && pwd)
+cd "$SCRIPT_DIR"
+
+# Activate the project environment when it has been created with `uv venv`.
+if [ -f "$SCRIPT_DIR/.venv/bin/activate" ]; then
+    VIRTUAL_ENV="$SCRIPT_DIR/.venv"
+    export VIRTUAL_ENV
+    PATH="$VIRTUAL_ENV/bin:$PATH"
+    export PATH
+fi
+
+exec python3 -m commonmark_core "$@"

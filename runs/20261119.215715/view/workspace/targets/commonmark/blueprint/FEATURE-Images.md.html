@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>workspace/targets/commonmark/blueprint/FEATURE-Images.md</title>
+<link rel="stylesheet" href="../../../../../assets/kit.css">
+</head>
+<body>
+<main>
+<header class="fileheader"><div class="kind">Run artifact</div><h1>workspace/targets/commonmark/blueprint/FEATURE-Images.md</h1><div class="filenav"><a href="../../../../../index.html">&larr; Report</a><a href="../../../../../workspace/targets/commonmark/blueprint/FEATURE-Images.md">Raw file</a></div></header>
+<article class="doc"><hr>
+<p>drydock_blueprint_id: 491ca4e4-c74e-42ee-91ab-5bcf417117fd drydock_core_id: 491ca4e4-c74e-42ee-91ab-5bcf417117fd</p>
+<hr>
+<h1>FEATURE: Images</h1>
+<div class="scroll"><table><thead><tr><th>Field</th><th>Value</th></tr></thead><tbody><tr><td>Version</td><td>20261119 V1</td></tr><tr><td>Description</td><td>Image syntax <code>![alt](src &quot;title&quot;)</code> and its reference forms, rendered as <code>&lt;img&gt;</code> with plain-text alt.</td></tr><tr><td>Phase</td><td>2</td></tr></tbody></table></div>
+<h2>Purpose</h2>
+<p>Adds image handling to the shared look-for-link procedure so <code>./commonmark</code> renders inline, full, collapsed and shortcut images. Delivers <code>inline.image</code>.</p>
+<h2>Behavior</h2>
+<ul><li><code>![</code> is pushed on the delimiter stack as an image opener.</li><li>On <code>]</code>, the same look-for-link procedure resolves inline, full, collapsed and shortcut forms; a successful match produces an image node instead of a link.</li><li>Building an image does not deactivate earlier <code>[</code> openers, and an image description may contain links.</li><li>Rendering: <code>&lt;img src=&quot;...&quot; alt=&quot;...&quot; title=&quot;...&quot; /&gt;</code>. <code>alt</code> is the plain-string content of the description: emphasis and link formatting stripped, nested image and link text flattened to their text, code span content included. <code>src</code> is percent-encoded like link hrefs; <code>alt</code>, <code>src</code> and <code>title</code> are HTML-escaped. The <code>title</code> attribute is omitted when absent.</li><li>An empty description produces <code>alt=&quot;&quot;</code>.</li><li>Link labels still cannot contain unescaped brackets, and <code>\!</code> or <code>!\[</code> produce a literal <code>!</code> or literal text as the escape rules dictate.</li></ul>
+<h2>Interfaces</h2>
+<ul><li><code>inline.image</code>: image node production and its HTML rendering.</li></ul>
+<h2>Programmatic Acceptance</h2>
+<p>The complete <code>Images</code> section and the image examples inside <code>Links</code> (519, 522, 533) run in the inline integration story. This story gates a coverage set across all four forms.</p>
+<p>=== AC inl008-ex574 ===<br>Intent: An inline image with a title renders as an img element with src, alt and title.<br>Suite: scoped<br>Cite: sources/spec.txt:8566-8570<br>Probe: --dump-tests<br>Probe Count: json</p>
+<p>import os import subprocess import sys</p>
+<p>result = subprocess.run( [sys.executable, &quot;sources/spec_tests.py&quot;, &quot;--program&quot;, os.path.abspath(&quot;commonmark&quot;), &quot;--spec&quot;, &quot;sources/spec.txt&quot;, &quot;--pattern&quot;, &quot;^Images$&quot;, &quot;--number&quot;, &quot;574&quot;], capture_output=True, text=True, ) print(result.stdout) print(result.stderr, file=sys.stderr) assert result.returncode == 0 === END AC inl008-ex574 ===</p>
+<p>=== AC inl008-ex575 ===<br>Intent: A shortcut image takes its alt from the plain text of a description that contains emphasis, and its title from the definition.<br>Suite: scoped<br>Cite: sources/spec.txt:8573-8579<br>Probe: --dump-tests<br>Probe Count: json</p>
+<p>import os import subprocess import sys</p>
+<p>result = subprocess.run( [sys.executable, &quot;sources/spec_tests.py&quot;, &quot;--program&quot;, os.path.abspath(&quot;commonmark&quot;), &quot;--spec&quot;, &quot;sources/spec.txt&quot;, &quot;--pattern&quot;, &quot;^Images$&quot;, &quot;--number&quot;, &quot;575&quot;], capture_output=True, text=True, ) print(result.stdout) print(result.stderr, file=sys.stderr) assert result.returncode == 0 === END AC inl008-ex575 ===</p>
+<p>=== AC inl008-ex576 ===<br>Intent: A nested image inside an image description contributes only its text to the outer alt.<br>Suite: scoped<br>Cite: sources/spec.txt:8582-8586<br>Probe: --dump-tests<br>Probe Count: json</p>
+<p>import os import subprocess import sys</p>
+<p>result = subprocess.run( [sys.executable, &quot;sources/spec_tests.py&quot;, &quot;--program&quot;, os.path.abspath(&quot;commonmark&quot;), &quot;--spec&quot;, &quot;sources/spec.txt&quot;, &quot;--pattern&quot;, &quot;^Images$&quot;, &quot;--number&quot;, &quot;576&quot;], capture_output=True, text=True, ) print(result.stdout) print(result.stderr, file=sys.stderr) assert result.returncode == 0 === END AC inl008-ex576 ===</p>
+<p>=== AC inl008-ex577 ===<br>Intent: A link inside an image description is flattened to its text in the alt attribute.<br>Suite: scoped<br>Cite: sources/spec.txt:8589-8593<br>Probe: --dump-tests<br>Probe Count: json</p>
+<p>import os import subprocess import sys</p>
+<p>result = subprocess.run( [sys.executable, &quot;sources/spec_tests.py&quot;, &quot;--program&quot;, os.path.abspath(&quot;commonmark&quot;), &quot;--spec&quot;, &quot;sources/spec.txt&quot;, &quot;--pattern&quot;, &quot;^Images$&quot;, &quot;--number&quot;, &quot;577&quot;], capture_output=True, text=True, ) print(result.stdout) print(result.stderr, file=sys.stderr) assert result.returncode == 0 === END AC inl008-ex577 ===</p>
+<p>=== AC inl008-ex578 ===<br>Intent: A collapsed reference image resolves from its own description text.<br>Suite: scoped<br>Cite: sources/spec.txt:8603-8609<br>Probe: --dump-tests<br>Probe Count: json</p>
+<p>import os import subprocess import sys</p>
+<p>result = subprocess.run( [sys.executable, &quot;sources/spec_tests.py&quot;, &quot;--program&quot;, os.path.abspath(&quot;commonmark&quot;), &quot;--spec&quot;, &quot;sources/spec.txt&quot;, &quot;--pattern&quot;, &quot;^Images$&quot;, &quot;--number&quot;, &quot;578&quot;], capture_output=True, text=True, ) print(result.stdout) print(result.stderr, file=sys.stderr) assert result.returncode == 0 === END AC inl008-ex578 ===</p>
+<p>=== AC inl008-ex580 ===<br>Intent: A plain inline image without a title omits the title attribute.<br>Suite: scoped<br>Cite: sources/spec.txt:8621-8625<br>Probe: --dump-tests<br>Probe Count: json</p>
+<p>import os import subprocess import sys</p>
+<p>result = subprocess.run( [sys.executable, &quot;sources/spec_tests.py&quot;, &quot;--program&quot;, os.path.abspath(&quot;commonmark&quot;), &quot;--spec&quot;, &quot;sources/spec.txt&quot;, &quot;--pattern&quot;, &quot;^Images$&quot;, &quot;--number&quot;, &quot;580&quot;], capture_output=True, text=True, ) print(result.stdout) print(result.stderr, file=sys.stderr) assert result.returncode == 0 === END AC inl008-ex580 ===</p>
+<p>=== AC inl008-ex583 ===<br>Intent: An image with an empty description produces an empty alt attribute.<br>Suite: scoped<br>Cite: sources/spec.txt:8642-8646<br>Probe: --dump-tests<br>Probe Count: json</p>
+<p>import os import subprocess import sys</p>
+<p>result = subprocess.run( [sys.executable, &quot;sources/spec_tests.py&quot;, &quot;--program&quot;, os.path.abspath(&quot;commonmark&quot;), &quot;--spec&quot;, &quot;sources/spec.txt&quot;, &quot;--pattern&quot;, &quot;^Images$&quot;, &quot;--number&quot;, &quot;583&quot;], capture_output=True, text=True, ) print(result.stdout) print(result.stderr, file=sys.stderr) assert result.returncode == 0 === END AC inl008-ex583 ===</p>
+<p>=== AC inl008-ex586 ===<br>Intent: A collapsed reference image with a title renders the definition&#x27;s source and title.<br>Suite: scoped<br>Cite: sources/spec.txt:8671-8677<br>Probe: --dump-tests<br>Probe Count: json</p>
+<p>import os import subprocess import sys</p>
+<p>result = subprocess.run( [sys.executable, &quot;sources/spec_tests.py&quot;, &quot;--program&quot;, os.path.abspath(&quot;commonmark&quot;), &quot;--spec&quot;, &quot;sources/spec.txt&quot;, &quot;--pattern&quot;, &quot;^Images$&quot;, &quot;--number&quot;, &quot;586&quot;], capture_output=True, text=True, ) print(result.stdout) print(result.stderr, file=sys.stderr) assert result.returncode == 0 === END AC inl008-ex586 ===</p>
+<p>=== AC inl008-ex590 ===<br>Intent: A shortcut reference image resolves from a bare bracketed description.<br>Suite: scoped<br>Cite: sources/spec.txt:8716-8722<br>Probe: --dump-tests<br>Probe Count: json</p>
+<p>import os import subprocess import sys</p>
+<p>result = subprocess.run( [sys.executable, &quot;sources/spec_tests.py&quot;, &quot;--program&quot;, os.path.abspath(&quot;commonmark&quot;), &quot;--spec&quot;, &quot;sources/spec.txt&quot;, &quot;--pattern&quot;, &quot;^Images$&quot;, &quot;--number&quot;, &quot;590&quot;], capture_output=True, text=True, ) print(result.stdout) print(result.stderr, file=sys.stderr) assert result.returncode == 0 === END AC inl008-ex590 ===</p>
+<p>=== AC inl008-ex595 ===<br>Intent: An escaped exclamation mark leaves a literal bang in front of an ordinary reference link.<br>Suite: scoped<br>Cite: sources/spec.txt:8772-8778<br>Probe: --dump-tests<br>Probe Count: json</p>
+<p>import os import subprocess import sys</p>
+<p>result = subprocess.run( [sys.executable, &quot;sources/spec_tests.py&quot;, &quot;--program&quot;, os.path.abspath(&quot;commonmark&quot;), &quot;--spec&quot;, &quot;sources/spec.txt&quot;, &quot;--pattern&quot;, &quot;^Images$&quot;, &quot;--number&quot;, &quot;595&quot;], capture_output=True, text=True, ) print(result.stdout) print(result.stderr, file=sys.stderr) assert result.returncode == 0 === END AC inl008-ex595 ===</p>
+<h2>User Acceptance</h2>
+<ul><li>None.</li></ul>
+<h2>Guardrails</h2>
+<ul><li>Alt text is the plain-string content only; never render nested tags into <code>alt</code>.</li><li>Images must not deactivate earlier <code>[</code> openers.</li><li>Never edit the supplied read-only sources; never special-case spec examples; use no public Markdown implementation.</li></ul></article>
+</main>
+</body>
+</html>

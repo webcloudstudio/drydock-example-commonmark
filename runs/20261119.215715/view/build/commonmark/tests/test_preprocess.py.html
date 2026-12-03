@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>build/commonmark/tests/test_preprocess.py</title>
+<link rel="stylesheet" href="../../../../assets/kit.css">
+</head>
+<body>
+<main>
+<header class="fileheader"><div class="kind">Run artifact</div><h1>build/commonmark/tests/test_preprocess.py</h1><div class="filenav"><a href="../../../../index.html">&larr; Report</a><a href="../../../../build/commonmark/tests/test_preprocess.py">Raw file</a></div></header>
+<article class="doc"><pre>&quot;&quot;&quot;Input normalization and line splitting.&quot;&quot;&quot;
+
+import pytest
+
+from commonmark_core.preprocess import normalize_input, split_lines
+
+
+def test_normalize_input_replaces_nul_with_replacement_character():
+    assert normalize_input(&quot;a\x00b&quot;) == &quot;a�b&quot;
+
+
+def test_normalize_input_leaves_text_without_nul_unchanged():
+    assert normalize_input(&quot;abc&quot;) == &quot;abc&quot;
+
+
+def test_normalize_input_empty_string():
+    assert normalize_input(&quot;&quot;) == &quot;&quot;
+
+
+def test_normalize_input_is_idempotent():
+    once = normalize_input(&quot;\x00\x00&quot;)
+    assert normalize_input(once) == once
+
+
+@pytest.mark.parametrize(
+    (&quot;text&quot;, &quot;expected&quot;),
+    [
+        (&quot;&quot;, []),
+        (&quot;one&quot;, [&quot;one&quot;]),
+        (&quot;a\nb&quot;, [&quot;a&quot;, &quot;b&quot;]),
+        (&quot;a\r\nb&quot;, [&quot;a&quot;, &quot;b&quot;]),
+        (&quot;a\rb&quot;, [&quot;a&quot;, &quot;b&quot;]),
+        (&quot;a\r\rb&quot;, [&quot;a&quot;, &quot;&quot;, &quot;b&quot;]),
+        (&quot;a\n\nb&quot;, [&quot;a&quot;, &quot;&quot;, &quot;b&quot;]),
+        (&quot;a\n&quot;, [&quot;a&quot;]),
+        (&quot;a\r\n&quot;, [&quot;a&quot;]),
+        (&quot;a\r&quot;, [&quot;a&quot;]),
+        (&quot;\n&quot;, [&quot;&quot;]),
+        (&quot;\r\n&quot;, [&quot;&quot;]),
+        (&quot;a\n\n&quot;, [&quot;a&quot;, &quot;&quot;]),
+        (&quot;a\r\n\r\n&quot;, [&quot;a&quot;, &quot;&quot;]),
+    ],
+)
+def test_split_lines_splits_on_lf_cr_and_crlf(text, expected):
+    assert split_lines(text) == expected
+
+
+def test_split_lines_keeps_leading_and_trailing_whitespace_within_a_line():
+    assert split_lines(&quot;  a  \n\tb&quot;) == [&quot;  a  &quot;, &quot;\tb&quot;]
+
+
+def test_split_lines_crlf_is_one_terminator_not_two():
+    assert split_lines(&quot;a\r\nb\r\nc&quot;) == [&quot;a&quot;, &quot;b&quot;, &quot;c&quot;]
+
+
+def test_split_lines_keeps_text_without_terminator_as_final_line():
+    assert split_lines(&quot;only&quot;) == [&quot;only&quot;]
+</pre></article>
+</main>
+</body>
+</html>

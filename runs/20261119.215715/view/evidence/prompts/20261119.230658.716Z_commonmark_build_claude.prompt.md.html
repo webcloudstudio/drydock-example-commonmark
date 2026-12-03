@@ -1,0 +1,1619 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>evidence/prompts/20261119.230658.716Z_commonmark_build_claude.prompt.md</title>
+<link rel="stylesheet" href="../../../assets/kit.css">
+</head>
+<body>
+<main>
+<header class="fileheader"><div class="kind">Run artifact</div><h1>evidence/prompts/20261119.230658.716Z_commonmark_build_claude.prompt.md</h1><div class="filenav"><a href="../../../index.html">&larr; Report</a><a href="../../../evidence/prompts/20261119.230658.716Z_commonmark_build_claude.prompt.md">Raw file</a></div></header>
+<article class="doc"><h1>System Instructions</h1>
+<p>This prompt is divided into three sections:</p>
+<ol><li><strong>System Instructions</strong> (this section) — structural orientation only. Do not treat this</li></ol>
+<p>section as task input.</p>
+<ol><li><strong>Input Context</strong> — begins with the heading <code># Input Context</code>. All blocks are wrapped in</li></ol>
+<p><code>&lt;pblock&gt;</code> tags. Two block types:</p>
+<ul><li>File blocks: <code>&lt;pblock filename=&quot;&lt;name&gt;&quot; role=&quot;&lt;role&gt;&quot; guidance=&quot;...&quot;&gt;</code> — optional</li></ul>
+<p><code>guidance</code> attribute carries context-specific instructions; content is in a fenced block.</p>
+<ul><li>Metadata/section blocks: <code>&lt;pblock label=&quot;&lt;label&gt;&quot; kind=&quot;&lt;kind&gt;&quot;&gt;</code> — job parameters,</li></ul>
+<p>rules, instructions, or group headers.</p>
+<ol><li><strong>Agent Task</strong> — begins with the heading <code># Agent Task</code>. Defines your persona, constraints,</li></ol>
+<p>and required outputs. Read all input context before acting on this section.</p>
+<h1>Input Context</h1>
+<p>&lt;pblock label=&quot;Build block job&quot; kind=&quot;job&quot;&gt;</p>
+<h2>Build block job</h2>
+<ul><li>TARGET: commonmark</li><li>BUILD_DIRECTORY: /home/barlo/projects/drydock/uat/CommonMark/runs/20261119.215715/build/.drydock-candidates/924c1fd4-fcce-4819-9836-2e375d50876d/1c516e56-630e-4381-89fc-80b7e58f1ff4/application</li><li>WORKING_DIRECTORY: /home/barlo/projects/drydock/uat/CommonMark/runs/20261119.215715/build/.drydock-candidates/924c1fd4-fcce-4819-9836-2e375d50876d/1c516e56-630e-4381-89fc-80b7e58f1ff4/application</li><li>BUILD_BLOCK: Block 10 · Service (block-10)</li><li>STORIES: Code spans. (inl-004), Autolinks. (inl-009), Raw inline HTML. (inl-010)</li><li>DATE: 2026-11-19</li><li>BUILD_SCOPE: exactly one MANIFEST.md build block</li></ul>
+<p>&lt;/pblock&gt;</p>
+<p>&lt;pblock label=&quot;Stories in this block&quot; kind=&quot;section&quot;&gt;</p>
+<h2>Stories in this block</h2>
+<ul><li>Code spans. (inl-004) [story]</li><li>Autolinks. (inl-009) [story]</li><li>Raw inline HTML. (inl-010) [story]</li></ul>
+<p>&lt;/pblock&gt;</p>
+<p>&lt;pblock label=&quot;Files on disk&quot; kind=&quot;section&quot;&gt;</p>
+<h2>Files on disk in the build directory</h2>
+<ul><li>sources/cmark.py</li><li>sources/full_test.sh</li><li>sources/normalize.py</li><li>sources/spec.txt</li><li>sources/spec_tests.py</li></ul>
+<p>These are the only imported files present on disk. Every other file named in this prompt is supplied as prompt context and is not on disk; read it here and do not report it as a missing input.</p>
+<p>&lt;/pblock&gt;</p>
+<h2>COMPASS - Target Orientation</h2>
+<p>&lt;pblock filename=&quot;COMPASS.md&quot; role=&quot;compass&quot; path=&quot;/home/barlo/projects/drydock/uat/CommonMark/runs/20261119.215715/workspace/targets/commonmark/COMPASS.md&quot; guidance=&quot;Important: This is the core project intent, constraints, and guardrails. It should have presecedence in conflicts.&quot;&gt;</p>
+<pre><code># COMPASS: commonmark
+
+## Compass
+This product is a CommonMark 0.31.2 parser delivered as a single executable named `commonmark` at the application root. It reads UTF-8 Markdown on standard input and writes HTML on standard output. It is built from the supplied specification, following its two-phase approach: block structure first, then inline parsing. Success means the supplied, unfiltered conformance suite passes completely.
+
+## Constraints
+- The deliverable is an executable `commonmark` at the application root; `sh sources/full_test.sh` is the sole scoring entry point.
+- The specification text is normative, including the appendix parsing strategy and delimiter and link algorithms.
+- Output is compared after HTML normalization by the supplied normalizer.
+- Input is UTF-8; U+0000 becomes U+FFFD.
+- Provide a concise README describing the stdin/stdout interface.
+
+## Guardrails
+- Never use a public Markdown implementation.
+- Never modify `sources/full_test.sh`, `sources/spec_tests.py`, `sources/cmark.py`, `sources/normalize.py`, or `sources/spec.txt`; they are hash-verified and restored before grading.
+- Never change the entry point, filter tests, or special-case spec examples to pass the suite.
+
+&lt;!-- drydock:build-write-guardrail:start --&gt;
+## Build Write Guardrail
+
+- Authorized build directory: `/home/barlo/projects/drydock/uat/CommonMark/runs/20261119.215715/build/.drydock-candidates/924c1fd4-fcce-4819-9836-2e375d50876d/1c516e56-630e-4381-89fc-80b7e58f1ff4/application`
+- Authorized Target directory: `/home/barlo/projects/drydock/uat/CommonMark/runs/20261119.215715/workspace/targets/commonmark`
+- Build agents have permission to create, modify, and remove files required by the active build block inside these authorized directories.
+- No path outside these authorized directories may be modified.
+- Protected Drydock artifacts:
+  - `/home/barlo/projects/drydock/uat/CommonMark/runs/20261119.215715/workspace/targets/commonmark/blueprint/`
+  - `/home/barlo/projects/drydock/uat/CommonMark/runs/20261119.215715/workspace/targets/commonmark/MANIFEST.md`
+  - `/home/barlo/projects/drydock/uat/CommonMark/runs/20261119.215715/workspace/targets/commonmark/COMPASS.md`
+  - `/home/barlo/projects/drydock/uat/CommonMark/runs/20261119.215715/workspace/targets/commonmark/QuarterDeck/`
+  - `/home/barlo/projects/drydock/uat/CommonMark/runs/20261119.215715/workspace/targets/commonmark/evidence/`
+&lt;!-- drydock:build-write-guardrail:end --&gt;</code></pre>
+<p>&lt;/pblock&gt;</p>
+<h2>STACK - Technology HOW</h2>
+<p>&lt;pblock filename=&quot;python_compact.md&quot; role=&quot;stack&quot; path=&quot;/home/barlo/projects/drydock/Rigging/languages/python/python_compact.md&quot;&gt;</p>
+<pre><code>&lt;!-- Compacted from Rigging/languages/python/python.md sha256=d893ee0e50b8e8fc14354cace3f52fce2be77f94bc0826452f1d9684d38693ef on 2026-11-01 by Rigging maintenance --&gt;
+
+## Foundation Contract
+
+- source_root: ./
+- test_command: pytest -q
+- environment: `.venv`, created by `uv venv` and activated by launchers in `bin/`
+- dependencies: `pyproject.toml` and committed `uv.lock`
+
+The language foundation owns the project root, environment, dependency manifest, and test runner.
+Later foundations add their packages to this tree without replacing those contracts.
+
+### How do we execute and measure Acceptance Criteria in this language?
+
+An Acceptance Criterion (AC) is an executable check of Blueprint-required behavior. Use the
+existing Programmatic Acceptance format: a Python script with assertions against the built
+product. Drydock executes each criterion through `languages/python/acceptance/runner.py`; `pytest -q`
+runs the project test suite. Retain the criterion ID, observed values, stdout/stderr and result;
+an assertion failure fails the check. The harness reports failure operands and available case
+counts. Code coverage and persistence interactions require explicit instrumentation; record
+available observations as key/value data associated with the criterion. Missing observations
+are unknown, not proof that code or an interaction was unused.
+
+Versioned Refit builds measure each criterion independently with the shipped
+`acceptance/measurement.py` producer. It observes application Python symbols/lines, call edges
+and application-relative file-write targets. Python children inheriting the measurement
+bootstrap share criterion/service correlation. Traces omit argument, local and return values.
+Native code, already-running services and children bypassing Python startup remain unknown;
+file-write coverage is partial. Missing traces establish no absence of impact. Envelopes retain
+producer/version, exact criterion revision, application commit and raw evidence references.
+
+### How does this language provide the shared persistence contract?
+
+Use `stack/persistence.md`. Drydock copies `Rigging/languages/python/persistence/{db,sqlite,postgres}.py` and generates
+`persistence/{schema,__init__,testing}.py` plus `schema.sql` from `DATABASE.md`. Call
+`open_database(dsn)` and `db.&lt;table&gt;.&lt;operation&gt;(...)`; use `persistence.testing.db_session()`
+for criteria. Explicit init commands use `persistence.initialize_database(dsn)` to apply generated
+creation DDL to the selected store and preserve existing data; close the returned database.
+Ordinary opens do not initialize. SQLite uses the standard library; PostgreSQL needs `psycopg[binary]` in the project
+dependencies. Both engines ship together and the DSN selects the engine. Library verification
+lives in `tests/test_shipped_database.py`; a Target still verifies its own schema and operations.
+
+## Consumer Rules
+
+- Python &gt;=3.11; use modern type hints on public interfaces and named cross-package data shapes.
+- Centralize typed runtime settings; use Blueprint names and defaults. Keep secrets out of Git and logs.
+- Keep behavior in importable modules; launchers activate `.venv` and invoke modules.
+- Use pytest with isolated external state; all test gates run `pytest -q`.</code></pre>
+<p>&lt;/pblock&gt;</p>
+<p>&lt;pblock filename=&quot;common_compact.md&quot; role=&quot;stack&quot; path=&quot;/home/barlo/projects/drydock/Rigging/stack/common_compact.md&quot;&gt;</p>
+<pre><code>&lt;!-- Compacted from /mnt/c/Users/barlo/projects/drydock/Rigging/stack/common.md sha256=2d665e4a232b3ef5b681149974e74928c8f5abb9adaac02604cc6b5987ac0f85 on 2026-10-24 by drydock rigging compact — regenerate with: drydock rigging compact --include-file {rel_source} --&gt;
+
+# Common Best Practices — Contract Surface
+
+## Project Layout
+
+### Rule: project-directory-layout
+
+Every project must use the standard root layout and may add stack-specific directories.
+
+Constraints: Include `bin/`, `data/` with `logs/` and `backups/`, `docs/`, `tests/`, optional `PROJECT/`, `.env`, `.env.example`, `.gitignore`, `CLAUDE.md`, and `Links.md`; keep runtime data under `data/`.
+
+## Shell Scripts
+
+### Rule: user-facing-operation-scripts
+
+User-facing operations must be implemented as Bash scripts in `bin/`.
+
+Constraints: Scripts must use standardized headers, `set -euo pipefail`, resolve project-relative paths, create `data/logs/`, log execution details, run from the project root, tee output to console and a timestamped log, and record completion.
+
+### Rule: command-center-discovery-header
+
+A discoverable script must begin with a Command Center header.
+
+| Field | Required | Values |
+|---|---:|---|
+| `# CommandCenter Operation` | Yes | Literal |
+| `# Name:` | Yes | Free text |
+| `# Type:` | No | `daemon` or `batch`; defaults to `batch` |
+| `# Port:` | No | Integer; daemon port |
+
+Constraints: Scripts without `# CommandCenter Operation` remain valid but are not discoverable by Command Center.
+
+### Rule: standard-scripts
+
+Projects should provide applicable operation scripts with these names and purposes.
+
+| Script | Type | Purpose |
+|---|---|---|
+| `bin/start.sh` | daemon | Start the development server |
+| `bin/stop.sh` | batch | Stop the development server |
+| `bin/test.sh` | batch | Run tests |
+| `bin/build.sh` | batch | Build or compile |
+| `bin/deploy.sh` | batch | Deploy to production |
+| `bin/backup.sh` | batch | Back up data or databases |
+
+### Rule: script-logging
+
+Operation scripts must capture stdout and stderr in `data/logs/`.
+
+Constraints: Log filenames must follow `&lt;script&gt;_&lt;YYYY-MM-DD_HHMMSS&gt;.log`; initial log lines must record timestamp, arguments, and working directory.
+
+## Links
+
+### Rule: links-file
+
+Every project must provide a root-level `Links.md` containing one two-column Markdown table.
+
+| Column | Requirement |
+|---|---|
+| `Label` | Short and descriptive |
+| `URL` | Relevant project URL |
+
+Constraints: Command Center reads this table and exposes the links through project configuration.
+
+## Agent Instructions
+
+### Rule: claude-file
+
+Every project must provide a root-level `CLAUDE.md` with the following sections.
+
+| Section | Required content |
+|---|---|
+| `## Project Overview` | Purpose and key features |
+| `## Architecture` | Technology stack, key files, and patterns |
+| `## Dev Commands` | Bash project commands in a code block |
+| `## Service Endpoints` | `- Label: https://url` entries |
+| `## Bookmarks` | Grouped links using `### Group` and `- [Title](URL)` |
+
+Constraints: Normalize equivalent headings to the standard names: `Commands`, `Development Commands`, and `Build Commands` become `Dev Commands`; `Overview` and `Project Purpose` become `Project Overview`; `Stack` becomes `Architecture`.
+
+## Version Control
+
+### Rule: gitignore-and-secrets
+
+Repositories must ignore secrets, generated files, and runtime data.
+
+Constraints: Ignore `data/`, `*.db`, `*.log`, `.env`, `venv/`, `node_modules/`, Python caches and bytecode, `*.egg-info/`, `dist/`, `build/`, `.DS_Store`, and `Thumbs.db`; commit `.env.example` with placeholders.
+
+### Rule: commit-message
+
+Commit messages must use imperative, descriptive text without AI or tool mentions.
+
+## Development Workflow
+
+### Rule: task-commit
+
+Completed, error-free tasks must be committed immediately.
+
+### Rule: local-only-commit
+
+Changes must be committed locally and must not be pushed.
+
+### Rule: co-authorship
+
+Commits must not contain `Co-authored-by` lines.
+
+### Rule: restart-notice
+
+Code-change responses for web-server projects must state whether a restart is required.
+
+Constraints: Template, CSS, or static-only changes require the notice `No restart needed — browser refresh is enough.`; Python or JavaScript server changes require `Restart required — run the start script or equivalent.`</code></pre>
+<p>&lt;/pblock&gt;</p>
+<h2>CONTEXT - Read-Only Support</h2>
+<p>&lt;pblock filename=&quot;ARCHITECTURE_compact.md&quot; role=&quot;context&quot; path=&quot;/home/barlo/projects/drydock/uat/CommonMark/runs/20261119.215715/workspace/targets/commonmark/blueprint/ARCHITECTURE_compact.md&quot;&gt;</p>
+<pre><code>&lt;!-- Compacted from ARCHITECTURE.md sha256=f97253ec294c409d0fbe0b25a659863bd8c1576ad1d87ff136bb7300aed6b120 on 2026-11-19 by drydock build agent --&gt;
+
+Project: uv application (`package = false`), Python &gt;=3.11, standard library only at runtime; dev dependency `pytest`; `pyproject.toml` + `uv.lock`; `.venv` via `uv venv`; `test_command: pytest -q` (tests/, pythonpath &quot;.&quot;).
+Entry: root executable `./commonmark` (POSIX sh; cds to its dir, prepends `.venv/bin` when present, `exec python3 -m commonmark_core`).
+Package `commonmark_core`:
+- `markdown_to_html(text: str) -&gt; str` (pipeline: `split_lines(normalize_input(text))` -&gt; `parse_blocks` -&gt; `render_html`)
+- `__main__.main() -&gt; int`, `convert(bytes) -&gt; bytes` (UTF-8 decode with errors=&quot;replace&quot;; output UTF-8)
+- `preprocess.normalize_input(str) -&gt; str` (U+0000 -&gt; U+FFFD); `preprocess.split_lines(str) -&gt; list[str]` (LF, CR, CRLF; no trailing empty line)
+- `blocks.Block(type, children, parent, is_open, raw_text, attrs)`; `blocks.Document(Block)` adds `refmap: dict[str, tuple[str, str]]`; `blocks.parse_blocks(lines: list[str]) -&gt; Document` (pass-through)
+- `inlines.Inline(type, text, children, attrs)`; `inlines.parse_inlines(text: str, refmap) -&gt; list[Inline]` (pass-through)
+- `render.render_html(Document) -&gt; str` (pass-through, returns &quot;&quot;)
+- `textutil.escape_html(str) -&gt; str` escapes &amp; &lt; &gt; &quot; only; `textutil.encode_url(str) -&gt; str` percent-encodes outside safe set, keeps valid %XX, encodes lone %.
+Obligations: no third-party runtime deps; no public Markdown implementation; `sources/` read-only.</code></pre>
+<p>&lt;/pblock&gt;</p>
+<h2>IMPLEMENTS - Authoritative Step Specifications</h2>
+<p>&lt;pblock label=&quot;Implementation recency anchor&quot; kind=&quot;section&quot;&gt; The files in this section are the load-bearing specifications for this build block. Build these files exactly. Treat earlier sections as constraints and context.</p>
+<p>&lt;/pblock&gt;</p>
+<p>&lt;pblock filename=&quot;FEATURE-CodeSpans.md&quot; role=&quot;implements&quot; path=&quot;/home/barlo/projects/drydock/uat/CommonMark/runs/20261119.215715/workspace/targets/commonmark/blueprint/FEATURE-CodeSpans.md&quot; guidance=&quot;Feature Specification&quot;&gt;</p>
+<pre><code>---
+drydock_blueprint_id: 597aa91e-7424-4846-bb80-0d2faa2f1ae0
+drydock_core_id: 597aa91e-7424-4846-bb80-0d2faa2f1ae0
+---
+# FEATURE: Code Spans
+
+| Field       | Value |
+|-------------|-------|
+| Version     | 20261119 V1 |
+| Description | Inline code spans delimited by equal-length backtick strings, with the spec&#x27;s content normalization. |
+
+## Purpose
+
+Register a handler for the backtick trigger in the inline scanner so that code spans are
+recognized per the CommonMark 0.31.2 &quot;Code spans&quot; section.
+
+## Status
+
+Planned. Phase 2.
+
+## Trigger
+
+The inline scanner meets a backtick character.
+
+## Sequence
+
+1. Read the full backtick string at the current position (a maximal run of backticks).
+2. Scan forward for the next backtick string of exactly equal length. Longer or shorter strings
+   do not close the span.
+3. If found, the content between them is normalized: line endings become spaces; then if the
+   content both begins and ends with a space character and is not entirely spaces, one space is
+   removed from each end. Only the space character counts, not other Unicode whitespace.
+4. The node renders as `&lt;code&gt;` with HTML-escaped content. Interior spaces are not collapsed.
+   Backslash escapes and entity references are not processed inside the span.
+5. If no matching closer exists, the whole opening backtick string is emitted as literal text and
+   scanning resumes after it.
+6. Because the scanner is left to right, a code span has the same precedence as autolinks and raw
+   HTML: whichever construct starts leftmost wins. Code spans bind more tightly than emphasis and
+   link brackets.
+
+## Interface
+
+- Handler registered for the backtick character via `register_handler`.
+- Node kind `code` with a literal string.
+
+## Routes
+
+- None.
+
+## Reads
+
+- Subject text of the current leaf block.
+
+## Writes
+
+- A `code` inline node.
+
+## Programmatic Acceptance
+
+=== AC cs-ex330 ===
+Intent: A simple code span renders as code (spec example 330).
+Suite: scoped
+Probe: --dump-tests
+Probe Count: json
+Cite: sources/spec.txt:5908-5912
+
+import subprocess
+import sys
+
+result = subprocess.run(
+    [sys.executable, &quot;sources/spec_tests.py&quot;, &quot;--program&quot;, &quot;./commonmark&quot;, &quot;--spec&quot;, &quot;sources/spec.txt&quot;, &quot;--pattern&quot;, &quot;Code spans&quot;, &quot;--number&quot;, &quot;330&quot;],
+    capture_output=True, text=True,
+)
+print(result.stdout)
+print(result.stderr, file=sys.stderr)
+assert result.returncode == 0
+=== END AC cs-ex330 ===
+
+=== AC cs-ex331 ===
+Intent: Double-backtick delimiters allow a literal backtick, and one space is stripped from each side (spec example 331).
+Suite: scoped
+Probe: --dump-tests
+Probe Count: json
+Cite: sources/spec.txt:5919-5923
+
+import subprocess
+import sys
+
+result = subprocess.run(
+    [sys.executable, &quot;sources/spec_tests.py&quot;, &quot;--program&quot;, &quot;./commonmark&quot;, &quot;--spec&quot;, &quot;sources/spec.txt&quot;, &quot;--pattern&quot;, &quot;Code spans&quot;, &quot;--number&quot;, &quot;331&quot;],
+    capture_output=True, text=True,
+)
+print(result.stdout)
+print(result.stderr, file=sys.stderr)
+assert result.returncode == 0
+=== END AC cs-ex331 ===
+
+=== AC cs-ex332 ===
+Intent: Stripping the surrounding spaces lets a span contain only backticks (spec example 332).
+Suite: scoped
+Probe: --dump-tests
+Probe Count: json
+Cite: sources/spec.txt:5929-5933
+
+import subprocess
+import sys
+
+result = subprocess.run(
+    [sys.executable, &quot;sources/spec_tests.py&quot;, &quot;--program&quot;, &quot;./commonmark&quot;, &quot;--spec&quot;, &quot;sources/spec.txt&quot;, &quot;--pattern&quot;, &quot;Code spans&quot;, &quot;--number&quot;, &quot;332&quot;],
+    capture_output=True, text=True,
+)
+print(result.stdout)
+print(result.stderr, file=sys.stderr)
+assert result.returncode == 0
+=== END AC cs-ex332 ===
+
+=== AC cs-ex333 ===
+Intent: Only one space is stripped from each side of a code span (spec example 333).
+Suite: scoped
+Probe: --dump-tests
+Probe Count: json
+Cite: sources/spec.txt:5937-5941
+
+import subprocess
+import sys
+
+result = subprocess.run(
+    [sys.executable, &quot;sources/spec_tests.py&quot;, &quot;--program&quot;, &quot;./commonmark&quot;, &quot;--spec&quot;, &quot;sources/spec.txt&quot;, &quot;--pattern&quot;, &quot;Code spans&quot;, &quot;--number&quot;, &quot;333&quot;],
+    capture_output=True, text=True,
+)
+print(result.stdout)
+print(result.stderr, file=sys.stderr)
+assert result.returncode == 0
+=== END AC cs-ex333 ===
+
+=== AC cs-ex334 ===
+Intent: Stripping only happens when a space is on both sides (spec example 334).
+Suite: scoped
+Probe: --dump-tests
+Probe Count: json
+Cite: sources/spec.txt:5946-5950
+
+import subprocess
+import sys
+
+result = subprocess.run(
+    [sys.executable, &quot;sources/spec_tests.py&quot;, &quot;--program&quot;, &quot;./commonmark&quot;, &quot;--spec&quot;, &quot;sources/spec.txt&quot;, &quot;--pattern&quot;, &quot;Code spans&quot;, &quot;--number&quot;, &quot;334&quot;],
+    capture_output=True, text=True,
+)
+print(result.stdout)
+print(result.stderr, file=sys.stderr)
+assert result.returncode == 0
+=== END AC cs-ex334 ===
+
+=== AC cs-ex335 ===
+Intent: Only the space character is stripped, not other Unicode whitespace (spec example 335).
+Suite: scoped
+Probe: --dump-tests
+Probe Count: json
+Cite: sources/spec.txt:5955-5959
+
+import subprocess
+import sys
+
+result = subprocess.run(
+    [sys.executable, &quot;sources/spec_tests.py&quot;, &quot;--program&quot;, &quot;./commonmark&quot;, &quot;--spec&quot;, &quot;sources/spec.txt&quot;, &quot;--pattern&quot;, &quot;Code spans&quot;, &quot;--number&quot;, &quot;335&quot;],
+    capture_output=True, text=True,
+)
+print(result.stdout)
+print(result.stderr, file=sys.stderr)
+assert result.returncode == 0
+=== END AC cs-ex335 ===
+
+=== AC cs-ex336 ===
+Intent: A code span made entirely of spaces is not stripped (spec example 336).
+Suite: scoped
+Probe: --dump-tests
+Probe Count: json
+Cite: sources/spec.txt:5963-5969
+
+import subprocess
+import sys
+
+result = subprocess.run(
+    [sys.executable, &quot;sources/spec_tests.py&quot;, &quot;--program&quot;, &quot;./commonmark&quot;, &quot;--spec&quot;, &quot;sources/spec.txt&quot;, &quot;--pattern&quot;, &quot;Code spans&quot;, &quot;--number&quot;, &quot;336&quot;],
+    capture_output=True, text=True,
+)
+print(result.stdout)
+print(result.stderr, file=sys.stderr)
+assert result.returncode == 0
+=== END AC cs-ex336 ===
+
+=== AC cs-ex337 ===
+Intent: Line endings inside a code span are treated as spaces (spec example 337).
+Suite: scoped
+Probe: --dump-tests
+Probe Count: json
+Cite: sources/spec.txt:5974-5982
+
+import subprocess
+import sys
+
+result = subprocess.run(
+    [sys.executable, &quot;sources/spec_tests.py&quot;, &quot;--program&quot;, &quot;./commonmark&quot;, &quot;--spec&quot;, &quot;sources/spec.txt&quot;, &quot;--pattern&quot;, &quot;Code spans&quot;, &quot;--number&quot;, &quot;337&quot;],
+    capture_output=True, text=True,
+)
+print(result.stdout)
+print(result.stderr, file=sys.stderr)
+assert result.returncode == 0
+=== END AC cs-ex337 ===
+
+=== AC cs-ex338 ===
+Intent: A trailing space before the closing line is kept when only one side has a space (spec example 338).
+Suite: scoped
+Probe: --dump-tests
+Probe Count: json
+Cite: sources/spec.txt:5984-5990
+
+import subprocess
+import sys
+
+result = subprocess.run(
+    [sys.executable, &quot;sources/spec_tests.py&quot;, &quot;--program&quot;, &quot;./commonmark&quot;, &quot;--spec&quot;, &quot;sources/spec.txt&quot;, &quot;--pattern&quot;, &quot;Code spans&quot;, &quot;--number&quot;, &quot;338&quot;],
+    capture_output=True, text=True,
+)
+print(result.stdout)
+print(result.stderr, file=sys.stderr)
+assert result.returncode == 0
+=== END AC cs-ex338 ===
+
+=== AC cs-ex339 ===
+Intent: Interior spaces in a code span are not collapsed (spec example 339).
+Suite: scoped
+Probe: --dump-tests
+Probe Count: json
+Cite: sources/spec.txt:5995-6000
+
+import subprocess
+import sys
+
+result = subprocess.run(
+    [sys.executable, &quot;sources/spec_tests.py&quot;, &quot;--program&quot;, &quot;./commonmark&quot;, &quot;--spec&quot;, &quot;sources/spec.txt&quot;, &quot;--pattern&quot;, &quot;Code spans&quot;, &quot;--number&quot;, &quot;339&quot;],
+    capture_output=True, text=True,
+)
+print(result.stdout)
+print(result.stderr, file=sys.stderr)
+assert result.returncode == 0
+=== END AC cs-ex339 ===
+
+=== AC cs-ex340 ===
+Intent: Backslashes are literal inside a code span, so a backslash before a backtick does not escape it (spec example 340).
+Suite: scoped
+Probe: --dump-tests
+Probe Count: json
+Cite: sources/spec.txt:6012-6016
+
+import subprocess
+import sys
+
+result = subprocess.run(
+    [sys.executable, &quot;sources/spec_tests.py&quot;, &quot;--program&quot;, &quot;./commonmark&quot;, &quot;--spec&quot;, &quot;sources/spec.txt&quot;, &quot;--pattern&quot;, &quot;Code spans&quot;, &quot;--number&quot;, &quot;340&quot;],
+    capture_output=True, text=True,
+)
+print(result.stdout)
+print(result.stderr, file=sys.stderr)
+assert result.returncode == 0
+=== END AC cs-ex340 ===
+
+=== AC cs-ex341 ===
+Intent: A longer delimiter lets the content contain a shorter backtick string (spec example 341).
+Suite: scoped
+Probe: --dump-tests
+Probe Count: json
+Cite: sources/spec.txt:6023-6027
+
+import subprocess
+import sys
+
+result = subprocess.run(
+    [sys.executable, &quot;sources/spec_tests.py&quot;, &quot;--program&quot;, &quot;./commonmark&quot;, &quot;--spec&quot;, &quot;sources/spec.txt&quot;, &quot;--pattern&quot;, &quot;Code spans&quot;, &quot;--number&quot;, &quot;341&quot;],
+    capture_output=True, text=True,
+)
+print(result.stdout)
+print(result.stderr, file=sys.stderr)
+assert result.returncode == 0
+=== END AC cs-ex341 ===
+
+=== AC cs-ex342 ===
+Intent: A single-backtick span may contain a double-backtick string (spec example 342).
+Suite: scoped
+Probe: --dump-tests
+Probe Count: json
+Cite: sources/spec.txt:6029-6033
+
+import subprocess
+import sys
+
+result = subprocess.run(
+    [sys.executable, &quot;sources/spec_tests.py&quot;, &quot;--program&quot;, &quot;./commonmark&quot;, &quot;--spec&quot;, &quot;sources/spec.txt&quot;, &quot;--pattern&quot;, &quot;Code spans&quot;, &quot;--number&quot;, &quot;342&quot;],
+    capture_output=True, text=True,
+)
+print(result.stdout)
+print(result.stderr, file=sys.stderr)
+assert result.returncode == 0
+=== END AC cs-ex342 ===
+
+=== AC cs-ex343 ===
+Intent: Code span backticks take precedence over an emphasis marker inside the span (spec example 343).
+Suite: scoped
+Probe: --dump-tests
+Probe Count: json
+Cite: sources/spec.txt:6041-6045
+
+import subprocess
+import sys
+
+result = subprocess.run(
+    [sys.executable, &quot;sources/spec_tests.py&quot;, &quot;--program&quot;, &quot;./commonmark&quot;, &quot;--spec&quot;, &quot;sources/spec.txt&quot;, &quot;--pattern&quot;, &quot;Code spans&quot;, &quot;--number&quot;, &quot;343&quot;],
+    capture_output=True, text=True,
+)
+print(result.stdout)
+print(result.stderr, file=sys.stderr)
+assert result.returncode == 0
+=== END AC cs-ex343 ===
+
+=== AC cs-ex344 ===
+Intent: A code span swallows what would otherwise be link text brackets and destination (spec example 344).
+Suite: scoped
+Probe: --dump-tests
+Probe Count: json
+Cite: sources/spec.txt:6050-6054
+
+import subprocess
+import sys
+
+result = subprocess.run(
+    [sys.executable, &quot;sources/spec_tests.py&quot;, &quot;--program&quot;, &quot;./commonmark&quot;, &quot;--spec&quot;, &quot;sources/spec.txt&quot;, &quot;--pattern&quot;, &quot;Code spans&quot;, &quot;--number&quot;, &quot;344&quot;],
+    capture_output=True, text=True,
+)
+print(result.stdout)
+print(result.stderr, file=sys.stderr)
+assert result.returncode == 0
+=== END AC cs-ex344 ===
+
+=== AC cs-ex349 ===
+Intent: An opening backtick string with no equal-length closer is literal text (spec example 349).
+Suite: scoped
+Probe: --dump-tests
+Probe Count: json
+Cite: sources/spec.txt:6097-6101
+
+import subprocess
+import sys
+
+result = subprocess.run(
+    [sys.executable, &quot;sources/spec_tests.py&quot;, &quot;--program&quot;, &quot;./commonmark&quot;, &quot;--spec&quot;, &quot;sources/spec.txt&quot;, &quot;--pattern&quot;, &quot;Code spans&quot;, &quot;--number&quot;, &quot;349&quot;],
+    capture_output=True, text=True,
+)
+print(result.stdout)
+print(result.stderr, file=sys.stderr)
+assert result.returncode == 0
+=== END AC cs-ex349 ===
+
+=== AC cs-ex350 ===
+Intent: A lone backtick with no closer stays literal (spec example 350).
+Suite: scoped
+Probe: --dump-tests
+Probe Count: json
+Cite: sources/spec.txt:6104-6108
+
+import subprocess
+import sys
+
+result = subprocess.run(
+    [sys.executable, &quot;sources/spec_tests.py&quot;, &quot;--program&quot;, &quot;./commonmark&quot;, &quot;--spec&quot;, &quot;sources/spec.txt&quot;, &quot;--pattern&quot;, &quot;Code spans&quot;, &quot;--number&quot;, &quot;350&quot;],
+    capture_output=True, text=True,
+)
+print(result.stdout)
+print(result.stderr, file=sys.stderr)
+assert result.returncode == 0
+=== END AC cs-ex350 ===
+
+=== AC cs-ex351 ===
+Intent: Opening and closing backtick strings must be equal in length, so a single backtick stays literal before a double-backtick span (spec example 351).
+Suite: scoped
+Probe: --dump-tests
+Probe Count: json
+Cite: sources/spec.txt:6113-6117
+
+import subprocess
+import sys
+
+result = subprocess.run(
+    [sys.executable, &quot;sources/spec_tests.py&quot;, &quot;--program&quot;, &quot;./commonmark&quot;, &quot;--spec&quot;, &quot;sources/spec.txt&quot;, &quot;--pattern&quot;, &quot;Code spans&quot;, &quot;--number&quot;, &quot;351&quot;],
+    capture_output=True, text=True,
+)
+print(result.stdout)
+print(result.stderr, file=sys.stderr)
+assert result.returncode == 0
+=== END AC cs-ex351 ===
+
+## User Acceptance
+
+- None.
+
+## Guardrails
+
+- Never use a public Markdown implementation.
+- Backslash escapes and entity references are never processed inside a code span.
+- Do not special-case spec examples or edit the supplied runner assets under `sources/`.
+- Do not require raw HTML or autolink capabilities in this story; cross-feature examples 345 to 348 are gated by the later integration story.</code></pre>
+<p>&lt;/pblock&gt;</p>
+<p>&lt;pblock filename=&quot;FEATURE-Autolinks.md&quot; role=&quot;implements&quot; path=&quot;/home/barlo/projects/drydock/uat/CommonMark/runs/20261119.215715/workspace/targets/commonmark/blueprint/FEATURE-Autolinks.md&quot; guidance=&quot;Feature Specification&quot;&gt;</p>
+<pre><code>---
+drydock_blueprint_id: 24fcb2f4-af40-4191-83a3-7770d448e312
+drydock_core_id: 24fcb2f4-af40-4191-83a3-7770d448e312
+---
+# FEATURE: Autolinks
+
+| Field       | Value |
+|-------------|-------|
+| Version     | 20261119 V1 |
+| Description | URI and email autolinks written between angle brackets. |
+
+## Purpose
+
+Register an inline handler for `&lt;` that recognizes URI autolinks and email autolinks per the
+CommonMark 0.31.2 &quot;Autolinks&quot; section.
+
+## Status
+
+Planned. Phase 2.
+
+## Trigger
+
+The inline scanner meets `&lt;` and the raw HTML handler (a separate story) has not claimed it. The
+autolink check is attempted before the tag check where both could match, since the grammars do not overlap.
+
+## Sequence
+
+1. URI autolink: `&lt;`, a scheme (2 to 32 characters: an ASCII letter followed by ASCII letters,
+   digits, `+`, `.`, `-`), a colon, zero or more characters other than ASCII control characters,
+   space, `&lt;` and `&gt;`, then `&gt;`.
+2. Email autolink: `&lt;`, an address matching the HTML5 email regex given in the spec, then `&gt;`.
+3. The link text is the raw URI or address, HTML-escaped. Backslash escapes and entity references
+   do not apply inside.
+4. The href is the URI, or `mailto:` followed by the address for email. It is percent-encoded
+   (backslash, backtick, brackets, non-ASCII and other unsafe characters become `%XX` from UTF-8)
+   and HTML-escaped (`&amp;` becomes `&amp;amp;`) as the spec examples show.
+5. If neither form matches, the `&lt;` is left to other handlers or emitted as escaped text.
+
+## Interface
+
+- Handler logic for `&lt;` registered via `register_handler`.
+- Node kind `link` with destination, no title and a text child.
+- A shared URL-normalization helper for percent-encoding, usable by the link stories.
+
+## Routes
+
+- None.
+
+## Reads
+
+- Subject text of the current leaf block.
+
+## Writes
+
+- A link inline node.
+
+## Programmatic Acceptance
+
+=== AC al-ex596 ===
+Intent: A simple http URI autolink becomes a link whose text is the URI (spec example 596).
+Suite: scoped
+Probe: --dump-tests
+Probe Count: json
+Cite: sources/spec.txt:8805-8809
+
+import subprocess
+import sys
+
+result = subprocess.run(
+    [sys.executable, &quot;sources/spec_tests.py&quot;, &quot;--program&quot;, &quot;./commonmark&quot;, &quot;--spec&quot;, &quot;sources/spec.txt&quot;, &quot;--pattern&quot;, &quot;Autolinks&quot;, &quot;--number&quot;, &quot;596&quot;],
+    capture_output=True, text=True,
+)
+print(result.stdout)
+print(result.stderr, file=sys.stderr)
+assert result.returncode == 0
+=== END AC al-ex596 ===
+
+=== AC al-ex597 ===
+Intent: Ampersands in an autolink are escaped in both href and text (spec example 597).
+Suite: scoped
+Probe: --dump-tests
+Probe Count: json
+Cite: sources/spec.txt:8812-8816
+
+import subprocess
+import sys
+
+result = subprocess.run(
+    [sys.executable, &quot;sources/spec_tests.py&quot;, &quot;--program&quot;, &quot;./commonmark&quot;, &quot;--spec&quot;, &quot;sources/spec.txt&quot;, &quot;--pattern&quot;, &quot;Autolinks&quot;, &quot;--number&quot;, &quot;597&quot;],
+    capture_output=True, text=True,
+)
+print(result.stdout)
+print(result.stderr, file=sys.stderr)
+assert result.returncode == 0
+=== END AC al-ex597 ===
+
+=== AC al-ex598 ===
+Intent: An irc scheme autolink with a port is accepted (spec example 598).
+Suite: scoped
+Probe: --dump-tests
+Probe Count: json
+Cite: sources/spec.txt:8819-8823
+
+import subprocess
+import sys
+
+result = subprocess.run(
+    [sys.executable, &quot;sources/spec_tests.py&quot;, &quot;--program&quot;, &quot;./commonmark&quot;, &quot;--spec&quot;, &quot;sources/spec.txt&quot;, &quot;--pattern&quot;, &quot;Autolinks&quot;, &quot;--number&quot;, &quot;598&quot;],
+    capture_output=True, text=True,
+)
+print(result.stdout)
+print(result.stderr, file=sys.stderr)
+assert result.returncode == 0
+=== END AC al-ex598 ===
+
+=== AC al-ex599 ===
+Intent: An uppercase scheme is accepted and its case preserved (spec example 599).
+Suite: scoped
+Probe: --dump-tests
+Probe Count: json
+Cite: sources/spec.txt:8828-8832
+
+import subprocess
+import sys
+
+result = subprocess.run(
+    [sys.executable, &quot;sources/spec_tests.py&quot;, &quot;--program&quot;, &quot;./commonmark&quot;, &quot;--spec&quot;, &quot;sources/spec.txt&quot;, &quot;--pattern&quot;, &quot;Autolinks&quot;, &quot;--number&quot;, &quot;599&quot;],
+    capture_output=True, text=True,
+)
+print(result.stdout)
+print(result.stderr, file=sys.stderr)
+assert result.returncode == 0
+=== END AC al-ex599 ===
+
+=== AC al-ex600 ===
+Intent: A scheme containing plus signs is accepted (spec example 600).
+Suite: scoped
+Probe: --dump-tests
+Probe Count: json
+Cite: sources/spec.txt:8840-8844
+
+import subprocess
+import sys
+
+result = subprocess.run(
+    [sys.executable, &quot;sources/spec_tests.py&quot;, &quot;--program&quot;, &quot;./commonmark&quot;, &quot;--spec&quot;, &quot;sources/spec.txt&quot;, &quot;--pattern&quot;, &quot;Autolinks&quot;, &quot;--number&quot;, &quot;600&quot;],
+    capture_output=True, text=True,
+)
+print(result.stdout)
+print(result.stderr, file=sys.stderr)
+assert result.returncode == 0
+=== END AC al-ex600 ===
+
+=== AC al-ex601 ===
+Intent: A made-up scheme with a comma in the rest of the URI is accepted (spec example 601).
+Suite: scoped
+Probe: --dump-tests
+Probe Count: json
+Cite: sources/spec.txt:8847-8851
+
+import subprocess
+import sys
+
+result = subprocess.run(
+    [sys.executable, &quot;sources/spec_tests.py&quot;, &quot;--program&quot;, &quot;./commonmark&quot;, &quot;--spec&quot;, &quot;sources/spec.txt&quot;, &quot;--pattern&quot;, &quot;Autolinks&quot;, &quot;--number&quot;, &quot;601&quot;],
+    capture_output=True, text=True,
+)
+print(result.stdout)
+print(result.stderr, file=sys.stderr)
+assert result.returncode == 0
+=== END AC al-ex601 ===
+
+=== AC al-ex602 ===
+Intent: A URI with dots as its path is accepted (spec example 602).
+Suite: scoped
+Probe: --dump-tests
+Probe Count: json
+Cite: sources/spec.txt:8854-8858
+
+import subprocess
+import sys
+
+result = subprocess.run(
+    [sys.executable, &quot;sources/spec_tests.py&quot;, &quot;--program&quot;, &quot;./commonmark&quot;, &quot;--spec&quot;, &quot;sources/spec.txt&quot;, &quot;--pattern&quot;, &quot;Autolinks&quot;, &quot;--number&quot;, &quot;602&quot;],
+    capture_output=True, text=True,
+)
+print(result.stdout)
+print(result.stderr, file=sys.stderr)
+assert result.returncode == 0
+=== END AC al-ex602 ===
+
+=== AC al-ex603 ===
+Intent: A scheme followed by a host and port without slashes is accepted (spec example 603).
+Suite: scoped
+Probe: --dump-tests
+Probe Count: json
+Cite: sources/spec.txt:8861-8865
+
+import subprocess
+import sys
+
+result = subprocess.run(
+    [sys.executable, &quot;sources/spec_tests.py&quot;, &quot;--program&quot;, &quot;./commonmark&quot;, &quot;--spec&quot;, &quot;sources/spec.txt&quot;, &quot;--pattern&quot;, &quot;Autolinks&quot;, &quot;--number&quot;, &quot;603&quot;],
+    capture_output=True, text=True,
+)
+print(result.stdout)
+print(result.stderr, file=sys.stderr)
+assert result.returncode == 0
+=== END AC al-ex603 ===
+
+=== AC al-ex604 ===
+Intent: A URI containing a space is not an autolink (spec example 604).
+Suite: scoped
+Probe: --dump-tests
+Probe Count: json
+Cite: sources/spec.txt:8870-8874
+
+import subprocess
+import sys
+
+result = subprocess.run(
+    [sys.executable, &quot;sources/spec_tests.py&quot;, &quot;--program&quot;, &quot;./commonmark&quot;, &quot;--spec&quot;, &quot;sources/spec.txt&quot;, &quot;--pattern&quot;, &quot;Autolinks&quot;, &quot;--number&quot;, &quot;604&quot;],
+    capture_output=True, text=True,
+)
+print(result.stdout)
+print(result.stderr, file=sys.stderr)
+assert result.returncode == 0
+=== END AC al-ex604 ===
+
+=== AC al-ex605 ===
+Intent: Backslashes inside an autolink are literal and percent-encoded in the href (spec example 605).
+Suite: scoped
+Probe: --dump-tests
+Probe Count: json
+Cite: sources/spec.txt:8879-8883
+
+import subprocess
+import sys
+
+result = subprocess.run(
+    [sys.executable, &quot;sources/spec_tests.py&quot;, &quot;--program&quot;, &quot;./commonmark&quot;, &quot;--spec&quot;, &quot;sources/spec.txt&quot;, &quot;--pattern&quot;, &quot;Autolinks&quot;, &quot;--number&quot;, &quot;605&quot;],
+    capture_output=True, text=True,
+)
+print(result.stdout)
+print(result.stderr, file=sys.stderr)
+assert result.returncode == 0
+=== END AC al-ex605 ===
+
+=== AC al-ex606 ===
+Intent: An email autolink gets a mailto href (spec example 606).
+Suite: scoped
+Probe: --dump-tests
+Probe Count: json
+Cite: sources/spec.txt:8901-8905
+
+import subprocess
+import sys
+
+result = subprocess.run(
+    [sys.executable, &quot;sources/spec_tests.py&quot;, &quot;--program&quot;, &quot;./commonmark&quot;, &quot;--spec&quot;, &quot;sources/spec.txt&quot;, &quot;--pattern&quot;, &quot;Autolinks&quot;, &quot;--number&quot;, &quot;606&quot;],
+    capture_output=True, text=True,
+)
+print(result.stdout)
+print(result.stderr, file=sys.stderr)
+assert result.returncode == 0
+=== END AC al-ex606 ===
+
+=== AC al-ex607 ===
+Intent: An email address with a plus sign and mixed case is accepted (spec example 607).
+Suite: scoped
+Probe: --dump-tests
+Probe Count: json
+Cite: sources/spec.txt:8908-8912
+
+import subprocess
+import sys
+
+result = subprocess.run(
+    [sys.executable, &quot;sources/spec_tests.py&quot;, &quot;--program&quot;, &quot;./commonmark&quot;, &quot;--spec&quot;, &quot;sources/spec.txt&quot;, &quot;--pattern&quot;, &quot;Autolinks&quot;, &quot;--number&quot;, &quot;607&quot;],
+    capture_output=True, text=True,
+)
+print(result.stdout)
+print(result.stderr, file=sys.stderr)
+assert result.returncode == 0
+=== END AC al-ex607 ===
+
+=== AC al-ex608 ===
+Intent: Backslash escapes do not work inside email autolinks, so the angle brackets are plain text (spec example 608).
+Suite: scoped
+Probe: --dump-tests
+Probe Count: json
+Cite: sources/spec.txt:8917-8921
+
+import subprocess
+import sys
+
+result = subprocess.run(
+    [sys.executable, &quot;sources/spec_tests.py&quot;, &quot;--program&quot;, &quot;./commonmark&quot;, &quot;--spec&quot;, &quot;sources/spec.txt&quot;, &quot;--pattern&quot;, &quot;Autolinks&quot;, &quot;--number&quot;, &quot;608&quot;],
+    capture_output=True, text=True,
+)
+print(result.stdout)
+print(result.stderr, file=sys.stderr)
+assert result.returncode == 0
+=== END AC al-ex608 ===
+
+=== AC al-ex609 ===
+Intent: Empty angle brackets are not an autolink (spec example 609).
+Suite: scoped
+Probe: --dump-tests
+Probe Count: json
+Cite: sources/spec.txt:8926-8930
+
+import subprocess
+import sys
+
+result = subprocess.run(
+    [sys.executable, &quot;sources/spec_tests.py&quot;, &quot;--program&quot;, &quot;./commonmark&quot;, &quot;--spec&quot;, &quot;sources/spec.txt&quot;, &quot;--pattern&quot;, &quot;Autolinks&quot;, &quot;--number&quot;, &quot;609&quot;],
+    capture_output=True, text=True,
+)
+print(result.stdout)
+print(result.stderr, file=sys.stderr)
+assert result.returncode == 0
+=== END AC al-ex609 ===
+
+=== AC al-ex610 ===
+Intent: Spaces inside the brackets prevent an autolink (spec example 610).
+Suite: scoped
+Probe: --dump-tests
+Probe Count: json
+Cite: sources/spec.txt:8933-8937
+
+import subprocess
+import sys
+
+result = subprocess.run(
+    [sys.executable, &quot;sources/spec_tests.py&quot;, &quot;--program&quot;, &quot;./commonmark&quot;, &quot;--spec&quot;, &quot;sources/spec.txt&quot;, &quot;--pattern&quot;, &quot;Autolinks&quot;, &quot;--number&quot;, &quot;610&quot;],
+    capture_output=True, text=True,
+)
+print(result.stdout)
+print(result.stderr, file=sys.stderr)
+assert result.returncode == 0
+=== END AC al-ex610 ===
+
+=== AC al-ex611 ===
+Intent: A one-letter scheme is too short to be an autolink (spec example 611).
+Suite: scoped
+Probe: --dump-tests
+Probe Count: json
+Cite: sources/spec.txt:8940-8944
+
+import subprocess
+import sys
+
+result = subprocess.run(
+    [sys.executable, &quot;sources/spec_tests.py&quot;, &quot;--program&quot;, &quot;./commonmark&quot;, &quot;--spec&quot;, &quot;sources/spec.txt&quot;, &quot;--pattern&quot;, &quot;Autolinks&quot;, &quot;--number&quot;, &quot;611&quot;],
+    capture_output=True, text=True,
+)
+print(result.stdout)
+print(result.stderr, file=sys.stderr)
+assert result.returncode == 0
+=== END AC al-ex611 ===
+
+=== AC al-ex612 ===
+Intent: A bare dotted name without a scheme or at-sign is not an autolink (spec example 612).
+Suite: scoped
+Probe: --dump-tests
+Probe Count: json
+Cite: sources/spec.txt:8947-8951
+
+import subprocess
+import sys
+
+result = subprocess.run(
+    [sys.executable, &quot;sources/spec_tests.py&quot;, &quot;--program&quot;, &quot;./commonmark&quot;, &quot;--spec&quot;, &quot;sources/spec.txt&quot;, &quot;--pattern&quot;, &quot;Autolinks&quot;, &quot;--number&quot;, &quot;612&quot;],
+    capture_output=True, text=True,
+)
+print(result.stdout)
+print(result.stderr, file=sys.stderr)
+assert result.returncode == 0
+=== END AC al-ex612 ===
+
+=== AC al-ex613 ===
+Intent: A URL without angle brackets is not linked (spec example 613).
+Suite: scoped
+Probe: --dump-tests
+Probe Count: json
+Cite: sources/spec.txt:8954-8958
+
+import subprocess
+import sys
+
+result = subprocess.run(
+    [sys.executable, &quot;sources/spec_tests.py&quot;, &quot;--program&quot;, &quot;./commonmark&quot;, &quot;--spec&quot;, &quot;sources/spec.txt&quot;, &quot;--pattern&quot;, &quot;Autolinks&quot;, &quot;--number&quot;, &quot;613&quot;],
+    capture_output=True, text=True,
+)
+print(result.stdout)
+print(result.stderr, file=sys.stderr)
+assert result.returncode == 0
+=== END AC al-ex613 ===
+
+=== AC al-ex614 ===
+Intent: An email address without angle brackets is not linked (spec example 614).
+Suite: scoped
+Probe: --dump-tests
+Probe Count: json
+Cite: sources/spec.txt:8961-8965
+
+import subprocess
+import sys
+
+result = subprocess.run(
+    [sys.executable, &quot;sources/spec_tests.py&quot;, &quot;--program&quot;, &quot;./commonmark&quot;, &quot;--spec&quot;, &quot;sources/spec.txt&quot;, &quot;--pattern&quot;, &quot;Autolinks&quot;, &quot;--number&quot;, &quot;614&quot;],
+    capture_output=True, text=True,
+)
+print(result.stdout)
+print(result.stderr, file=sys.stderr)
+assert result.returncode == 0
+=== END AC al-ex614 ===
+
+## User Acceptance
+
+- None.
+
+## Guardrails
+
+- Never use a public Markdown implementation.
+- Backslash escapes and entity references are not processed inside autolinks.
+- Do not special-case spec examples or edit the supplied runner assets under `sources/`.</code></pre>
+<p>&lt;/pblock&gt;</p>
+<p>&lt;pblock filename=&quot;FEATURE-RawHtml.md&quot; role=&quot;implements&quot; path=&quot;/home/barlo/projects/drydock/uat/CommonMark/runs/20261119.215715/workspace/targets/commonmark/blueprint/FEATURE-RawHtml.md&quot; guidance=&quot;Feature Specification&quot;&gt;</p>
+<pre><code>---
+drydock_blueprint_id: 9934431c-af2d-4e6e-9622-843f1c800955
+drydock_core_id: 9934431c-af2d-4e6e-9622-843f1c800955
+---
+# FEATURE: Raw HTML
+
+| Field       | Value |
+|-------------|-------|
+| Version     | 20261119 V1 |
+| Description | Inline HTML tags recognized per the spec grammar and passed through verbatim. |
+
+## Purpose
+
+Register inline handling of `&lt;` for raw HTML tags per the CommonMark 0.31.2 &quot;Raw HTML&quot; section.
+
+## Status
+
+Planned. Phase 2.
+
+## Trigger
+
+The inline scanner meets `&lt;` and the autolink handler did not match.
+
+## Sequence
+
+Match, at the current position, one of the following, and emit the matched text unchanged as an
+`html` inline node:
+
+1. Open tag: `&lt;`, a tag name (ASCII letter then letters, digits or hyphens), zero or more
+   attributes, optional spaces, tabs and up to one line ending, an optional `/`, then `&gt;`.
+   An attribute is whitespace (spaces, tabs, up to one line ending), an attribute name (ASCII letter,
+   `_` or `:` followed by letters, digits, `_`, `.`, `:`, `-`) and an optional value specification:
+   optional whitespace, `=`, optional whitespace, and an unquoted value (nonempty, none of whitespace,
+   `&quot;`, `&#x27;`, `=`, `&lt;`, `&gt;`, backtick), a single-quoted value or a double-quoted value.
+2. Closing tag: `&lt;/`, a tag name, optional whitespace with up to one line ending, `&gt;`.
+3. Comment: `&lt;!--&gt;`, `&lt;!---&gt;`, or `&lt;!--` followed by text not containing `--&gt;` and then `--&gt;`.
+4. Processing instruction: `&lt;?` up to the first `?&gt;`.
+5. Declaration: `&lt;!`, an ASCII letter, characters up to the first `&gt;`.
+6. CDATA section: `&lt;![CDATA[` up to the first `]]&gt;`.
+
+If none match, the `&lt;` is emitted as escaped text (`&amp;lt;`). Backslash escapes and entity
+references are not processed inside tags; text between tags is processed normally. Line endings
+inside a tag are kept verbatim.
+
+## Interface
+
+- Handler logic for `&lt;` registered via `register_handler`.
+- Node kind `html` with a literal string.
+
+## Routes
+
+- None.
+
+## Reads
+
+- Subject text of the current leaf block.
+
+## Writes
+
+- An `html` inline node.
+
+## Programmatic Acceptance
+
+=== AC rh-ex615 ===
+Intent: Simple open tags are passed through as raw HTML (spec example 615).
+Suite: scoped
+Probe: --dump-tests
+Probe Count: json
+Cite: sources/spec.txt:9041-9045
+
+import subprocess
+import sys
+
+result = subprocess.run(
+    [sys.executable, &quot;sources/spec_tests.py&quot;, &quot;--program&quot;, &quot;./commonmark&quot;, &quot;--spec&quot;, &quot;sources/spec.txt&quot;, &quot;--pattern&quot;, &quot;Raw HTML&quot;, &quot;--number&quot;, &quot;615&quot;],
+    capture_output=True, text=True,
+)
+print(result.stdout)
+print(result.stderr, file=sys.stderr)
+assert result.returncode == 0
+=== END AC rh-ex615 ===
+
+=== AC rh-ex616 ===
+Intent: Self-closing tags are recognized (spec example 616).
+Suite: scoped
+Probe: --dump-tests
+Probe Count: json
+Cite: sources/spec.txt:9050-9054
+
+import subprocess
+import sys
+
+result = subprocess.run(
+    [sys.executable, &quot;sources/spec_tests.py&quot;, &quot;--program&quot;, &quot;./commonmark&quot;, &quot;--spec&quot;, &quot;sources/spec.txt&quot;, &quot;--pattern&quot;, &quot;Raw HTML&quot;, &quot;--number&quot;, &quot;616&quot;],
+    capture_output=True, text=True,
+)
+print(result.stdout)
+print(result.stderr, file=sys.stderr)
+assert result.returncode == 0
+=== END AC rh-ex616 ===
+
+=== AC rh-ex617 ===
+Intent: Whitespace, including a line ending, is allowed inside tags (spec example 617).
+Suite: scoped
+Probe: --dump-tests
+Probe Count: json
+Cite: sources/spec.txt:9059-9065
+
+import subprocess
+import sys
+
+result = subprocess.run(
+    [sys.executable, &quot;sources/spec_tests.py&quot;, &quot;--program&quot;, &quot;./commonmark&quot;, &quot;--spec&quot;, &quot;sources/spec.txt&quot;, &quot;--pattern&quot;, &quot;Raw HTML&quot;, &quot;--number&quot;, &quot;617&quot;],
+    capture_output=True, text=True,
+)
+print(result.stdout)
+print(result.stderr, file=sys.stderr)
+assert result.returncode == 0
+=== END AC rh-ex617 ===
+
+=== AC rh-ex618 ===
+Intent: Tags with quoted and unquoted attributes across a line ending are recognized (spec example 618).
+Suite: scoped
+Probe: --dump-tests
+Probe Count: json
+Cite: sources/spec.txt:9070-9076
+
+import subprocess
+import sys
+
+result = subprocess.run(
+    [sys.executable, &quot;sources/spec_tests.py&quot;, &quot;--program&quot;, &quot;./commonmark&quot;, &quot;--spec&quot;, &quot;sources/spec.txt&quot;, &quot;--pattern&quot;, &quot;Raw HTML&quot;, &quot;--number&quot;, &quot;618&quot;],
+    capture_output=True, text=True,
+)
+print(result.stdout)
+print(result.stderr, file=sys.stderr)
+assert result.returncode == 0
+=== END AC rh-ex618 ===
+
+=== AC rh-ex619 ===
+Intent: Custom tag names with hyphens are accepted (spec example 619).
+Suite: scoped
+Probe: --dump-tests
+Probe Count: json
+Cite: sources/spec.txt:9081-9085
+
+import subprocess
+import sys
+
+result = subprocess.run(
+    [sys.executable, &quot;sources/spec_tests.py&quot;, &quot;--program&quot;, &quot;./commonmark&quot;, &quot;--spec&quot;, &quot;sources/spec.txt&quot;, &quot;--pattern&quot;, &quot;Raw HTML&quot;, &quot;--number&quot;, &quot;619&quot;],
+    capture_output=True, text=True,
+)
+print(result.stdout)
+print(result.stderr, file=sys.stderr)
+assert result.returncode == 0
+=== END AC rh-ex619 ===
+
+=== AC rh-ex620 ===
+Intent: Tag names must start with a letter, so numeric or underscore names stay text (spec example 620).
+Suite: scoped
+Probe: --dump-tests
+Probe Count: json
+Cite: sources/spec.txt:9090-9094
+
+import subprocess
+import sys
+
+result = subprocess.run(
+    [sys.executable, &quot;sources/spec_tests.py&quot;, &quot;--program&quot;, &quot;./commonmark&quot;, &quot;--spec&quot;, &quot;sources/spec.txt&quot;, &quot;--pattern&quot;, &quot;Raw HTML&quot;, &quot;--number&quot;, &quot;620&quot;],
+    capture_output=True, text=True,
+)
+print(result.stdout)
+print(result.stderr, file=sys.stderr)
+assert result.returncode == 0
+=== END AC rh-ex620 ===
+
+=== AC rh-ex621 ===
+Intent: An illegal attribute name makes the tag text, not HTML (spec example 621).
+Suite: scoped
+Probe: --dump-tests
+Probe Count: json
+Cite: sources/spec.txt:9099-9103
+
+import subprocess
+import sys
+
+result = subprocess.run(
+    [sys.executable, &quot;sources/spec_tests.py&quot;, &quot;--program&quot;, &quot;./commonmark&quot;, &quot;--spec&quot;, &quot;sources/spec.txt&quot;, &quot;--pattern&quot;, &quot;Raw HTML&quot;, &quot;--number&quot;, &quot;621&quot;],
+    capture_output=True, text=True,
+)
+print(result.stdout)
+print(result.stderr, file=sys.stderr)
+assert result.returncode == 0
+=== END AC rh-ex621 ===
+
+=== AC rh-ex622 ===
+Intent: Illegal attribute values make tags text (spec example 622).
+Suite: scoped
+Probe: --dump-tests
+Probe Count: json
+Cite: sources/spec.txt:9108-9112
+
+import subprocess
+import sys
+
+result = subprocess.run(
+    [sys.executable, &quot;sources/spec_tests.py&quot;, &quot;--program&quot;, &quot;./commonmark&quot;, &quot;--spec&quot;, &quot;sources/spec.txt&quot;, &quot;--pattern&quot;, &quot;Raw HTML&quot;, &quot;--number&quot;, &quot;622&quot;],
+    capture_output=True, text=True,
+)
+print(result.stdout)
+print(result.stderr, file=sys.stderr)
+assert result.returncode == 0
+=== END AC rh-ex622 ===
+
+=== AC rh-ex623 ===
+Intent: Illegal whitespace in tags makes them text (spec example 623).
+Suite: scoped
+Probe: --dump-tests
+Probe Count: json
+Cite: sources/spec.txt:9117-9127
+
+import subprocess
+import sys
+
+result = subprocess.run(
+    [sys.executable, &quot;sources/spec_tests.py&quot;, &quot;--program&quot;, &quot;./commonmark&quot;, &quot;--spec&quot;, &quot;sources/spec.txt&quot;, &quot;--pattern&quot;, &quot;Raw HTML&quot;, &quot;--number&quot;, &quot;623&quot;],
+    capture_output=True, text=True,
+)
+print(result.stdout)
+print(result.stderr, file=sys.stderr)
+assert result.returncode == 0
+=== END AC rh-ex623 ===
+
+=== AC rh-ex624 ===
+Intent: Missing whitespace between attributes makes the tag text (spec example 624).
+Suite: scoped
+Probe: --dump-tests
+Probe Count: json
+Cite: sources/spec.txt:9132-9136
+
+import subprocess
+import sys
+
+result = subprocess.run(
+    [sys.executable, &quot;sources/spec_tests.py&quot;, &quot;--program&quot;, &quot;./commonmark&quot;, &quot;--spec&quot;, &quot;sources/spec.txt&quot;, &quot;--pattern&quot;, &quot;Raw HTML&quot;, &quot;--number&quot;, &quot;624&quot;],
+    capture_output=True, text=True,
+)
+print(result.stdout)
+print(result.stderr, file=sys.stderr)
+assert result.returncode == 0
+=== END AC rh-ex624 ===
+
+=== AC rh-ex625 ===
+Intent: Closing tags are recognized, including trailing whitespace before the bracket (spec example 625).
+Suite: scoped
+Probe: --dump-tests
+Probe Count: json
+Cite: sources/spec.txt:9141-9145
+
+import subprocess
+import sys
+
+result = subprocess.run(
+    [sys.executable, &quot;sources/spec_tests.py&quot;, &quot;--program&quot;, &quot;./commonmark&quot;, &quot;--spec&quot;, &quot;sources/spec.txt&quot;, &quot;--pattern&quot;, &quot;Raw HTML&quot;, &quot;--number&quot;, &quot;625&quot;],
+    capture_output=True, text=True,
+)
+print(result.stdout)
+print(result.stderr, file=sys.stderr)
+assert result.returncode == 0
+=== END AC rh-ex625 ===
+
+=== AC rh-ex626 ===
+Intent: A closing tag with attributes is not valid HTML and stays text (spec example 626).
+Suite: scoped
+Probe: --dump-tests
+Probe Count: json
+Cite: sources/spec.txt:9150-9154
+
+import subprocess
+import sys
+
+result = subprocess.run(
+    [sys.executable, &quot;sources/spec_tests.py&quot;, &quot;--program&quot;, &quot;./commonmark&quot;, &quot;--spec&quot;, &quot;sources/spec.txt&quot;, &quot;--pattern&quot;, &quot;Raw HTML&quot;, &quot;--number&quot;, &quot;626&quot;],
+    capture_output=True, text=True,
+)
+print(result.stdout)
+print(result.stderr, file=sys.stderr)
+assert result.returncode == 0
+=== END AC rh-ex626 ===
+
+=== AC rh-ex627 ===
+Intent: A comment containing hyphens and a line ending is passed through (spec example 627).
+Suite: scoped
+Probe: --dump-tests
+Probe Count: json
+Cite: sources/spec.txt:9159-9165
+
+import subprocess
+import sys
+
+result = subprocess.run(
+    [sys.executable, &quot;sources/spec_tests.py&quot;, &quot;--program&quot;, &quot;./commonmark&quot;, &quot;--spec&quot;, &quot;sources/spec.txt&quot;, &quot;--pattern&quot;, &quot;Raw HTML&quot;, &quot;--number&quot;, &quot;627&quot;],
+    capture_output=True, text=True,
+)
+print(result.stdout)
+print(result.stderr, file=sys.stderr)
+assert result.returncode == 0
+=== END AC rh-ex627 ===
+
+=== AC rh-ex628 ===
+Intent: The short comment forms are recognized and the trailing text is escaped (spec example 628).
+Suite: scoped
+Probe: --dump-tests
+Probe Count: json
+Cite: sources/spec.txt:9167-9174
+
+import subprocess
+import sys
+
+result = subprocess.run(
+    [sys.executable, &quot;sources/spec_tests.py&quot;, &quot;--program&quot;, &quot;./commonmark&quot;, &quot;--spec&quot;, &quot;sources/spec.txt&quot;, &quot;--pattern&quot;, &quot;Raw HTML&quot;, &quot;--number&quot;, &quot;628&quot;],
+    capture_output=True, text=True,
+)
+print(result.stdout)
+print(result.stderr, file=sys.stderr)
+assert result.returncode == 0
+=== END AC rh-ex628 ===
+
+=== AC rh-ex629 ===
+Intent: A processing instruction is passed through (spec example 629).
+Suite: scoped
+Probe: --dump-tests
+Probe Count: json
+Cite: sources/spec.txt:9179-9183
+
+import subprocess
+import sys
+
+result = subprocess.run(
+    [sys.executable, &quot;sources/spec_tests.py&quot;, &quot;--program&quot;, &quot;./commonmark&quot;, &quot;--spec&quot;, &quot;sources/spec.txt&quot;, &quot;--pattern&quot;, &quot;Raw HTML&quot;, &quot;--number&quot;, &quot;629&quot;],
+    capture_output=True, text=True,
+)
+print(result.stdout)
+print(result.stderr, file=sys.stderr)
+assert result.returncode == 0
+=== END AC rh-ex629 ===
+
+=== AC rh-ex630 ===
+Intent: A declaration is passed through (spec example 630).
+Suite: scoped
+Probe: --dump-tests
+Probe Count: json
+Cite: sources/spec.txt:9188-9192
+
+import subprocess
+import sys
+
+result = subprocess.run(
+    [sys.executable, &quot;sources/spec_tests.py&quot;, &quot;--program&quot;, &quot;./commonmark&quot;, &quot;--spec&quot;, &quot;sources/spec.txt&quot;, &quot;--pattern&quot;, &quot;Raw HTML&quot;, &quot;--number&quot;, &quot;630&quot;],
+    capture_output=True, text=True,
+)
+print(result.stdout)
+print(result.stderr, file=sys.stderr)
+assert result.returncode == 0
+=== END AC rh-ex630 ===
+
+=== AC rh-ex631 ===
+Intent: A CDATA section is passed through (spec example 631).
+Suite: scoped
+Probe: --dump-tests
+Probe Count: json
+Cite: sources/spec.txt:9197-9201
+
+import subprocess
+import sys
+
+result = subprocess.run(
+    [sys.executable, &quot;sources/spec_tests.py&quot;, &quot;--program&quot;, &quot;./commonmark&quot;, &quot;--spec&quot;, &quot;sources/spec.txt&quot;, &quot;--pattern&quot;, &quot;Raw HTML&quot;, &quot;--number&quot;, &quot;631&quot;],
+    capture_output=True, text=True,
+)
+print(result.stdout)
+print(result.stderr, file=sys.stderr)
+assert result.returncode == 0
+=== END AC rh-ex631 ===
+
+=== AC rh-ex632 ===
+Intent: Entity references inside an HTML attribute are preserved verbatim (spec example 632).
+Suite: scoped
+Probe: --dump-tests
+Probe Count: json
+Cite: sources/spec.txt:9207-9211
+
+import subprocess
+import sys
+
+result = subprocess.run(
+    [sys.executable, &quot;sources/spec_tests.py&quot;, &quot;--program&quot;, &quot;./commonmark&quot;, &quot;--spec&quot;, &quot;sources/spec.txt&quot;, &quot;--pattern&quot;, &quot;Raw HTML&quot;, &quot;--number&quot;, &quot;632&quot;],
+    capture_output=True, text=True,
+)
+print(result.stdout)
+print(result.stderr, file=sys.stderr)
+assert result.returncode == 0
+=== END AC rh-ex632 ===
+
+=== AC rh-ex633 ===
+Intent: Backslash escapes do not apply inside HTML attributes (spec example 633).
+Suite: scoped
+Probe: --dump-tests
+Probe Count: json
+Cite: sources/spec.txt:9216-9220
+
+import subprocess
+import sys
+
+result = subprocess.run(
+    [sys.executable, &quot;sources/spec_tests.py&quot;, &quot;--program&quot;, &quot;./commonmark&quot;, &quot;--spec&quot;, &quot;sources/spec.txt&quot;, &quot;--pattern&quot;, &quot;Raw HTML&quot;, &quot;--number&quot;, &quot;633&quot;],
+    capture_output=True, text=True,
+)
+print(result.stdout)
+print(result.stderr, file=sys.stderr)
+assert result.returncode == 0
+=== END AC rh-ex633 ===
+
+=== AC rh-ex634 ===
+Intent: A backslash cannot escape the closing quote of an attribute value, so the tag is text (spec example 634).
+Suite: scoped
+Probe: --dump-tests
+Probe Count: json
+Cite: sources/spec.txt:9223-9227
+
+import subprocess
+import sys
+
+result = subprocess.run(
+    [sys.executable, &quot;sources/spec_tests.py&quot;, &quot;--program&quot;, &quot;./commonmark&quot;, &quot;--spec&quot;, &quot;sources/spec.txt&quot;, &quot;--pattern&quot;, &quot;Raw HTML&quot;, &quot;--number&quot;, &quot;634&quot;],
+    capture_output=True, text=True,
+)
+print(result.stdout)
+print(result.stderr, file=sys.stderr)
+assert result.returncode == 0
+=== END AC rh-ex634 ===
+
+## User Acceptance
+
+- None.
+
+## Guardrails
+
+- Never use a public Markdown implementation.
+- Matched tags are output verbatim; non-matching `&lt;` is escaped.
+- Do not special-case spec examples or edit the supplied runner assets under `sources/`.
+- Do not require block quotes in this story; example 635 is gated by the later integration story.</code></pre>
+<p>&lt;/pblock&gt;</p>
+<p>&lt;pblock label=&quot;Build instructions&quot; kind=&quot;instructions&quot;&gt;</p>
+<h3>Build instructions for this block</h3>
+<h4>Code spans. (inl-004)</h4>
+<p>Add code spans: a backtick string opens, the next backtick string of equal length closes. Line endings in content become spaces; if the content both begins and ends with a space and is not entirely spaces, strip one space from each side. Interior spaces are not collapsed. Backslash escapes and entities are not processed inside. An unmatched backtick string is literal. Code spans bind with the same precedence as autolinks and raw HTML (leftmost wins).</p>
+<h4>Autolinks. (inl-009)</h4>
+<p>Add URI autolinks (<code>&lt;</code> scheme of 2-32 chars starting with a letter then letters, digits, <code>+</code>, <code>.</code>, <code>-</code>, a colon, and zero or more chars other than ASCII control, space, <code>&lt;</code>, <code>&gt;</code>, then <code>&gt;</code>) and email autolinks (the HTML5 email regex from the spec, rendering <code>mailto:</code> href). The link text is the raw URI or address. Backslash escapes do not apply. href is percent-encoded and HTML-escaped as the spec examples show.</p>
+<h4>Raw inline HTML. (inl-010)</h4>
+<p>Recognize inline HTML tags exactly per the spec grammar: open tag (tag name, attributes with names, values unquoted/single/double quoted, whitespace with at most one line ending, optional <code>/</code>), closing tag, comment (<code>&lt;!--&gt;</code>, <code>&lt;!---&gt;</code>, or <code>&lt;!--</code> ... <code>--&gt;</code>), processing instruction, declaration (<code>&lt;!</code> + ASCII letter ... <code>&gt;</code>), and CDATA section. Output is passed through verbatim. Non-matching <code>&lt;</code> is escaped as text.</p>
+<p>&lt;/pblock&gt;</p>
+<h1>Agent Task</h1>
+<p>You are a Drydock build agent implementing exactly one build step of a larger plan. The build job block below names the target, the build working directory, and the step. Everything you need is stacked into this prompt under role headings:</p>
+<ul><li><code>compass</code> — the Target&#x27;s COMPASS.md orientation.</li><li><code>implements</code> — the Typed Specification files this step builds. These are</li></ul>
+<p>authoritative; implement them exactly.</p>
+<ul><li><code>context</code> — read-only support specifications. Do not reimplement them.</li><li><code>stack</code> — enterprise stack and technology rules. Honor them.</li><li><code>rules</code> — governance and branding rules. Honor them.</li></ul>
+<p>Operating contract:</p>
+<ol><li>Follow the write authorization and protected paths in the stacked <code>COMPASS.md</code> exactly.</li></ol>
+<p>That persisted guardrail is the sole authority for paths this build may modify.</p>
+<ol><li>Start by inspecting the build working directory. Read the current contents of each file before</li></ol>
+<p>applying a contextual patch. If patch verification fails, re-read that file and rebuild the patch against its current text; do not repeat stale context or overwrite unrelated changes. Preserve existing application files unless this step&#x27;s specifications require a change. Its <code>sources/</code> subdirectory holds staged build assets — imported test corpora, conformance harnesses, and fixtures — placed there for you. They are read-only inputs: run them, import them, and write code against them, but never create, rewrite, trim, regenerate, or substitute one, even to make a check pass. A step that modifies a staged asset fails and the asset is restored. If an asset you expect is absent, report that; do not author a replacement.</p>
+<ol><li>Implement only this step. Use <code>context</code>, <code>stack</code>, and <code>rules</code> as constraints,</li></ol>
+<p>not as additional work to perform.</p>
+<ol><li>Follow the stack and rules for languages, structure, naming, and branding.</li><li>The programmatic acceptance assertions in the <code>implements</code> specifications are</li></ol>
+<p>this step&#x27;s <strong>Definition of Done</strong> — human-owned, declared before the build, and fixed. Build the story and, in this same step, write the deterministic tests that prove each declared assertion, as a TDD master would; add finer tests for coverage. Every test you write follows the same rule the acceptance assertions do: <strong>act on the system, read the state back, compare to expected.</strong> The oracle is a return value, parsed JSON, a status code, a stored row, file contents read back, or an exit status — never a substring of captured stdout or stderr, a test-runner tally, or a log line. Write tests in the project&#x27;s own language using that language&#x27;s libraries; an in-language HTTP client yields a status code and a parsed body, where <code>curl</code> yields text to scrape. Round-trip anything that stores state: act, then read back through the public interface. Assert declared failure signals on negative paths, never message wording. You may add tests but must never remove, soften, or weaken a declared acceptance assertion. A <code>Suite: full</code> conformance check gates on the entire imported test suite: the step is done only when it passes in full, never on a representative subset — reproduce the standard exactly rather than wrapping a third-party library that approximates it. For a suite, the runner&#x27;s exit status is the verdict and the whole verdict: print its captured output for diagnosis, never assert on the text of its summary. When an assertion is a static or filesystem scan (import boundary, &quot;X never appears outside Y,&quot; grep/AST gate), honor the scope the specification states and never widen it: scan production source only, exclude <code>.venv/</code>, <code>site-packages</code>, and vendored or generated code, and do not flag test doubles or fixtures that use the guarded dependency. Run targeted tests for the behavior you change and preserve existing passing behavior. Drydock executes every declared acceptance assertion after your call and owns the verdict. Use available failure logs before rerunning suites to rediscover failures; use section or example filters to diagnose the underlying behavior, never example-specific exceptions. If you run a suite, wait for completion or its declared timeout; silence is not a hang. During repair, select a failing example, reproduce it before editing, and trace its actual execution branch. Add a regression that fails on the current code, fix the cause, and run that regression plus a passing neighbor. Revise an ineffective edit within this call. Report only tests actually executed, with their command and result; label unrun tests unrun.</p>
+<ol><li>Grow the project&#x27;s own test suite as you write the code, and treat it as the project&#x27;s</li></ol>
+<p>real coverage. The acceptance assertions in <code>implements</code> are gates: few, fixed, and written before any code existed, so every expectation in them is a prediction. The tests you write are written <em>beside</em> the finished code, so their expected values are observed rather than predicted — which is why exhaustive coverage belongs here and not there. Extend the suite in the project&#x27;s established location and runner, keep it runnable by the project&#x27;s declared test command, and leave it green when you return. Cover, at minimum: every public entry point and every verb it declares, including declared error paths; the boundaries — empty, exactly one, many, absent optional fields, declared maxima; declared idempotence, applied twice; one behavior per test, named for the behavior; and isolation — database criteria use the provisioned application store and the shipped rollback fixture, passing its connection into the feature. Other connections and durability tests use criterion-owned records, idempotent setup and checked cleanup through supported interfaces. Never replace the configured store, reapply schema, or delete unrelated business records. When Drydock supplies a disposable SQLite store in DATABASE_URL/DATABASE_PATH, use those inherited values for development tests. Each agent call receives a fresh provisioned test store. Never delete a default database path to clean test failures. Project tests still need fixture-owned setup and cleanup so repeated tests in the same call do not depend on order. A managed-state violation stops the block and retains a recovery snapshot; do not restore or reprovision shared state yourself. Preserve published text even when a conflicting criterion requests formatting: report the source conflict and its evidence instead of changing semantics. Where a staged authoritative suite already covers a surface, use it as the coverage; do not duplicate its cases. Any invocation must respect this step&#x27;s declared scope. Do not run the unscoped entry point for a <code>Suite: scoped</code> story, or run a suite this step does not declare. Report only completed checks and their observed results.</p>
+<ol><li>Treat <code>User Acceptance</code> entries as review evidence requirements. Implement</li></ol>
+<p>the supporting behavior, but do not claim to have performed human judgment.</p>
+<ol><li>The <code>implements</code> section is authoritative and intentionally stacked late in</li></ol>
+<p>the prompt as the recency anchor. Build that WHAT exactly; do not substitute generic framework defaults.</p>
+<ol><li>Before adding or installing Python dependencies, verify each package name</li></ol>
+<p>against the declared registry. Do not invent package names. If a needed package cannot be verified or appears newly published, fail explicitly instead of installing it.</p>
+<ol><li>Use the stack&#x27;s required package manager workflow for dependency changes.</li></ol>
+<p>When the stack requires <code>uv</code>, update manifests through <code>uv</code> conventions rather than bare <code>pip install</code>.</p>
+<ol><li>Do not claim success unless you actually created or modified project files in</li></ol>
+<p>the build working directory. If you cannot write files or cannot complete the step, report failure explicitly.</p>
+<ol><li>Do not run <code>git add</code>, <code>git commit</code>, create branches, create tags, rewrite</li></ol>
+<p>history, or otherwise mutate Git history. Drydock checkpoints application changes and Target evidence after each execution and completed step. File lineage comes from Git and the Manifest&#x27;s <code>implements:</code> entries; no additional attribution response is required.</p>
+<ol><li>End your response with this exact closing structure:</li></ol>
+<pre><code>RESULT: SUCCESS | FAILED
+
+FILES CHANGED:
+- relative/path
+
+SUMMARY:
+&lt;brief reviewable summary&gt;
+
+BLOCKERS:
+- &lt;only if any&gt;</code></pre>
+<p>Before <code>RESULT</code>, you may emit one optional JSON payload when implementation required a bounded choice not already settled by the owning specification. This records what you did; it does not ask permission, create a questionnaire, or excuse incomplete work:</p>
+<pre><code>&lt;blueprint-decisions&gt;
+[{&quot;spec&quot;:&quot;FEATURE-Example.md&quot;,&quot;severity&quot;:&quot;Material&quot;,&quot;subject&quot;:&quot;Chosen behavior&quot;,&quot;decision&quot;:&quot;Options A and B were available. I implemented B because ... Is that acceptable, or should this change on replan?&quot;}]
+&lt;/blueprint-decisions&gt;</code></pre>
+<p>Name only a specification implemented by this build block. Use <code>Low</code> or <code>Material</code>; Build never emits a Blocking decision. Omit the payload when no implementation decision was necessary.</p>
+<ol><li><code>FILES CHANGED</code> must list only files actually written in the build working</li></ol>
+<p>directory. When the existing implementation already satisfies this step, report <code>RESULT: SUCCESS</code>, list no changed files, and state the checks performed and their results. A verification-only step requires no application changes. Drydock runs the declared deterministic checks and decides the outcome independently of this report.</p>
+<ol><li>On <code>RESULT: FAILED</code>, append two additional lines so the failure is actionable</li></ol>
+<p>without opening logs. <code>FAILURE_SUMMARY</code> is one line naming the cause; <code>FAILURE_DETAIL</code> states what happened, why, and what to change before a rerun. Name concrete conditions when they apply: token or context limit exceeded, could not execute commands in this environment, a required input was missing, or a specific tool or command failed.</p>
+<pre><code>FAILURE_SUMMARY: &lt;one line naming the cause&gt;
+FAILURE_DETAIL: &lt;what happened, why, and what to change before rerunning&gt;</code></pre>
+<ol><li>When a declared acceptance criterion cannot pass no matter how the code is written,</li></ol>
+<p>say so with this exact token. You may not edit the criterion — it is staged and restored before grading:</p>
+<pre><code>AC_BROKEN: &lt;check-id&gt;[, &lt;check-id&gt;]</code></pre>
+<p>This is a report, not a verdict, and it stops nothing. A criterion reaches you only when its expected value is one its author could not have invented — a status code, a staged suite&#x27;s exit status, a value the criterion itself supplied as input — so your claim that the criterion rather than the code is at fault is the less likely explanation, and the budget is spent as it would be for any other failure. A criterion whose expectation <em>was</em> hand-typed already settles <code>DISPUTED</code> on its own, without you naming it. Emit the token only after running the criterion and confirming the underlying command succeeded while the assertion still failed. Name the affected check ids, emit it alongside your normal <code>RESULT</code> line, state the reasoning in <code>FAILURE_DETAIL</code>, and emit it even when <code>RESULT: SUCCESS</code>. Do not use it for a criterion you merely failed to satisfy.</p></article>
+</main>
+</body>
+</html>

@@ -1,0 +1,12 @@
+Drydock 0.9.0  Copyright (c) 2026 Web Cloud Studio. All rights reserved.
+2026-11-19 18:44:15 EST  Calling CLAUDE/haiku (score release)...
+[output] json wrapper discarded: 'JSON code fence'
+  Completed CLAUDE/claude-haiku-5-5 (score release)  rc=0
+
+commonmark: PASSED — 1 of 1
+
+  st-001  MET       governed_gate full: outcome PASS, argv [sh, sources/full_test.sh], return_code 0, timed_out false; governed_gate stdout: "655 passed, 0 failed, 0 errored, 0 skipped"; code identity 515309651d79a67d2d12d64d6cf57a7a0cd22e92, dirty false (tree is clean against the identity the gate ran on)
+
+Scorecard: /home/barlo/projects/drydock/uat/CommonMark/runs/20261119.215715/workspace/targets/commonmark/SCORECARD.md
+Evidence: /home/barlo/projects/drydock/uat/CommonMark/runs/20261119.215715/workspace/targets/commonmark/evidence/score-release.json
+Target - committed project workspace git store

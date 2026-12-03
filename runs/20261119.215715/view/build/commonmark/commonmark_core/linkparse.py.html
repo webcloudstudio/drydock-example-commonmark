@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>build/commonmark/commonmark_core/linkparse.py</title>
+<link rel="stylesheet" href="../../../../assets/kit.css">
+</head>
+<body>
+<main>
+<header class="fileheader"><div class="kind">Run artifact</div><h1>build/commonmark/commonmark_core/linkparse.py</h1><div class="filenav"><a href="../../../../index.html">&larr; Report</a><a href="../../../../build/commonmark/commonmark_core/linkparse.py">Raw file</a></div></header>
+<article class="doc"><pre>&quot;&quot;&quot;Link label, destination and title parsing, shared by reference definitions and inline links.
+
+Each ``parse_*`` function takes the text and a start index and returns ``(value, end)``, where
+``end`` is the index just past the construct, or None when no construct starts there. Destinations
+and titles have backslash escapes and entity references applied; labels are returned raw and are
+normalized with :func:`normalize_label` when used as reference map keys.
+&quot;&quot;&quot;
+
+from __future__ import annotations
+
+import re
+from dataclasses import dataclass
+
+from commonmark_core.entities import decode_entity_at
+from commonmark_core.escapes import ASCII_PUNCTUATION
+
+MAX_LABEL_LENGTH = 999
+_LINE_SPACE = &quot; \t&quot;
+_BLANK_LINE = re.compile(r&quot;\n[ \t]*\n&quot;)
+_LABEL_SPACE = re.compile(r&quot;[ \t\r\n]+&quot;)
+
+
+@dataclass(frozen=True)
+class ReferenceDefinition:
+    &quot;&quot;&quot;One parsed link reference definition; ``end`` indexes just past its line ending.&quot;&quot;&quot;
+
+    label: str
+    destination: str
+    title: str | None
+    end: int
+
+
+def process_text(raw: str) -&gt; str:
+    &quot;&quot;&quot;Apply backslash escapes and entity references in one left-to-right pass.
+
+    An escaped ``\\&amp;`` stays a literal ``&amp;``, so an entity written after a backslash is not decoded.
+    &quot;&quot;&quot;
+    result: list[str] = []
+    index = 0
+    length = len(raw)
+    while index &lt; length:
+        char = raw[index]
+        if char == &quot;\\&quot; and index + 1 &lt; length and raw[index + 1] in ASCII_PUNCTUATION:
+            result.append(raw[index + 1])
+            index += 2
+            continue
+        if char == &quot;&amp;&quot;:
+            decoded = decode_entity_at(raw, index)
+            if decoded is not None:
+                replacement, index = decoded
+                result.append(replacement)
+                continue
+        result.append(char)
+        index += 1
+    return &quot;&quot;.join(result)
+
+
+def normalize_label(label: str) -&gt; str:
+    &quot;&quot;&quot;Reference map key: trim, collapse internal whitespace runs to one space, then casefold.&quot;&quot;&quot;
+    return _LABEL_SPACE.sub(&quot; &quot;, label.strip(&quot; \t\r\n&quot;)).casefold()
+
+
+def parse_label(text: str, pos: int) -&gt; tuple[str, int] | None:
+    &quot;&quot;&quot;Parse ``[label]`` at ``pos``; the label is raw text between the brackets.&quot;&quot;&quot;
+    length = len(text)
+    if pos &gt;= length or text[pos] != &quot;[&quot;:
+        return None
+    index = pos + 1
+    while index &lt; length:
+        char = text[index]
+        if char == &quot;\\&quot; and index + 1 &lt; length and text[index + 1] in ASCII_PUNCTUATION:
+            index += 2
+            continue
+        if char == &quot;[&quot;:
+            return None
+        if char == &quot;]&quot;:
+            label = text[pos + 1 : index]
+            if len(label) &gt; MAX_LABEL_LENGTH or not label.strip():
+                return None
+            return label, index + 1
+        index += 1
+    return None
+
+
+def parse_destination(text: str, pos: int) -&gt; tuple[str, int] | None:
+    &quot;&quot;&quot;Parse a link destination at ``pos``, in angle or bare form.&quot;&quot;&quot;
+    length = len(text)
+    if pos &lt; length and text[pos] == &quot;&lt;&quot;:
+        index = pos + 1
+        while index &lt; length:
+            char = text[index]
+            if char == &quot;\\&quot; and index + 1 &lt; length and text[index + 1] in ASCII_PUNCTUATION:
+                index += 2
+                continue
+            if char in &quot;\n&lt;&quot;:
+                return None
+            if char == &quot;&gt;&quot;:
+                return process_text(text[pos + 1 : index]), index + 1
+            index += 1
+        return None
+
+    index = pos
+    depth = 0
+    while index &lt; length:
+        char = text[index]
+        if char == &quot;\\&quot; and index + 1 &lt; length and text[index + 1] in ASCII_PUNCTUATION:
+            index += 2
+            continue
+        if char == &quot;(&quot;:
+            depth += 1
+        elif char == &quot;)&quot;:
+            if depth == 0:
+                break
+            depth -= 1
+        elif char == &quot; &quot; or ord(char) &lt; 0x20 or char == &quot;\x7f&quot;:
+            break
+        index += 1
+    if index == pos or depth != 0:
+        return None
+    return process_text(text[pos:index]), index
+
+
+def parse_title(text: str, pos: int) -&gt; tuple[str, int] | None:
+    &quot;&quot;&quot;Parse a double-quoted, single-quoted or parenthesized title at ``pos``.&quot;&quot;&quot;
+    length = len(text)
+    if pos &gt;= length:
+        return None
+    opener = text[pos]
+    closer = {&#x27;&quot;&#x27;: &#x27;&quot;&#x27;, &quot;&#x27;&quot;: &quot;&#x27;&quot;, &quot;(&quot;: &quot;)&quot;}.get(opener)
+    if closer is None:
+        return None
+    index = pos + 1
+    while index &lt; length:
+        char = text[index]
+        if char == &quot;\\&quot; and index + 1 &lt; length and text[index + 1] in ASCII_PUNCTUATION:
+            index += 2
+            continue
+        if opener == &quot;(&quot; and char == &quot;(&quot;:
+            return None
+        if char == closer:
+            raw = text[pos + 1 : index]
+            if _BLANK_LINE.search(raw):
+                return None
+            return process_text(raw), index + 1
+        index += 1
+    return None
+
+
+def parse_reference_definition(text: str, pos: int) -&gt; ReferenceDefinition | None:
+    &quot;&quot;&quot;Parse one link reference definition whose ``[`` is at ``pos``.&quot;&quot;&quot;
+    label_result = parse_label(text, pos)
+    if label_result is None:
+        return None
+    label, index = label_result
+    if index &gt;= len(text) or text[index] != &quot;:&quot;:
+        return None
+
+    index = _skip_space_and_one_newline(text, index + 1)
+    destination_result = parse_destination(text, index)
+    if destination_result is None:
+        return None
+    destination, after_destination = destination_result
+
+    # A title must be separated from the destination by whitespace.
+    title_start = _skip_space_and_one_newline(text, after_destination)
+    if title_start &gt; after_destination and title_start &lt; len(text):
+        title_result = parse_title(text, title_start)
+        if title_result is not None:
+            title, after_title = title_result
+            end = _line_end(text, after_title)
+            if end is not None:
+                return ReferenceDefinition(label, destination, title, end)
+
+    # Without a usable title, the destination must end its line.
+    end = _line_end(text, after_destination)
+    if end is None:
+        return None
+    return ReferenceDefinition(label, destination, None, end)
+
+
+def parse_reference_definitions(text: str) -&gt; tuple[list[ReferenceDefinition], str]:
+    &quot;&quot;&quot;Consume the definitions at the start of a paragraph and return them with the remainder.&quot;&quot;&quot;
+    definitions: list[ReferenceDefinition] = []
+    pos = 0
+    length = len(text)
+    while True:
+        index = pos
+        while index &lt; length and text[index] == &quot; &quot; and index - pos &lt; 3:
+            index += 1
+        if index &gt;= length or text[index] != &quot;[&quot;:
+            break
+        definition = parse_reference_definition(text, index)
+        if definition is None:
+            break
+        definitions.append(definition)
+        pos = definition.end
+    return definitions, text[pos:]
+
+
+@dataclass(frozen=True)
+class InlineLinkTail:
+    &quot;&quot;&quot;The ``(destination &quot;title&quot;)`` part of an inline link; ``end`` indexes just past the ``)``.&quot;&quot;&quot;
+
+    destination: str
+    title: str | None
+    end: int
+
+
+def parse_inline_link(text: str, pos: int) -&gt; InlineLinkTail | None:
+    &quot;&quot;&quot;Parse the parenthesized tail of an inline link whose ``(`` is at ``pos``.
+
+    The grammar is ``(``, optional whitespace, optional destination, optional title (separated
+    from the destination by whitespace), optional whitespace and ``)``. Whitespace means spaces,
+    tabs and at most one line ending. An empty destination is allowed when ``)`` follows directly.
+    Returns None when the tail does not match.
+    &quot;&quot;&quot;
+    if pos &gt;= len(text) or text[pos] != &quot;(&quot;:
+        return None
+    index = _skip_space_and_one_newline(text, pos + 1)
+    destination = &quot;&quot;
+    destination_result = parse_destination(text, index)
+    if destination_result is not None:
+        destination, index = destination_result
+    elif index &gt;= len(text) or text[index] != &quot;)&quot;:
+        return None
+
+    title: str | None = None
+    title_start = _skip_space_and_one_newline(text, index)
+    if title_start &gt; index and title_start &lt; len(text) and text[title_start] in &quot;\&quot;&#x27;(&quot;:
+        title_result = parse_title(text, title_start)
+        if title_result is None:
+            return None
+        title, index = title_result
+
+    close = _skip_space_and_one_newline(text, index)
+    if close &gt;= len(text) or text[close] != &quot;)&quot;:
+        return None
+    return InlineLinkTail(destination=destination, title=title, end=close + 1)
+
+
+def _skip_space_and_one_newline(text: str, pos: int) -&gt; int:
+    index = pos
+    while index &lt; len(text) and text[index] in _LINE_SPACE:
+        index += 1
+    if index &lt; len(text) and text[index] == &quot;\n&quot;:
+        index += 1
+        while index &lt; len(text) and text[index] in _LINE_SPACE:
+            index += 1
+    return index
+
+
+def _line_end(text: str, pos: int) -&gt; int | None:
+    &quot;&quot;&quot;Return the index after the line ending at or after ``pos``, or None if text follows.&quot;&quot;&quot;
+    index = pos
+    while index &lt; len(text) and text[index] in _LINE_SPACE:
+        index += 1
+    if index == len(text):
+        return index
+    if text[index] == &quot;\n&quot;:
+        return index + 1
+    return None
+</pre></article>
+</main>
+</body>
+</html>

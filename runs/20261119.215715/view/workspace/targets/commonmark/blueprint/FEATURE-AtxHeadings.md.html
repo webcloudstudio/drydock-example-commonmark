@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>workspace/targets/commonmark/blueprint/FEATURE-AtxHeadings.md</title>
+<link rel="stylesheet" href="../../../../../assets/kit.css">
+</head>
+<body>
+<main>
+<header class="fileheader"><div class="kind">Run artifact</div><h1>workspace/targets/commonmark/blueprint/FEATURE-AtxHeadings.md</h1><div class="filenav"><a href="../../../../../index.html">&larr; Report</a><a href="../../../../../workspace/targets/commonmark/blueprint/FEATURE-AtxHeadings.md">Raw file</a></div></header>
+<article class="doc"><hr>
+<p>drydock_blueprint_id: 54a79dfd-564a-4600-beb7-eb58f1090be9 drydock_core_id: 54a79dfd-564a-4600-beb7-eb58f1090be9</p>
+<hr>
+<h1>FEATURE: ATX Headings</h1>
+<div class="scroll"><table><thead><tr><th>Field</th><th>Value</th></tr></thead><tbody><tr><td>Version</td><td>20261119 V1</td></tr><tr><td>Description</td><td>ATX heading block start rendered as <code>&lt;h1&gt;</code> to <code>&lt;h6&gt;</code>.</td></tr></tbody></table></div>
+<h2>Purpose</h2>
+<p>Add ATX headings to the block engine.</p>
+<h2>Behavior</h2>
+<ul><li>Up to three spaces of indentation, then 1 to 6 <code>#</code> characters, then a space, a tab, or the end of the line. Seven or more <code>#</code>, or no separator, is not a heading.</li><li>An optional closing sequence of <code>#</code> characters must be preceded by a space or tab and followed only by spaces or tabs. A backslash-escaped <code>#</code> is content, not part of a closing sequence. A <code>#</code> sequence followed by other text is content.</li><li>Contents are stripped of leading and trailing spaces and tabs and handed to inline parsing (pass-through until inline stories land). The backslash of an escaped <code>#</code> stays in the content text.</li><li>Empty headings are allowed and ATX headings interrupt paragraphs and need no blank lines.</li><li><code>commonmark_core.blocks.parse_atx_heading(line: str)</code> returns <code>(level, content)</code> for a heading line, or <code>None</code> when the line is not one.</li><li>Rendered as <code>&lt;hN&gt;content&lt;/hN&gt;</code>.</li></ul>
+<h2>Scope in this story</h2>
+<p>Examples of <code>ATX headings</code> needing only headings and paragraphs: 62 to 64, 67, 68, 70 to 75, 78 and 79. Examples 65, 66 and 76 need backslash escapes or emphasis, 69 needs indented code, and 77 needs thematic breaks; those are gated by later stories and the integration stories.</p>
+<h2>Programmatic Acceptance</h2>
+<p>=== AC atx-parse-function ===<br>Intent: The heading parser returns level and trimmed content for valid headings, keeps an escaped closing hash as content, and rejects non-headings.<br>Requires: executable=python3; scope=test</p>
+<p>import os import sys</p>
+<p>sys.path.insert(0, os.getcwd()) from commonmark_core.blocks import parse_atx_heading</p>
+<p>assert parse_atx_heading(&quot;## foo ##&quot;) == (2, &quot;foo&quot;) assert parse_atx_heading(&quot;   # foo&quot;) == (1, &quot;foo&quot;) assert parse_atx_heading(&quot;#&quot;) == (1, &quot;&quot;) assert parse_atx_heading(&quot;# foo#&quot;) == (1, &quot;foo#&quot;) assert parse_atx_heading(&quot;### foo ### b&quot;) == (3, &quot;foo ### b&quot;) assert parse_atx_heading(&quot;####### foo&quot;) is None assert parse_atx_heading(&quot;#5 bolt&quot;) is None assert parse_atx_heading(&quot;    # foo&quot;) is None</p>
+<p>bs = chr(92) body = &quot;foo &quot; + bs + &quot;###&quot; assert parse_atx_heading(&quot;### &quot; + body) == (3, body) assert parse_atx_heading(bs + &quot;## foo&quot;) is None === END AC atx-parse-function ===</p>
+<p>=== AC atx-ex-62 ===<br>Intent: One to six hash characters make heading levels one to six (ATX headings example 62).<br>Suite: scoped<br>Cite: sources/spec.txt:1112-1126<br>Requires: executable=python3; scope=test<br>Probe: --dump-tests<br>Probe Count: json</p>
+<p>import os import subprocess import sys</p>
+<p>result = subprocess.run([sys.executable, &quot;sources/spec_tests.py&quot;, &quot;--program&quot;, os.path.abspath(&quot;commonmark&quot;), &quot;--spec&quot;, &quot;sources/spec.txt&quot;, &quot;--pattern&quot;, &quot;ATX headings&quot;, &quot;--number&quot;, &quot;62&quot;], capture_output=True, text=True, encoding=&quot;utf-8&quot;) print(result.stdout) print(result.stderr, file=sys.stderr) assert result.returncode == 0 === END AC atx-ex-62 ===</p>
+<p>=== AC atx-ex-63 ===<br>Intent: Seven hash characters are not a heading (ATX headings example 63).<br>Suite: scoped<br>Cite: sources/spec.txt:1131-1135<br>Requires: executable=python3; scope=test<br>Probe: --dump-tests<br>Probe Count: json</p>
+<p>import os import subprocess import sys</p>
+<p>result = subprocess.run([sys.executable, &quot;sources/spec_tests.py&quot;, &quot;--program&quot;, os.path.abspath(&quot;commonmark&quot;), &quot;--spec&quot;, &quot;sources/spec.txt&quot;, &quot;--pattern&quot;, &quot;ATX headings&quot;, &quot;--number&quot;, &quot;63&quot;], capture_output=True, text=True, encoding=&quot;utf-8&quot;) print(result.stdout) print(result.stderr, file=sys.stderr) assert result.returncode == 0 === END AC atx-ex-63 ===</p>
+<p>=== AC atx-ex-64 ===<br>Intent: A hash without a following space is not a heading (ATX headings example 64).<br>Suite: scoped<br>Cite: sources/spec.txt:1146-1153<br>Requires: executable=python3; scope=test<br>Probe: --dump-tests<br>Probe Count: json</p>
+<p>import os import subprocess import sys</p>
+<p>result = subprocess.run([sys.executable, &quot;sources/spec_tests.py&quot;, &quot;--program&quot;, os.path.abspath(&quot;commonmark&quot;), &quot;--spec&quot;, &quot;sources/spec.txt&quot;, &quot;--pattern&quot;, &quot;ATX headings&quot;, &quot;--number&quot;, &quot;64&quot;], capture_output=True, text=True, encoding=&quot;utf-8&quot;) print(result.stdout) print(result.stderr, file=sys.stderr) assert result.returncode == 0 === END AC atx-ex-64 ===</p>
+<p>=== AC atx-ex-67 ===<br>Intent: Leading and trailing spaces around heading content are ignored (ATX headings example 67).<br>Suite: scoped<br>Cite: sources/spec.txt:1176-1180<br>Requires: executable=python3; scope=test<br>Probe: --dump-tests<br>Probe Count: json</p>
+<p>import os import subprocess import sys</p>
+<p>result = subprocess.run([sys.executable, &quot;sources/spec_tests.py&quot;, &quot;--program&quot;, os.path.abspath(&quot;commonmark&quot;), &quot;--spec&quot;, &quot;sources/spec.txt&quot;, &quot;--pattern&quot;, &quot;ATX headings&quot;, &quot;--number&quot;, &quot;67&quot;], capture_output=True, text=True, encoding=&quot;utf-8&quot;) print(result.stdout) print(result.stderr, file=sys.stderr) assert result.returncode == 0 === END AC atx-ex-67 ===</p>
+<p>=== AC atx-ex-68 ===<br>Intent: Up to three spaces of indentation are allowed before a heading (ATX headings example 68).<br>Suite: scoped<br>Cite: sources/spec.txt:1185-1193<br>Requires: executable=python3; scope=test<br>Probe: --dump-tests<br>Probe Count: json</p>
+<p>import os import subprocess import sys</p>
+<p>result = subprocess.run([sys.executable, &quot;sources/spec_tests.py&quot;, &quot;--program&quot;, os.path.abspath(&quot;commonmark&quot;), &quot;--spec&quot;, &quot;sources/spec.txt&quot;, &quot;--pattern&quot;, &quot;ATX headings&quot;, &quot;--number&quot;, &quot;68&quot;], capture_output=True, text=True, encoding=&quot;utf-8&quot;) print(result.stdout) print(result.stderr, file=sys.stderr) assert result.returncode == 0 === END AC atx-ex-68 ===</p>
+<p>=== AC atx-ex-70 ===<br>Intent: A four-space-indented hash line after a paragraph line is paragraph continuation (ATX headings example 70).<br>Suite: scoped<br>Cite: sources/spec.txt:1206-1212<br>Requires: executable=python3; scope=test<br>Probe: --dump-tests<br>Probe Count: json</p>
+<p>import os import subprocess import sys</p>
+<p>result = subprocess.run([sys.executable, &quot;sources/spec_tests.py&quot;, &quot;--program&quot;, os.path.abspath(&quot;commonmark&quot;), &quot;--spec&quot;, &quot;sources/spec.txt&quot;, &quot;--pattern&quot;, &quot;ATX headings&quot;, &quot;--number&quot;, &quot;70&quot;], capture_output=True, text=True, encoding=&quot;utf-8&quot;) print(result.stdout) print(result.stderr, file=sys.stderr) assert result.returncode == 0 === END AC atx-ex-70 ===</p>
+<p>=== AC atx-ex-71 ===<br>Intent: An optional closing hash sequence is removed from heading content (ATX headings example 71).<br>Suite: scoped<br>Cite: sources/spec.txt:1217-1223<br>Requires: executable=python3; scope=test<br>Probe: --dump-tests<br>Probe Count: json</p>
+<p>import os import subprocess import sys</p>
+<p>result = subprocess.run([sys.executable, &quot;sources/spec_tests.py&quot;, &quot;--program&quot;, os.path.abspath(&quot;commonmark&quot;), &quot;--spec&quot;, &quot;sources/spec.txt&quot;, &quot;--pattern&quot;, &quot;ATX headings&quot;, &quot;--number&quot;, &quot;71&quot;], capture_output=True, text=True, encoding=&quot;utf-8&quot;) print(result.stdout) print(result.stderr, file=sys.stderr) assert result.returncode == 0 === END AC atx-ex-71 ===</p>
+<p>=== AC atx-ex-72 ===<br>Intent: The closing sequence need not match the opening length (ATX headings example 72).<br>Suite: scoped<br>Cite: sources/spec.txt:1228-1234<br>Requires: executable=python3; scope=test<br>Probe: --dump-tests<br>Probe Count: json</p>
+<p>import os import subprocess import sys</p>
+<p>result = subprocess.run([sys.executable, &quot;sources/spec_tests.py&quot;, &quot;--program&quot;, os.path.abspath(&quot;commonmark&quot;), &quot;--spec&quot;, &quot;sources/spec.txt&quot;, &quot;--pattern&quot;, &quot;ATX headings&quot;, &quot;--number&quot;, &quot;72&quot;], capture_output=True, text=True, encoding=&quot;utf-8&quot;) print(result.stdout) print(result.stderr, file=sys.stderr) assert result.returncode == 0 === END AC atx-ex-72 ===</p>
+<p>=== AC atx-ex-73 ===<br>Intent: Spaces after the closing sequence are allowed (ATX headings example 73).<br>Suite: scoped<br>Cite: sources/spec.txt:1239-1243<br>Requires: executable=python3; scope=test<br>Probe: --dump-tests<br>Probe Count: json</p>
+<p>import os import subprocess import sys</p>
+<p>result = subprocess.run([sys.executable, &quot;sources/spec_tests.py&quot;, &quot;--program&quot;, os.path.abspath(&quot;commonmark&quot;), &quot;--spec&quot;, &quot;sources/spec.txt&quot;, &quot;--pattern&quot;, &quot;ATX headings&quot;, &quot;--number&quot;, &quot;73&quot;], capture_output=True, text=True, encoding=&quot;utf-8&quot;) print(result.stdout) print(result.stderr, file=sys.stderr) assert result.returncode == 0 === END AC atx-ex-73 ===</p>
+<p>=== AC atx-ex-74 ===<br>Intent: A hash sequence followed by other text is heading content, not a closing sequence (ATX headings example 74).<br>Suite: scoped<br>Cite: sources/spec.txt:1250-1254<br>Requires: executable=python3; scope=test<br>Probe: --dump-tests<br>Probe Count: json</p>
+<p>import os import subprocess import sys</p>
+<p>result = subprocess.run([sys.executable, &quot;sources/spec_tests.py&quot;, &quot;--program&quot;, os.path.abspath(&quot;commonmark&quot;), &quot;--spec&quot;, &quot;sources/spec.txt&quot;, &quot;--pattern&quot;, &quot;ATX headings&quot;, &quot;--number&quot;, &quot;74&quot;], capture_output=True, text=True, encoding=&quot;utf-8&quot;) print(result.stdout) print(result.stderr, file=sys.stderr) assert result.returncode == 0 === END AC atx-ex-74 ===</p>
+<p>=== AC atx-ex-75 ===<br>Intent: A closing hash must be preceded by a space or tab (ATX headings example 75).<br>Suite: scoped<br>Cite: sources/spec.txt:1259-1263<br>Requires: executable=python3; scope=test<br>Probe: --dump-tests<br>Probe Count: json</p>
+<p>import os import subprocess import sys</p>
+<p>result = subprocess.run([sys.executable, &quot;sources/spec_tests.py&quot;, &quot;--program&quot;, os.path.abspath(&quot;commonmark&quot;), &quot;--spec&quot;, &quot;sources/spec.txt&quot;, &quot;--pattern&quot;, &quot;ATX headings&quot;, &quot;--number&quot;, &quot;75&quot;], capture_output=True, text=True, encoding=&quot;utf-8&quot;) print(result.stdout) print(result.stderr, file=sys.stderr) assert result.returncode == 0 === END AC atx-ex-75 ===</p>
+<p>=== AC atx-ex-78 ===<br>Intent: Headings interrupt paragraphs without blank lines (ATX headings example 78).<br>Suite: scoped<br>Cite: sources/spec.txt:1294-1302<br>Requires: executable=python3; scope=test<br>Probe: --dump-tests<br>Probe Count: json</p>
+<p>import os import subprocess import sys</p>
+<p>result = subprocess.run([sys.executable, &quot;sources/spec_tests.py&quot;, &quot;--program&quot;, os.path.abspath(&quot;commonmark&quot;), &quot;--spec&quot;, &quot;sources/spec.txt&quot;, &quot;--pattern&quot;, &quot;ATX headings&quot;, &quot;--number&quot;, &quot;78&quot;], capture_output=True, text=True, encoding=&quot;utf-8&quot;) print(result.stdout) print(result.stderr, file=sys.stderr) assert result.returncode == 0 === END AC atx-ex-78 ===</p>
+<p>=== AC atx-ex-79 ===<br>Intent: Empty ATX headings render empty heading elements (ATX headings example 79).<br>Suite: scoped<br>Cite: sources/spec.txt:1307-1315<br>Requires: executable=python3; scope=test<br>Probe: --dump-tests<br>Probe Count: json</p>
+<p>import os import subprocess import sys</p>
+<p>result = subprocess.run([sys.executable, &quot;sources/spec_tests.py&quot;, &quot;--program&quot;, os.path.abspath(&quot;commonmark&quot;), &quot;--spec&quot;, &quot;sources/spec.txt&quot;, &quot;--pattern&quot;, &quot;ATX headings&quot;, &quot;--number&quot;, &quot;79&quot;], capture_output=True, text=True, encoding=&quot;utf-8&quot;) print(result.stdout) print(result.stderr, file=sys.stderr) assert result.returncode == 0 === END AC atx-ex-79 ===</p>
+<h2>User Acceptance</h2>
+<ul><li>None.</li></ul>
+<h2>Guardrails</h2>
+<ul><li>Do not special-case spec examples.</li><li>Do not modify files under <code>sources/</code>.</li><li>Heading content is handed to the inline parser; this story does not implement emphasis or escape processing itself.</li></ul></article>
+</main>
+</body>
+</html>

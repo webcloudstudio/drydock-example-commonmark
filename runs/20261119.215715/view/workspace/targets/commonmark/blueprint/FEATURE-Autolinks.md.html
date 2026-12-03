@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>workspace/targets/commonmark/blueprint/FEATURE-Autolinks.md</title>
+<link rel="stylesheet" href="../../../../../assets/kit.css">
+</head>
+<body>
+<main>
+<header class="fileheader"><div class="kind">Run artifact</div><h1>workspace/targets/commonmark/blueprint/FEATURE-Autolinks.md</h1><div class="filenav"><a href="../../../../../index.html">&larr; Report</a><a href="../../../../../workspace/targets/commonmark/blueprint/FEATURE-Autolinks.md">Raw file</a></div></header>
+<article class="doc"><hr>
+<p>drydock_blueprint_id: 24fcb2f4-af40-4191-83a3-7770d448e312 drydock_core_id: 24fcb2f4-af40-4191-83a3-7770d448e312</p>
+<hr>
+<h1>FEATURE: Autolinks</h1>
+<div class="scroll"><table><thead><tr><th>Field</th><th>Value</th></tr></thead><tbody><tr><td>Version</td><td>20261119 V1</td></tr><tr><td>Description</td><td>URI and email autolinks written between angle brackets.</td></tr></tbody></table></div>
+<h2>Purpose</h2>
+<p>Register an inline handler for <code>&lt;</code> that recognizes URI autolinks and email autolinks per the CommonMark 0.31.2 &quot;Autolinks&quot; section.</p>
+<h2>Status</h2>
+<p>Planned. Phase 2.</p>
+<h2>Trigger</h2>
+<p>The inline scanner meets <code>&lt;</code> and the raw HTML handler (a separate story) has not claimed it. The autolink check is attempted before the tag check where both could match, since the grammars do not overlap.</p>
+<h2>Sequence</h2>
+<ol><li>URI autolink: <code>&lt;</code>, a scheme (2 to 32 characters: an ASCII letter followed by ASCII letters,</li></ol>
+<p>digits, <code>+</code>, <code>.</code>, <code>-</code>), a colon, zero or more characters other than ASCII control characters, space, <code>&lt;</code> and <code>&gt;</code>, then <code>&gt;</code>.</p>
+<ol><li>Email autolink: <code>&lt;</code>, an address matching the HTML5 email regex given in the spec, then <code>&gt;</code>.</li><li>The link text is the raw URI or address, HTML-escaped. Backslash escapes and entity references</li></ol>
+<p>do not apply inside.</p>
+<ol><li>The href is the URI, or <code>mailto:</code> followed by the address for email. It is percent-encoded</li></ol>
+<p>(backslash, backtick, brackets, non-ASCII and other unsafe characters become <code>%XX</code> from UTF-8) and HTML-escaped (<code>&amp;</code> becomes <code>&amp;amp;</code>) as the spec examples show.</p>
+<ol><li>If neither form matches, the <code>&lt;</code> is left to other handlers or emitted as escaped text.</li></ol>
+<h2>Interface</h2>
+<ul><li>Handler logic for <code>&lt;</code> registered via <code>register_handler</code>.</li><li>Node kind <code>link</code> with destination, no title and a text child.</li><li>A shared URL-normalization helper for percent-encoding, usable by the link stories.</li></ul>
+<h2>Routes</h2>
+<ul><li>None.</li></ul>
+<h2>Reads</h2>
+<ul><li>Subject text of the current leaf block.</li></ul>
+<h2>Writes</h2>
+<ul><li>A link inline node.</li></ul>
+<h2>Programmatic Acceptance</h2>
+<p>=== AC al-ex596 ===<br>Intent: A simple http URI autolink becomes a link whose text is the URI (spec example 596).<br>Suite: scoped<br>Probe: --dump-tests<br>Probe Count: json<br>Cite: sources/spec.txt:8805-8809</p>
+<p>import subprocess import sys</p>
+<p>result = subprocess.run( [sys.executable, &quot;sources/spec_tests.py&quot;, &quot;--program&quot;, &quot;./commonmark&quot;, &quot;--spec&quot;, &quot;sources/spec.txt&quot;, &quot;--pattern&quot;, &quot;Autolinks&quot;, &quot;--number&quot;, &quot;596&quot;], capture_output=True, text=True, ) print(result.stdout) print(result.stderr, file=sys.stderr) assert result.returncode == 0 === END AC al-ex596 ===</p>
+<p>=== AC al-ex597 ===<br>Intent: Ampersands in an autolink are escaped in both href and text (spec example 597).<br>Suite: scoped<br>Probe: --dump-tests<br>Probe Count: json<br>Cite: sources/spec.txt:8812-8816</p>
+<p>import subprocess import sys</p>
+<p>result = subprocess.run( [sys.executable, &quot;sources/spec_tests.py&quot;, &quot;--program&quot;, &quot;./commonmark&quot;, &quot;--spec&quot;, &quot;sources/spec.txt&quot;, &quot;--pattern&quot;, &quot;Autolinks&quot;, &quot;--number&quot;, &quot;597&quot;], capture_output=True, text=True, ) print(result.stdout) print(result.stderr, file=sys.stderr) assert result.returncode == 0 === END AC al-ex597 ===</p>
+<p>=== AC al-ex598 ===<br>Intent: An irc scheme autolink with a port is accepted (spec example 598).<br>Suite: scoped<br>Probe: --dump-tests<br>Probe Count: json<br>Cite: sources/spec.txt:8819-8823</p>
+<p>import subprocess import sys</p>
+<p>result = subprocess.run( [sys.executable, &quot;sources/spec_tests.py&quot;, &quot;--program&quot;, &quot;./commonmark&quot;, &quot;--spec&quot;, &quot;sources/spec.txt&quot;, &quot;--pattern&quot;, &quot;Autolinks&quot;, &quot;--number&quot;, &quot;598&quot;], capture_output=True, text=True, ) print(result.stdout) print(result.stderr, file=sys.stderr) assert result.returncode == 0 === END AC al-ex598 ===</p>
+<p>=== AC al-ex599 ===<br>Intent: An uppercase scheme is accepted and its case preserved (spec example 599).<br>Suite: scoped<br>Probe: --dump-tests<br>Probe Count: json<br>Cite: sources/spec.txt:8828-8832</p>
+<p>import subprocess import sys</p>
+<p>result = subprocess.run( [sys.executable, &quot;sources/spec_tests.py&quot;, &quot;--program&quot;, &quot;./commonmark&quot;, &quot;--spec&quot;, &quot;sources/spec.txt&quot;, &quot;--pattern&quot;, &quot;Autolinks&quot;, &quot;--number&quot;, &quot;599&quot;], capture_output=True, text=True, ) print(result.stdout) print(result.stderr, file=sys.stderr) assert result.returncode == 0 === END AC al-ex599 ===</p>
+<p>=== AC al-ex600 ===<br>Intent: A scheme containing plus signs is accepted (spec example 600).<br>Suite: scoped<br>Probe: --dump-tests<br>Probe Count: json<br>Cite: sources/spec.txt:8840-8844</p>
+<p>import subprocess import sys</p>
+<p>result = subprocess.run( [sys.executable, &quot;sources/spec_tests.py&quot;, &quot;--program&quot;, &quot;./commonmark&quot;, &quot;--spec&quot;, &quot;sources/spec.txt&quot;, &quot;--pattern&quot;, &quot;Autolinks&quot;, &quot;--number&quot;, &quot;600&quot;], capture_output=True, text=True, ) print(result.stdout) print(result.stderr, file=sys.stderr) assert result.returncode == 0 === END AC al-ex600 ===</p>
+<p>=== AC al-ex601 ===<br>Intent: A made-up scheme with a comma in the rest of the URI is accepted (spec example 601).<br>Suite: scoped<br>Probe: --dump-tests<br>Probe Count: json<br>Cite: sources/spec.txt:8847-8851</p>
+<p>import subprocess import sys</p>
+<p>result = subprocess.run( [sys.executable, &quot;sources/spec_tests.py&quot;, &quot;--program&quot;, &quot;./commonmark&quot;, &quot;--spec&quot;, &quot;sources/spec.txt&quot;, &quot;--pattern&quot;, &quot;Autolinks&quot;, &quot;--number&quot;, &quot;601&quot;], capture_output=True, text=True, ) print(result.stdout) print(result.stderr, file=sys.stderr) assert result.returncode == 0 === END AC al-ex601 ===</p>
+<p>=== AC al-ex602 ===<br>Intent: A URI with dots as its path is accepted (spec example 602).<br>Suite: scoped<br>Probe: --dump-tests<br>Probe Count: json<br>Cite: sources/spec.txt:8854-8858</p>
+<p>import subprocess import sys</p>
+<p>result = subprocess.run( [sys.executable, &quot;sources/spec_tests.py&quot;, &quot;--program&quot;, &quot;./commonmark&quot;, &quot;--spec&quot;, &quot;sources/spec.txt&quot;, &quot;--pattern&quot;, &quot;Autolinks&quot;, &quot;--number&quot;, &quot;602&quot;], capture_output=True, text=True, ) print(result.stdout) print(result.stderr, file=sys.stderr) assert result.returncode == 0 === END AC al-ex602 ===</p>
+<p>=== AC al-ex603 ===<br>Intent: A scheme followed by a host and port without slashes is accepted (spec example 603).<br>Suite: scoped<br>Probe: --dump-tests<br>Probe Count: json<br>Cite: sources/spec.txt:8861-8865</p>
+<p>import subprocess import sys</p>
+<p>result = subprocess.run( [sys.executable, &quot;sources/spec_tests.py&quot;, &quot;--program&quot;, &quot;./commonmark&quot;, &quot;--spec&quot;, &quot;sources/spec.txt&quot;, &quot;--pattern&quot;, &quot;Autolinks&quot;, &quot;--number&quot;, &quot;603&quot;], capture_output=True, text=True, ) print(result.stdout) print(result.stderr, file=sys.stderr) assert result.returncode == 0 === END AC al-ex603 ===</p>
+<p>=== AC al-ex604 ===<br>Intent: A URI containing a space is not an autolink (spec example 604).<br>Suite: scoped<br>Probe: --dump-tests<br>Probe Count: json<br>Cite: sources/spec.txt:8870-8874</p>
+<p>import subprocess import sys</p>
+<p>result = subprocess.run( [sys.executable, &quot;sources/spec_tests.py&quot;, &quot;--program&quot;, &quot;./commonmark&quot;, &quot;--spec&quot;, &quot;sources/spec.txt&quot;, &quot;--pattern&quot;, &quot;Autolinks&quot;, &quot;--number&quot;, &quot;604&quot;], capture_output=True, text=True, ) print(result.stdout) print(result.stderr, file=sys.stderr) assert result.returncode == 0 === END AC al-ex604 ===</p>
+<p>=== AC al-ex605 ===<br>Intent: Backslashes inside an autolink are literal and percent-encoded in the href (spec example 605).<br>Suite: scoped<br>Probe: --dump-tests<br>Probe Count: json<br>Cite: sources/spec.txt:8879-8883</p>
+<p>import subprocess import sys</p>
+<p>result = subprocess.run( [sys.executable, &quot;sources/spec_tests.py&quot;, &quot;--program&quot;, &quot;./commonmark&quot;, &quot;--spec&quot;, &quot;sources/spec.txt&quot;, &quot;--pattern&quot;, &quot;Autolinks&quot;, &quot;--number&quot;, &quot;605&quot;], capture_output=True, text=True, ) print(result.stdout) print(result.stderr, file=sys.stderr) assert result.returncode == 0 === END AC al-ex605 ===</p>
+<p>=== AC al-ex606 ===<br>Intent: An email autolink gets a mailto href (spec example 606).<br>Suite: scoped<br>Probe: --dump-tests<br>Probe Count: json<br>Cite: sources/spec.txt:8901-8905</p>
+<p>import subprocess import sys</p>
+<p>result = subprocess.run( [sys.executable, &quot;sources/spec_tests.py&quot;, &quot;--program&quot;, &quot;./commonmark&quot;, &quot;--spec&quot;, &quot;sources/spec.txt&quot;, &quot;--pattern&quot;, &quot;Autolinks&quot;, &quot;--number&quot;, &quot;606&quot;], capture_output=True, text=True, ) print(result.stdout) print(result.stderr, file=sys.stderr) assert result.returncode == 0 === END AC al-ex606 ===</p>
+<p>=== AC al-ex607 ===<br>Intent: An email address with a plus sign and mixed case is accepted (spec example 607).<br>Suite: scoped<br>Probe: --dump-tests<br>Probe Count: json<br>Cite: sources/spec.txt:8908-8912</p>
+<p>import subprocess import sys</p>
+<p>result = subprocess.run( [sys.executable, &quot;sources/spec_tests.py&quot;, &quot;--program&quot;, &quot;./commonmark&quot;, &quot;--spec&quot;, &quot;sources/spec.txt&quot;, &quot;--pattern&quot;, &quot;Autolinks&quot;, &quot;--number&quot;, &quot;607&quot;], capture_output=True, text=True, ) print(result.stdout) print(result.stderr, file=sys.stderr) assert result.returncode == 0 === END AC al-ex607 ===</p>
+<p>=== AC al-ex608 ===<br>Intent: Backslash escapes do not work inside email autolinks, so the angle brackets are plain text (spec example 608).<br>Suite: scoped<br>Probe: --dump-tests<br>Probe Count: json<br>Cite: sources/spec.txt:8917-8921</p>
+<p>import subprocess import sys</p>
+<p>result = subprocess.run( [sys.executable, &quot;sources/spec_tests.py&quot;, &quot;--program&quot;, &quot;./commonmark&quot;, &quot;--spec&quot;, &quot;sources/spec.txt&quot;, &quot;--pattern&quot;, &quot;Autolinks&quot;, &quot;--number&quot;, &quot;608&quot;], capture_output=True, text=True, ) print(result.stdout) print(result.stderr, file=sys.stderr) assert result.returncode == 0 === END AC al-ex608 ===</p>
+<p>=== AC al-ex609 ===<br>Intent: Empty angle brackets are not an autolink (spec example 609).<br>Suite: scoped<br>Probe: --dump-tests<br>Probe Count: json<br>Cite: sources/spec.txt:8926-8930</p>
+<p>import subprocess import sys</p>
+<p>result = subprocess.run( [sys.executable, &quot;sources/spec_tests.py&quot;, &quot;--program&quot;, &quot;./commonmark&quot;, &quot;--spec&quot;, &quot;sources/spec.txt&quot;, &quot;--pattern&quot;, &quot;Autolinks&quot;, &quot;--number&quot;, &quot;609&quot;], capture_output=True, text=True, ) print(result.stdout) print(result.stderr, file=sys.stderr) assert result.returncode == 0 === END AC al-ex609 ===</p>
+<p>=== AC al-ex610 ===<br>Intent: Spaces inside the brackets prevent an autolink (spec example 610).<br>Suite: scoped<br>Probe: --dump-tests<br>Probe Count: json<br>Cite: sources/spec.txt:8933-8937</p>
+<p>import subprocess import sys</p>
+<p>result = subprocess.run( [sys.executable, &quot;sources/spec_tests.py&quot;, &quot;--program&quot;, &quot;./commonmark&quot;, &quot;--spec&quot;, &quot;sources/spec.txt&quot;, &quot;--pattern&quot;, &quot;Autolinks&quot;, &quot;--number&quot;, &quot;610&quot;], capture_output=True, text=True, ) print(result.stdout) print(result.stderr, file=sys.stderr) assert result.returncode == 0 === END AC al-ex610 ===</p>
+<p>=== AC al-ex611 ===<br>Intent: A one-letter scheme is too short to be an autolink (spec example 611).<br>Suite: scoped<br>Probe: --dump-tests<br>Probe Count: json<br>Cite: sources/spec.txt:8940-8944</p>
+<p>import subprocess import sys</p>
+<p>result = subprocess.run( [sys.executable, &quot;sources/spec_tests.py&quot;, &quot;--program&quot;, &quot;./commonmark&quot;, &quot;--spec&quot;, &quot;sources/spec.txt&quot;, &quot;--pattern&quot;, &quot;Autolinks&quot;, &quot;--number&quot;, &quot;611&quot;], capture_output=True, text=True, ) print(result.stdout) print(result.stderr, file=sys.stderr) assert result.returncode == 0 === END AC al-ex611 ===</p>
+<p>=== AC al-ex612 ===<br>Intent: A bare dotted name without a scheme or at-sign is not an autolink (spec example 612).<br>Suite: scoped<br>Probe: --dump-tests<br>Probe Count: json<br>Cite: sources/spec.txt:8947-8951</p>
+<p>import subprocess import sys</p>
+<p>result = subprocess.run( [sys.executable, &quot;sources/spec_tests.py&quot;, &quot;--program&quot;, &quot;./commonmark&quot;, &quot;--spec&quot;, &quot;sources/spec.txt&quot;, &quot;--pattern&quot;, &quot;Autolinks&quot;, &quot;--number&quot;, &quot;612&quot;], capture_output=True, text=True, ) print(result.stdout) print(result.stderr, file=sys.stderr) assert result.returncode == 0 === END AC al-ex612 ===</p>
+<p>=== AC al-ex613 ===<br>Intent: A URL without angle brackets is not linked (spec example 613).<br>Suite: scoped<br>Probe: --dump-tests<br>Probe Count: json<br>Cite: sources/spec.txt:8954-8958</p>
+<p>import subprocess import sys</p>
+<p>result = subprocess.run( [sys.executable, &quot;sources/spec_tests.py&quot;, &quot;--program&quot;, &quot;./commonmark&quot;, &quot;--spec&quot;, &quot;sources/spec.txt&quot;, &quot;--pattern&quot;, &quot;Autolinks&quot;, &quot;--number&quot;, &quot;613&quot;], capture_output=True, text=True, ) print(result.stdout) print(result.stderr, file=sys.stderr) assert result.returncode == 0 === END AC al-ex613 ===</p>
+<p>=== AC al-ex614 ===<br>Intent: An email address without angle brackets is not linked (spec example 614).<br>Suite: scoped<br>Probe: --dump-tests<br>Probe Count: json<br>Cite: sources/spec.txt:8961-8965</p>
+<p>import subprocess import sys</p>
+<p>result = subprocess.run( [sys.executable, &quot;sources/spec_tests.py&quot;, &quot;--program&quot;, &quot;./commonmark&quot;, &quot;--spec&quot;, &quot;sources/spec.txt&quot;, &quot;--pattern&quot;, &quot;Autolinks&quot;, &quot;--number&quot;, &quot;614&quot;], capture_output=True, text=True, ) print(result.stdout) print(result.stderr, file=sys.stderr) assert result.returncode == 0 === END AC al-ex614 ===</p>
+<h2>User Acceptance</h2>
+<ul><li>None.</li></ul>
+<h2>Guardrails</h2>
+<ul><li>Never use a public Markdown implementation.</li><li>Backslash escapes and entity references are not processed inside autolinks.</li><li>Do not special-case spec examples or edit the supplied runner assets under <code>sources/</code>.</li></ul></article>
+</main>
+</body>
+</html>

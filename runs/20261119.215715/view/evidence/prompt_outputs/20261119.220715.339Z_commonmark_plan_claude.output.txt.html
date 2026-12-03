@@ -1,0 +1,1176 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>evidence/prompt_outputs/20261119.220715.339Z_commonmark_plan_claude.output.txt</title>
+<link rel="stylesheet" href="../../../assets/kit.css">
+</head>
+<body>
+<main>
+<header class="fileheader"><div class="kind">Run artifact</div><h1>evidence/prompt_outputs/20261119.220715.339Z_commonmark_plan_claude.output.txt</h1><div class="filenav"><a href="../../../index.html">&larr; Report</a><a href="../../../evidence/prompt_outputs/20261119.220715.339Z_commonmark_plan_claude.output.txt">Raw file</a></div></header>
+<article class="doc"><pre>=== BEGIN ARTIFACT FEATURE-ListItems.md ===
+# FEATURE: List Items
+
+| Field       | Value |
+|-------------|-------|
+| Version     | 20261119 V1 |
+| Description | Recognize bullet and ordered list items, their content indentation, blank-line starts, and lazy continuation. |
+| Depends On  | FEATURE-BlockQuotes.md, FEATURE-ThematicBreaks.md, FEATURE-IndentedCode.md, FEATURE-FencedCode.md |
+| Provides    | container.list_item |
+| Phase       | 1 |
+
+## Purpose
+
+Add list items to the block parser (`commonmark_core.blocks`). Covers the spec section `List items` (rules 1-6, including sublists) except example 302, which needs setext headings and is gated by an integration story.
+
+## Behavior
+
+- Bullet markers are `-`, `+`, `*`. Ordered markers are 1-9 digits followed by `.` or `)`. The marker may be indented up to three spaces and must be followed by at least one space or tab, or by the end of the line.
+- Content offset is W+N, where W is the marker width and N is 1-4 spaces after it. If five or more spaces follow, the content starts with an indented code block and N is 1. If the rest of the line is blank, the item starts with a blank line, continuation needs W+1 indentation, and at most one leading blank line is allowed.
+- A continuation line needs the content indentation, computed relative to the enclosing containers with tab stops of 4. Blank lines need no indentation.
+- A thematic break takes precedence over a list item.
+- A list item can interrupt a paragraph only if it is not empty and, when ordered, starts at 1.
+- Lazy continuation applies to lines that are paragraph continuation text, including inside nested block quotes and lists.
+- Items may contain any block: paragraphs, headings, code, block quotes, nested lists.
+- The ordered start number is recorded.
+- This story creates the list container. Consecutive items of the same type (same bullet character, or same ordered delimiter) join one list, and a change of type starts a new list. Output uses `&lt;ul&gt;`/`&lt;ol&gt;` and `&lt;li&gt;`. `start=&quot;N&quot;` is emitted when N is not 1.
+- Lists render tight by default here. Loose-list detection belongs to FEATURE-Lists.md.
+
+## Questions
+
+- Assumption: the minimal list grouping and the `start` attribute are implemented here so items can be rendered and tested. FEATURE-Lists.md owns loose/tight determination. Examples that expect `&lt;p&gt;` inside `&lt;li&gt;` are gated by the Lists story.
+
+## Programmatic Acceptance
+
+=== AC list-items-ex-257 ===
+Intent: Example 257: a paragraph indented one space under a bullet is outside the item.
+Suite: scoped
+Cite: sources/spec.txt:4212-4221
+Probe: --dump-tests
+Probe Count: json
+
+import os
+import subprocess
+
+result = subprocess.run([&quot;python3&quot;, &quot;sources/spec_tests.py&quot;, &quot;--program&quot;, os.path.abspath(&quot;commonmark&quot;), &quot;--spec&quot;, &quot;sources/spec.txt&quot;, &quot;--pattern&quot;, &quot;^List items$&quot;, &quot;--number&quot;, &quot;257&quot;], capture_output=True, text=True)
+print(result.stdout)
+print(result.stderr)
+assert result.returncode == 0
+=== END AC list-items-ex-257 ===
+
+=== AC list-items-ex-259 ===
+Intent: Example 259: content indented five columns after a wide-gap marker is an indented code block.
+Suite: scoped
+Cite: sources/spec.txt:4238-4248
+Probe: --dump-tests
+Probe Count: json
+
+import os
+import subprocess
+
+result = subprocess.run([&quot;python3&quot;, &quot;sources/spec_tests.py&quot;, &quot;--program&quot;, os.path.abspath(&quot;commonmark&quot;), &quot;--spec&quot;, &quot;sources/spec.txt&quot;, &quot;--pattern&quot;, &quot;^List items$&quot;, &quot;--number&quot;, &quot;259&quot;], capture_output=True, text=True)
+print(result.stdout)
+print(result.stderr)
+assert result.returncode == 0
+=== END AC list-items-ex-259 ===
+
+=== AC list-items-ex-262 ===
+Intent: Example 262: a paragraph not indented past the block quote marker is outside the list item.
+Suite: scoped
+Cite: sources/spec.txt:4300-4313
+Probe: --dump-tests
+Probe Count: json
+
+import os
+import subprocess
+
+result = subprocess.run([&quot;python3&quot;, &quot;sources/spec_tests.py&quot;, &quot;--program&quot;, os.path.abspath(&quot;commonmark&quot;), &quot;--spec&quot;, &quot;sources/spec.txt&quot;, &quot;--pattern&quot;, &quot;^List items$&quot;, &quot;--number&quot;, &quot;262&quot;], capture_output=True, text=True)
+print(result.stdout)
+print(result.stderr)
+assert result.returncode == 0
+=== END AC list-items-ex-262 ===
+
+=== AC list-items-ex-267 ===
+Intent: Example 267: a nine-digit start number is accepted and rendered as the start attribute.
+Suite: scoped
+Cite: sources/spec.txt:4399-4405
+Probe: --dump-tests
+Probe Count: json
+
+import os
+import subprocess
+
+result = subprocess.run([&quot;python3&quot;, &quot;sources/spec_tests.py&quot;, &quot;--program&quot;, os.path.abspath(&quot;commonmark&quot;), &quot;--spec&quot;, &quot;sources/spec.txt&quot;, &quot;--pattern&quot;, &quot;^List items$&quot;, &quot;--number&quot;, &quot;267&quot;], capture_output=True, text=True)
+print(result.stdout)
+print(result.stderr)
+assert result.returncode == 0
+=== END AC list-items-ex-267 ===
+
+=== AC list-items-ex-269 ===
+Intent: Example 269: start number 0 is a valid ordered list start.
+Suite: scoped
+Cite: sources/spec.txt:4417-4423
+Probe: --dump-tests
+Probe Count: json
+
+import os
+import subprocess
+
+result = subprocess.run([&quot;python3&quot;, &quot;sources/spec_tests.py&quot;, &quot;--program&quot;, os.path.abspath(&quot;commonmark&quot;), &quot;--spec&quot;, &quot;sources/spec.txt&quot;, &quot;--pattern&quot;, &quot;^List items$&quot;, &quot;--number&quot;, &quot;269&quot;], capture_output=True, text=True)
+print(result.stdout)
+print(result.stderr)
+assert result.returncode == 0
+=== END AC list-items-ex-269 ===
+
+=== AC list-items-ex-270 ===
+Intent: Example 270: leading zeros in the start number are dropped in the start attribute.
+Suite: scoped
+Cite: sources/spec.txt:4426-4432
+Probe: --dump-tests
+Probe Count: json
+
+import os
+import subprocess
+
+result = subprocess.run([&quot;python3&quot;, &quot;sources/spec_tests.py&quot;, &quot;--program&quot;, os.path.abspath(&quot;commonmark&quot;), &quot;--spec&quot;, &quot;sources/spec.txt&quot;, &quot;--pattern&quot;, &quot;^List items$&quot;, &quot;--number&quot;, &quot;270&quot;], capture_output=True, text=True)
+print(result.stdout)
+print(result.stderr)
+assert result.returncode == 0
+=== END AC list-items-ex-270 ===
+
+=== AC list-items-ex-278 ===
+Intent: Example 278: a less-indented paragraph after a wide-gap item ends the item.
+Suite: scoped
+Cite: sources/spec.txt:4570-4579
+Probe: --dump-tests
+Probe Count: json
+
+import os
+import subprocess
+
+result = subprocess.run([&quot;python3&quot;, &quot;sources/spec_tests.py&quot;, &quot;--program&quot;, os.path.abspath(&quot;commonmark&quot;), &quot;--spec&quot;, &quot;sources/spec.txt&quot;, &quot;--pattern&quot;, &quot;^List items$&quot;, &quot;--number&quot;, &quot;278&quot;], capture_output=True, text=True)
+print(result.stdout)
+print(result.stderr)
+assert result.returncode == 0
+=== END AC list-items-ex-278 ===
+
+=== AC list-items-ex-280 ===
+Intent: Example 280: items starting with a blank line take their content from the following indented lines.
+Suite: scoped
+Cite: sources/spec.txt:4614-4635
+Probe: --dump-tests
+Probe Count: json
+
+import os
+import subprocess
+
+result = subprocess.run([&quot;python3&quot;, &quot;sources/spec_tests.py&quot;, &quot;--program&quot;, os.path.abspath(&quot;commonmark&quot;), &quot;--spec&quot;, &quot;sources/spec.txt&quot;, &quot;--pattern&quot;, &quot;^List items$&quot;, &quot;--number&quot;, &quot;280&quot;], capture_output=True, text=True)
+print(result.stdout)
+print(result.stderr)
+assert result.returncode == 0
+=== END AC list-items-ex-280 ===
+
+=== AC list-items-ex-281 ===
+Intent: Example 281: spaces after a marker on a blank-start item do not change the required indentation.
+Suite: scoped
+Cite: sources/spec.txt:4640-4647
+Probe: --dump-tests
+Probe Count: json
+
+import os
+import subprocess
+
+result = subprocess.run([&quot;python3&quot;, &quot;sources/spec_tests.py&quot;, &quot;--program&quot;, os.path.abspath(&quot;commonmark&quot;), &quot;--spec&quot;, &quot;sources/spec.txt&quot;, &quot;--pattern&quot;, &quot;^List items$&quot;, &quot;--number&quot;, &quot;281&quot;], capture_output=True, text=True)
+print(result.stdout)
+print(result.stderr)
+assert result.returncode == 0
+=== END AC list-items-ex-281 ===
+
+=== AC list-items-ex-282 ===
+Intent: Example 282: an item may begin with at most one blank line.
+Suite: scoped
+Cite: sources/spec.txt:4654-4663
+Probe: --dump-tests
+Probe Count: json
+
+import os
+import subprocess
+
+result = subprocess.run([&quot;python3&quot;, &quot;sources/spec_tests.py&quot;, &quot;--program&quot;, os.path.abspath(&quot;commonmark&quot;), &quot;--spec&quot;, &quot;sources/spec.txt&quot;, &quot;--pattern&quot;, &quot;^List items$&quot;, &quot;--number&quot;, &quot;282&quot;], capture_output=True, text=True)
+print(result.stdout)
+print(result.stderr)
+assert result.returncode == 0
+=== END AC list-items-ex-282 ===
+
+=== AC list-items-ex-283 ===
+Intent: Example 283: an empty bullet item between two items renders an empty li.
+Suite: scoped
+Cite: sources/spec.txt:4668-4678
+Probe: --dump-tests
+Probe Count: json
+
+import os
+import subprocess
+
+result = subprocess.run([&quot;python3&quot;, &quot;sources/spec_tests.py&quot;, &quot;--program&quot;, os.path.abspath(&quot;commonmark&quot;), &quot;--spec&quot;, &quot;sources/spec.txt&quot;, &quot;--pattern&quot;, &quot;^List items$&quot;, &quot;--number&quot;, &quot;283&quot;], capture_output=True, text=True)
+print(result.stdout)
+print(result.stderr)
+assert result.returncode == 0
+=== END AC list-items-ex-283 ===
+
+=== AC list-items-ex-284 ===
+Intent: Example 284: spaces after the marker of an empty item do not matter.
+Suite: scoped
+Cite: sources/spec.txt:4683-4693
+Probe: --dump-tests
+Probe Count: json
+
+import os
+import subprocess
+
+result = subprocess.run([&quot;python3&quot;, &quot;sources/spec_tests.py&quot;, &quot;--program&quot;, os.path.abspath(&quot;commonmark&quot;), &quot;--spec&quot;, &quot;sources/spec.txt&quot;, &quot;--pattern&quot;, &quot;^List items$&quot;, &quot;--number&quot;, &quot;284&quot;], capture_output=True, text=True)
+print(result.stdout)
+print(result.stderr)
+assert result.returncode == 0
+=== END AC list-items-ex-284 ===
+
+=== AC list-items-ex-285 ===
+Intent: Example 285: an empty ordered list item between two items.
+Suite: scoped
+Cite: sources/spec.txt:4698-4708
+Probe: --dump-tests
+Probe Count: json
+
+import os
+import subprocess
+
+result = subprocess.run([&quot;python3&quot;, &quot;sources/spec_tests.py&quot;, &quot;--program&quot;, os.path.abspath(&quot;commonmark&quot;), &quot;--spec&quot;, &quot;sources/spec.txt&quot;, &quot;--pattern&quot;, &quot;^List items$&quot;, &quot;--number&quot;, &quot;285&quot;], capture_output=True, text=True)
+print(result.stdout)
+print(result.stderr)
+assert result.returncode == 0
+=== END AC list-items-ex-285 ===
+
+=== AC list-items-ex-286 ===
+Intent: Example 286: a list may consist of a single empty item.
+Suite: scoped
+Cite: sources/spec.txt:4713-4719
+Probe: --dump-tests
+Probe Count: json
+
+import os
+import subprocess
+
+result = subprocess.run([&quot;python3&quot;, &quot;sources/spec_tests.py&quot;, &quot;--program&quot;, os.path.abspath(&quot;commonmark&quot;), &quot;--spec&quot;, &quot;sources/spec.txt&quot;, &quot;--pattern&quot;, &quot;^List items$&quot;, &quot;--number&quot;, &quot;286&quot;], capture_output=True, text=True)
+print(result.stdout)
+print(result.stderr)
+assert result.returncode == 0
+=== END AC list-items-ex-286 ===
+
+=== AC list-items-ex-293 ===
+Intent: Example 293: indentation partially removed on a continuation line is still lazy continuation.
+Suite: scoped
+Cite: sources/spec.txt:4871-4879
+Probe: --dump-tests
+Probe Count: json
+
+import os
+import subprocess
+
+result = subprocess.run([&quot;python3&quot;, &quot;sources/spec_tests.py&quot;, &quot;--program&quot;, os.path.abspath(&quot;commonmark&quot;), &quot;--spec&quot;, &quot;sources/spec.txt&quot;, &quot;--pattern&quot;, &quot;^List items$&quot;, &quot;--number&quot;, &quot;293&quot;], capture_output=True, text=True)
+print(result.stdout)
+print(result.stderr)
+assert result.returncode == 0
+=== END AC list-items-ex-293 ===
+
+=== AC list-items-ex-294 ===
+Intent: Example 294: lazy continuation through nested block quote, list, and block quote.
+Suite: scoped
+Cite: sources/spec.txt:4884-4898
+Probe: --dump-tests
+Probe Count: json
+
+import os
+import subprocess
+
+result = subprocess.run([&quot;python3&quot;, &quot;sources/spec_tests.py&quot;, &quot;--program&quot;, os.path.abspath(&quot;commonmark&quot;), &quot;--spec&quot;, &quot;sources/spec.txt&quot;, &quot;--pattern&quot;, &quot;^List items$&quot;, &quot;--number&quot;, &quot;294&quot;], capture_output=True, text=True)
+print(result.stdout)
+print(result.stderr)
+assert result.returncode == 0
+=== END AC list-items-ex-294 ===
+
+=== AC list-items-ex-295 ===
+Intent: Example 295: the same nesting with the outer block quote marker repeated on the continuation line.
+Suite: scoped
+Cite: sources/spec.txt:4901-4915
+Probe: --dump-tests
+Probe Count: json
+
+import os
+import subprocess
+
+result = subprocess.run([&quot;python3&quot;, &quot;sources/spec_tests.py&quot;, &quot;--program&quot;, os.path.abspath(&quot;commonmark&quot;), &quot;--spec&quot;, &quot;sources/spec.txt&quot;, &quot;--pattern&quot;, &quot;^List items$&quot;, &quot;--number&quot;, &quot;295&quot;], capture_output=True, text=True)
+print(result.stdout)
+print(result.stderr)
+assert result.returncode == 0
+=== END AC list-items-ex-295 ===
+
+=== AC list-items-ex-296 ===
+Intent: Example 296: each sublist level needs two spaces of indentation.
+Suite: scoped
+Cite: sources/spec.txt:4929-4950
+Probe: --dump-tests
+Probe Count: json
+
+import os
+import subprocess
+
+result = subprocess.run([&quot;python3&quot;, &quot;sources/spec_tests.py&quot;, &quot;--program&quot;, os.path.abspath(&quot;commonmark&quot;), &quot;--spec&quot;, &quot;sources/spec.txt&quot;, &quot;--pattern&quot;, &quot;^List items$&quot;, &quot;--number&quot;, &quot;296&quot;], capture_output=True, text=True)
+print(result.stdout)
+print(result.stderr)
+assert result.returncode == 0
+=== END AC list-items-ex-296 ===
+
+=== AC list-items-ex-297 ===
+Intent: Example 297: one space of extra indentation is not enough for a sublist, so all items are siblings.
+Suite: scoped
+Cite: sources/spec.txt:4955-4967
+Probe: --dump-tests
+Probe Count: json
+
+import os
+import subprocess
+
+result = subprocess.run([&quot;python3&quot;, &quot;sources/spec_tests.py&quot;, &quot;--program&quot;, os.path.abspath(&quot;commonmark&quot;), &quot;--spec&quot;, &quot;sources/spec.txt&quot;, &quot;--pattern&quot;, &quot;^List items$&quot;, &quot;--number&quot;, &quot;297&quot;], capture_output=True, text=True)
+print(result.stdout)
+print(result.stderr)
+assert result.returncode == 0
+=== END AC list-items-ex-297 ===
+
+=== AC list-items-ex-298 ===
+Intent: Example 298: a wider ordered marker needs four spaces for a sublist.
+Suite: scoped
+Cite: sources/spec.txt:4972-4983
+Probe: --dump-tests
+Probe Count: json
+
+import os
+import subprocess
+
+result = subprocess.run([&quot;python3&quot;, &quot;sources/spec_tests.py&quot;, &quot;--program&quot;, os.path.abspath(&quot;commonmark&quot;), &quot;--spec&quot;, &quot;sources/spec.txt&quot;, &quot;--pattern&quot;, &quot;^List items$&quot;, &quot;--number&quot;, &quot;298&quot;], capture_output=True, text=True)
+print(result.stdout)
+print(result.stderr)
+assert result.returncode == 0
+=== END AC list-items-ex-298 ===
+
+=== AC list-items-ex-299 ===
+Intent: Example 299: three spaces is not enough, so the bullet starts a separate list after an ordered list.
+Suite: scoped
+Cite: sources/spec.txt:4988-4998
+Probe: --dump-tests
+Probe Count: json
+
+import os
+import subprocess
+
+result = subprocess.run([&quot;python3&quot;, &quot;sources/spec_tests.py&quot;, &quot;--program&quot;, os.path.abspath(&quot;commonmark&quot;), &quot;--spec&quot;, &quot;sources/spec.txt&quot;, &quot;--pattern&quot;, &quot;^List items$&quot;, &quot;--number&quot;, &quot;299&quot;], capture_output=True, text=True)
+print(result.stdout)
+print(result.stderr)
+assert result.returncode == 0
+=== END AC list-items-ex-299 ===
+
+=== AC list-items-ex-300 ===
+Intent: Example 300: a list may be the first block of a list item.
+Suite: scoped
+Cite: sources/spec.txt:5003-5013
+Probe: --dump-tests
+Probe Count: json
+
+import os
+import subprocess
+
+result = subprocess.run([&quot;python3&quot;, &quot;sources/spec_tests.py&quot;, &quot;--program&quot;, os.path.abspath(&quot;commonmark&quot;), &quot;--spec&quot;, &quot;sources/spec.txt&quot;, &quot;--pattern&quot;, &quot;^List items$&quot;, &quot;--number&quot;, &quot;300&quot;], capture_output=True, text=True)
+print(result.stdout)
+print(result.stderr)
+assert result.returncode == 0
+=== END AC list-items-ex-300 ===
+
+=== AC list-items-ex-301 ===
+Intent: Example 301: three markers on one line nest ordered, bullet, and ordered lists with start 2.
+Suite: scoped
+Cite: sources/spec.txt:5016-5030
+Probe: --dump-tests
+Probe Count: json
+
+import os
+import subprocess
+
+result = subprocess.run([&quot;python3&quot;, &quot;sources/spec_tests.py&quot;, &quot;--program&quot;, os.path.abspath(&quot;commonmark&quot;), &quot;--spec&quot;, &quot;sources/spec.txt&quot;, &quot;--pattern&quot;, &quot;^List items$&quot;, &quot;--number&quot;, &quot;301&quot;], capture_output=True, text=True)
+print(result.stdout)
+print(result.stderr)
+assert result.returncode == 0
+=== END AC list-items-ex-301 ===
+
+## User Acceptance
+
+- None.
+
+## Guardrails
+
+- No public Markdown implementation is used.
+- Examples 256, 258, 260, 261, 264, 265, 266, 272, 273, 275, 276, 279, 288, 289, 290 and 292 need loose-list detection and are gated by FEATURE-Lists.md. Example 302 needs setext headings and is gated by the integration stories. No case is dropped.
+- Staged assets under `sources/` are never modified.
+- Spec examples are never special-cased.
+=== END ARTIFACT ===
+=== BEGIN ARTIFACT FEATURE-Lists.md ===
+# FEATURE: Lists
+
+| Field       | Value |
+|-------------|-------|
+| Version     | 20261119 V1 |
+| Description | Group list items into lists and decide tight versus loose rendering. |
+| Depends On  | FEATURE-ListItems.md |
+| Provides    | container.list |
+| Phase       | 1 |
+
+## Purpose
+
+Complete the spec section `Lists`: list types, start numbers, blank-line handling between items, and tight/loose rendering. It also gates the `List items` examples that need loose-list detection.
+
+## Behavior
+
+- Consecutive items of the same type form one list. Bullet items must use the same bullet character, and ordered items must use the same delimiter. Changing either starts a new list.
+- Items may be separated by any number of blank lines and need not be indented equally. The start number comes from the first item.
+- A list is loose if any two of its items are separated by a blank line, or if any item directly contains two block-level children with a blank line between them.
+  - Blank lines inside nested lists, fenced code, or block quotes do not count.
+  - A trailing blank line at the end of an item before the next sibling does count.
+- Otherwise the list is tight.
+- In tight lists, paragraph children of items render without `&lt;p&gt;` tags. In loose lists they keep `&lt;p&gt;`.
+- Rendering is `&lt;ul&gt;` or `&lt;ol start=&quot;N&quot;&gt;` (start omitted when 1), then `&lt;li&gt;`, with the spec&#x27;s exact newline layout.
+- Link reference definitions inside items follow the spec. A definition-only paragraph disappears but the blank line still counts for looseness.
+
+## Questions
+
+- None.
+
+## Programmatic Acceptance
+
+=== AC lists-ex-308 ===
+Intent: Example 308: any number of blank lines between items makes the list loose.
+Suite: scoped
+Cite: sources/spec.txt:5406-5425
+Probe: --dump-tests
+Probe Count: json
+
+import os
+import subprocess
+
+result = subprocess.run([&quot;python3&quot;, &quot;sources/spec_tests.py&quot;, &quot;--program&quot;, os.path.abspath(&quot;commonmark&quot;), &quot;--spec&quot;, &quot;sources/spec.txt&quot;, &quot;--pattern&quot;, &quot;^Lists$&quot;, &quot;--number&quot;, &quot;308&quot;], capture_output=True, text=True)
+print(result.stdout)
+print(result.stderr)
+assert result.returncode == 0
+=== END AC lists-ex-308 ===
+
+=== AC lists-ex-309 ===
+Intent: Example 309: a blank line inside a deeply nested item loosens only the innermost list.
+Suite: scoped
+Cite: sources/spec.txt:5427-5449
+Probe: --dump-tests
+Probe Count: json
+
+import os
+import subprocess
+
+result = subprocess.run([&quot;python3&quot;, &quot;sources/spec_tests.py&quot;, &quot;--program&quot;, os.path.abspath(&quot;commonmark&quot;), &quot;--spec&quot;, &quot;sources/spec.txt&quot;, &quot;--pattern&quot;, &quot;^Lists$&quot;, &quot;--number&quot;, &quot;309&quot;], capture_output=True, text=True)
+print(result.stdout)
+print(result.stderr)
+assert result.returncode == 0
+=== END AC lists-ex-309 ===
+
+=== AC lists-ex-313 ===
+Intent: Example 313: items at different indentation separated by blank lines form one loose list.
+Suite: scoped
+Cite: sources/spec.txt:5530-5548
+Probe: --dump-tests
+Probe Count: json
+
+import os
+import subprocess
+
+result = subprocess.run([&quot;python3&quot;, &quot;sources/spec_tests.py&quot;, &quot;--program&quot;, os.path.abspath(&quot;commonmark&quot;), &quot;--spec&quot;, &quot;sources/spec.txt&quot;, &quot;--pattern&quot;, &quot;^Lists$&quot;, &quot;--number&quot;, &quot;313&quot;], capture_output=True, text=True)
+print(result.stdout)
+print(result.stderr)
+assert result.returncode == 0
+=== END AC lists-ex-313 ===
+
+=== AC lists-ex-315 ===
+Intent: Example 315: a loose list followed by a four-space-indented line that becomes indented code.
+Suite: scoped
+Cite: sources/spec.txt:5574-5591
+Probe: --dump-tests
+Probe Count: json
+
+import os
+import subprocess
+
+result = subprocess.run([&quot;python3&quot;, &quot;sources/spec_tests.py&quot;, &quot;--program&quot;, os.path.abspath(&quot;commonmark&quot;), &quot;--spec&quot;, &quot;sources/spec.txt&quot;, &quot;--pattern&quot;, &quot;^Lists$&quot;, &quot;--number&quot;, &quot;315&quot;], capture_output=True, text=True)
+print(result.stdout)
+print(result.stderr)
+assert result.returncode == 0
+=== END AC lists-ex-315 ===
+
+=== AC lists-ex-316 ===
+Intent: Example 316: one blank line between two of the items makes the whole list loose.
+Suite: scoped
+Cite: sources/spec.txt:5597-5614
+Probe: --dump-tests
+Probe Count: json
+
+import os
+import subprocess
+
+result = subprocess.run([&quot;python3&quot;, &quot;sources/spec_tests.py&quot;, &quot;--program&quot;, os.path.abspath(&quot;commonmark&quot;), &quot;--spec&quot;, &quot;sources/spec.txt&quot;, &quot;--pattern&quot;, &quot;^Lists$&quot;, &quot;--number&quot;, &quot;316&quot;], capture_output=True, text=True)
+print(result.stdout)
+print(result.stderr)
+assert result.returncode == 0
+=== END AC lists-ex-316 ===
+
+=== AC lists-ex-317 ===
+Intent: Example 317: an empty second item with a following blank line yields a loose list.
+Suite: scoped
+Cite: sources/spec.txt:5619-5634
+Probe: --dump-tests
+Probe Count: json
+
+import os
+import subprocess
+
+result = subprocess.run([&quot;python3&quot;, &quot;sources/spec_tests.py&quot;, &quot;--program&quot;, os.path.abspath(&quot;commonmark&quot;), &quot;--spec&quot;, &quot;sources/spec.txt&quot;, &quot;--pattern&quot;, &quot;^Lists$&quot;, &quot;--number&quot;, &quot;317&quot;], capture_output=True, text=True)
+print(result.stdout)
+print(result.stderr)
+assert result.returncode == 0
+=== END AC lists-ex-317 ===
+
+=== AC lists-ex-318 ===
+Intent: Example 318: a blank line between two paragraphs inside one item makes the list loose.
+Suite: scoped
+Cite: sources/spec.txt:5641-5660
+Probe: --dump-tests
+Probe Count: json
+
+import os
+import subprocess
+
+result = subprocess.run([&quot;python3&quot;, &quot;sources/spec_tests.py&quot;, &quot;--program&quot;, os.path.abspath(&quot;commonmark&quot;), &quot;--spec&quot;, &quot;sources/spec.txt&quot;, &quot;--pattern&quot;, &quot;^Lists$&quot;, &quot;--number&quot;, &quot;318&quot;], capture_output=True, text=True)
+print(result.stdout)
+print(result.stderr)
+assert result.returncode == 0
+=== END AC lists-ex-318 ===
+
+=== AC lists-ex-326 ===
+Intent: Example 326: a fenced code block and a paragraph separated by a blank line make the list loose.
+Suite: scoped
+Cite: sources/spec.txt:5805-5819
+Probe: --dump-tests
+Probe Count: json
+
+import os
+import subprocess
+
+result = subprocess.run([&quot;python3&quot;, &quot;sources/spec_tests.py&quot;, &quot;--program&quot;, os.path.abspath(&quot;commonmark&quot;), &quot;--spec&quot;, &quot;sources/spec.txt&quot;, &quot;--pattern&quot;, &quot;^Lists$&quot;, &quot;--number&quot;, &quot;326&quot;], capture_output=True, text=True)
+print(result.stdout)
+print(result.stderr)
+assert result.returncode == 0
+=== END AC lists-ex-326 ===
+
+=== AC lists-ex-327 ===
+Intent: Example 327: the outer list is loose while the inner list stays tight.
+Suite: scoped
+Cite: sources/spec.txt:5824-5839
+Probe: --dump-tests
+Probe Count: json
+
+import os
+import subprocess
+
+result = subprocess.run([&quot;python3&quot;, &quot;sources/spec_tests.py&quot;, &quot;--program&quot;, os.path.abspath(&quot;commonmark&quot;), &quot;--spec&quot;, &quot;sources/spec.txt&quot;, &quot;--pattern&quot;, &quot;^Lists$&quot;, &quot;--number&quot;, &quot;327&quot;], capture_output=True, text=True)
+print(result.stdout)
+print(result.stderr)
+assert result.returncode == 0
+=== END AC lists-ex-327 ===
+
+=== AC lists-ex-328 ===
+Intent: Example 328: a blank line between top-level items makes the outer list loose while sublists stay tight.
+Suite: scoped
+Cite: sources/spec.txt:5842-5867
+Probe: --dump-tests
+Probe Count: json
+
+import os
+import subprocess
+
+result = subprocess.run([&quot;python3&quot;, &quot;sources/spec_tests.py&quot;, &quot;--program&quot;, os.path.abspath(&quot;commonmark&quot;), &quot;--spec&quot;, &quot;sources/spec.txt&quot;, &quot;--pattern&quot;, &quot;^Lists$&quot;, &quot;--number&quot;, &quot;328&quot;], capture_output=True, text=True)
+print(result.stdout)
+print(result.stderr)
+assert result.returncode == 0
+=== END AC lists-ex-328 ===
+
+=== AC list-items-loose-ex-256 ===
+Intent: Example 256: an ordered item holding a paragraph, indented code and a block quote is loose.
+Suite: scoped
+Cite: sources/spec.txt:4179-4198
+Probe: --dump-tests
+Probe Count: json
+
+import os
+import subprocess
+
+result = subprocess.run([&quot;python3&quot;, &quot;sources/spec_tests.py&quot;, &quot;--program&quot;, os.path.abspath(&quot;commonmark&quot;), &quot;--spec&quot;, &quot;sources/spec.txt&quot;, &quot;--pattern&quot;, &quot;^List items$&quot;, &quot;--number&quot;, &quot;256&quot;], capture_output=True, text=True)
+print(result.stdout)
+print(result.stderr)
+assert result.returncode == 0
+=== END AC list-items-loose-ex-256 ===
+
+=== AC list-items-loose-ex-258 ===
+Intent: Example 258: a paragraph indented two spaces joins the bullet item and makes it loose.
+Suite: scoped
+Cite: sources/spec.txt:4224-4235
+Probe: --dump-tests
+Probe Count: json
+
+import os
+import subprocess
+
+result = subprocess.run([&quot;python3&quot;, &quot;sources/spec_tests.py&quot;, &quot;--program&quot;, os.path.abspath(&quot;commonmark&quot;), &quot;--spec&quot;, &quot;sources/spec.txt&quot;, &quot;--pattern&quot;, &quot;^List items$&quot;, &quot;--number&quot;, &quot;258&quot;], capture_output=True, text=True)
+print(result.stdout)
+print(result.stderr)
+assert result.returncode == 0
+=== END AC list-items-loose-ex-258 ===
+
+=== AC list-items-loose-ex-260 ===
+Intent: Example 260: a continuation paragraph indented six spaces under an indented marker joins the item.
+Suite: scoped
+Cite: sources/spec.txt:4251-4262
+Probe: --dump-tests
+Probe Count: json
+
+import os
+import subprocess
+
+result = subprocess.run([&quot;python3&quot;, &quot;sources/spec_tests.py&quot;, &quot;--program&quot;, os.path.abspath(&quot;commonmark&quot;), &quot;--spec&quot;, &quot;sources/spec.txt&quot;, &quot;--pattern&quot;, &quot;^List items$&quot;, &quot;--number&quot;, &quot;260&quot;], capture_output=True, text=True)
+print(result.stdout)
+print(result.stderr)
+assert result.returncode == 0
+=== END AC list-items-loose-ex-260 ===
+
+=== AC list-items-loose-ex-261 ===
+Intent: Example 261: a list item inside nested block quotes takes a continuation paragraph at the correct column.
+Suite: scoped
+Cite: sources/spec.txt:4273-4288
+Probe: --dump-tests
+Probe Count: json
+
+import os
+import subprocess
+
+result = subprocess.run([&quot;python3&quot;, &quot;sources/spec_tests.py&quot;, &quot;--program&quot;, os.path.abspath(&quot;commonmark&quot;), &quot;--spec&quot;, &quot;sources/spec.txt&quot;, &quot;--pattern&quot;, &quot;^List items$&quot;, &quot;--number&quot;, &quot;261&quot;], capture_output=True, text=True)
+print(result.stdout)
+print(result.stderr)
+assert result.returncode == 0
+=== END AC list-items-loose-ex-261 ===
+
+=== AC list-items-loose-ex-264 ===
+Intent: Example 264: an item may contain blocks separated by more than one blank line.
+Suite: scoped
+Cite: sources/spec.txt:4332-4344
+Probe: --dump-tests
+Probe Count: json
+
+import os
+import subprocess
+
+result = subprocess.run([&quot;python3&quot;, &quot;sources/spec_tests.py&quot;, &quot;--program&quot;, os.path.abspath(&quot;commonmark&quot;), &quot;--spec&quot;, &quot;sources/spec.txt&quot;, &quot;--pattern&quot;, &quot;^List items$&quot;, &quot;--number&quot;, &quot;264&quot;], capture_output=True, text=True)
+print(result.stdout)
+print(result.stderr)
+assert result.returncode == 0
+=== END AC list-items-loose-ex-264 ===
+
+=== AC list-items-loose-ex-265 ===
+Intent: Example 265: an item containing a paragraph, fenced code, a paragraph and a block quote.
+Suite: scoped
+Cite: sources/spec.txt:4349-4371
+Probe: --dump-tests
+Probe Count: json
+
+import os
+import subprocess
+
+result = subprocess.run([&quot;python3&quot;, &quot;sources/spec_tests.py&quot;, &quot;--program&quot;, os.path.abspath(&quot;commonmark&quot;), &quot;--spec&quot;, &quot;sources/spec.txt&quot;, &quot;--pattern&quot;, &quot;^List items$&quot;, &quot;--number&quot;, &quot;265&quot;], capture_output=True, text=True)
+print(result.stdout)
+print(result.stderr)
+assert result.returncode == 0
+=== END AC list-items-loose-ex-265 ===
+
+=== AC list-items-loose-ex-266 ===
+Intent: Example 266: indented code inside an item preserves its interior blank lines.
+Suite: scoped
+Cite: sources/spec.txt:4377-4395
+Probe: --dump-tests
+Probe Count: json
+
+import os
+import subprocess
+
+result = subprocess.run([&quot;python3&quot;, &quot;sources/spec_tests.py&quot;, &quot;--program&quot;, os.path.abspath(&quot;commonmark&quot;), &quot;--spec&quot;, &quot;sources/spec.txt&quot;, &quot;--pattern&quot;, &quot;^List items$&quot;, &quot;--number&quot;, &quot;266&quot;], capture_output=True, text=True)
+print(result.stdout)
+print(result.stderr)
+assert result.returncode == 0
+=== END AC list-items-loose-ex-266 ===
+
+=== AC list-items-loose-ex-272 ===
+Intent: Example 272: indented code in an item needs six spaces after a paragraph.
+Suite: scoped
+Cite: sources/spec.txt:4460-4472
+Probe: --dump-tests
+Probe Count: json
+
+import os
+import subprocess
+
+result = subprocess.run([&quot;python3&quot;, &quot;sources/spec_tests.py&quot;, &quot;--program&quot;, os.path.abspath(&quot;commonmark&quot;), &quot;--spec&quot;, &quot;sources/spec.txt&quot;, &quot;--pattern&quot;, &quot;^List items$&quot;, &quot;--number&quot;, &quot;272&quot;], capture_output=True, text=True)
+print(result.stdout)
+print(result.stderr)
+assert result.returncode == 0
+=== END AC list-items-loose-ex-272 ===
+
+=== AC list-items-loose-ex-273 ===
+Intent: Example 273: indented code in an item with a two-digit marker needs eleven spaces.
+Suite: scoped
+Cite: sources/spec.txt:4477-4489
+Probe: --dump-tests
+Probe Count: json
+
+import os
+import subprocess
+
+result = subprocess.run([&quot;python3&quot;, &quot;sources/spec_tests.py&quot;, &quot;--program&quot;, os.path.abspath(&quot;commonmark&quot;), &quot;--spec&quot;, &quot;sources/spec.txt&quot;, &quot;--pattern&quot;, &quot;^List items$&quot;, &quot;--number&quot;, &quot;273&quot;], capture_output=True, text=True)
+print(result.stdout)
+print(result.stderr)
+assert result.returncode == 0
+=== END AC list-items-loose-ex-273 ===
+
+=== AC list-items-loose-ex-275 ===
+Intent: Example 275: an item that starts with indented code needs only one space after the marker.
+Suite: scoped
+Cite: sources/spec.txt:4511-4527
+Probe: --dump-tests
+Probe Count: json
+
+import os
+import subprocess
+
+result = subprocess.run([&quot;python3&quot;, &quot;sources/spec_tests.py&quot;, &quot;--program&quot;, os.path.abspath(&quot;commonmark&quot;), &quot;--spec&quot;, &quot;sources/spec.txt&quot;, &quot;--pattern&quot;, &quot;^List items$&quot;, &quot;--number&quot;, &quot;275&quot;], capture_output=True, text=True)
+print(result.stdout)
+print(result.stderr)
+assert result.returncode == 0
+=== END AC list-items-loose-ex-275 ===
+
+=== AC list-items-loose-ex-276 ===
+Intent: Example 276: an extra space after the marker becomes a space inside the leading code block.
+Suite: scoped
+Cite: sources/spec.txt:4533-4549
+Probe: --dump-tests
+Probe Count: json
+
+import os
+import subprocess
+
+result = subprocess.run([&quot;python3&quot;, &quot;sources/spec_tests.py&quot;, &quot;--program&quot;, os.path.abspath(&quot;commonmark&quot;), &quot;--spec&quot;, &quot;sources/spec.txt&quot;, &quot;--pattern&quot;, &quot;^List items$&quot;, &quot;--number&quot;, &quot;276&quot;], capture_output=True, text=True)
+print(result.stdout)
+print(result.stderr)
+assert result.returncode == 0
+=== END AC list-items-loose-ex-276 ===
+
+=== AC list-items-loose-ex-279 ===
+Intent: Example 279: removing excess indentation lets the item rule apply, giving a loose two-paragraph item.
+Suite: scoped
+Cite: sources/spec.txt:4587-4598
+Probe: --dump-tests
+Probe Count: json
+
+import os
+import subprocess
+
+result = subprocess.run([&quot;python3&quot;, &quot;sources/spec_tests.py&quot;, &quot;--program&quot;, os.path.abspath(&quot;commonmark&quot;), &quot;--spec&quot;, &quot;sources/spec.txt&quot;, &quot;--pattern&quot;, &quot;^List items$&quot;, &quot;--number&quot;, &quot;279&quot;], capture_output=True, text=True)
+print(result.stdout)
+print(result.stderr)
+assert result.returncode == 0
+=== END AC list-items-loose-ex-279 ===
+
+=== AC list-items-loose-ex-288 ===
+Intent: Example 288: an ordered list indented one space with mixed contents.
+Suite: scoped
+Cite: sources/spec.txt:4745-4764
+Probe: --dump-tests
+Probe Count: json
+
+import os
+import subprocess
+
+result = subprocess.run([&quot;python3&quot;, &quot;sources/spec_tests.py&quot;, &quot;--program&quot;, os.path.abspath(&quot;commonmark&quot;), &quot;--spec&quot;, &quot;sources/spec.txt&quot;, &quot;--pattern&quot;, &quot;^List items$&quot;, &quot;--number&quot;, &quot;288&quot;], capture_output=True, text=True)
+print(result.stdout)
+print(result.stderr)
+assert result.returncode == 0
+=== END AC list-items-loose-ex-288 ===
+
+=== AC list-items-loose-ex-289 ===
+Intent: Example 289: an ordered list indented two spaces with mixed contents.
+Suite: scoped
+Cite: sources/spec.txt:4769-4788
+Probe: --dump-tests
+Probe Count: json
+
+import os
+import subprocess
+
+result = subprocess.run([&quot;python3&quot;, &quot;sources/spec_tests.py&quot;, &quot;--program&quot;, os.path.abspath(&quot;commonmark&quot;), &quot;--spec&quot;, &quot;sources/spec.txt&quot;, &quot;--pattern&quot;, &quot;^List items$&quot;, &quot;--number&quot;, &quot;289&quot;], capture_output=True, text=True)
+print(result.stdout)
+print(result.stderr)
+assert result.returncode == 0
+=== END AC list-items-loose-ex-289 ===
+
+=== AC list-items-loose-ex-290 ===
+Intent: Example 290: an ordered list indented three spaces with mixed contents.
+Suite: scoped
+Cite: sources/spec.txt:4793-4812
+Probe: --dump-tests
+Probe Count: json
+
+import os
+import subprocess
+
+result = subprocess.run([&quot;python3&quot;, &quot;sources/spec_tests.py&quot;, &quot;--program&quot;, os.path.abspath(&quot;commonmark&quot;), &quot;--spec&quot;, &quot;sources/spec.txt&quot;, &quot;--pattern&quot;, &quot;^List items$&quot;, &quot;--number&quot;, &quot;290&quot;], capture_output=True, text=True)
+print(result.stdout)
+print(result.stderr)
+assert result.returncode == 0
+=== END AC list-items-loose-ex-290 ===
+
+=== AC list-items-loose-ex-292 ===
+Intent: Example 292: lazy continuation line in an indented list whose later blocks stay in the item.
+Suite: scoped
+Cite: sources/spec.txt:4847-4866
+Probe: --dump-tests
+Probe Count: json
+
+import os
+import subprocess
+
+result = subprocess.run([&quot;python3&quot;, &quot;sources/spec_tests.py&quot;, &quot;--program&quot;, os.path.abspath(&quot;commonmark&quot;), &quot;--spec&quot;, &quot;sources/spec.txt&quot;, &quot;--pattern&quot;, &quot;^List items$&quot;, &quot;--number&quot;, &quot;292&quot;], capture_output=True, text=True)
+print(result.stdout)
+print(result.stderr)
+assert result.returncode == 0
+=== END AC list-items-loose-ex-292 ===
+
+## User Acceptance
+
+- None.
+
+## Guardrails
+
+- No public Markdown implementation is used.
+- Lists examples 310 and 311 (HTML comments), 319 (link reference definition) and 320-325 (inline-free tightness cases) run in the integration stories. Examples 306 and 312 and the other tight cases are covered there too. No case is dropped.
+- Staged assets under `sources/` are never modified.
+- Spec examples are never special-cased.
+=== END ARTIFACT ===
+=== BEGIN ARTIFACT FEATURE-Tabs.md ===
+# FEATURE: Tabs
+
+| Field       | Value |
+|-------------|-------|
+| Version     | 20261119 V1 |
+| Description | Tab stops of 4 columns wherever indentation defines block structure. |
+| Depends On  | FEATURE-BlockQuotes.md, FEATURE-ListItems.md, FEATURE-Lists.md, FEATURE-ThematicBreaks.md, FEATURE-AtxHeadings.md, FEATURE-IndentedCode.md |
+| Provides    | tab_handling |
+| Phase       | 1 |
+
+## Purpose
+
+Complete the spec section `Tabs`. Tabs are never expanded in output, but wherever indentation determines structure they act as spaces with tab stops of 4 columns.
+
+## Behavior
+
+- The block parser tracks column positions, not only character offsets, through container markers.
+- A tab after `&gt;` or after a list marker is partially consumed. The columns not used by the marker&#x27;s optional space become indentation of the content. For example, `&gt;` followed by two tabs gives an indented code block with two leading spaces.
+- Indented code accepts a tab as four columns of indentation. Interior tabs in code are output literally.
+- A tab after the ATX `#` run is a valid separator. Tabs between thematic-break characters are allowed.
+- Continuation paragraphs in list items may be indented with a tab.
+
+## Questions
+
+- None.
+
+## Programmatic Acceptance
+
+=== AC tabs-section ===
+Intent: Every example in the Tabs section (tab-based indentation in code, lists, block quotes, headings and thematic breaks) renders as specified.
+Suite: scoped
+Probe: --dump-tests
+Probe Count: json
+
+import os
+import subprocess
+
+result = subprocess.run([&quot;python3&quot;, &quot;sources/spec_tests.py&quot;, &quot;--program&quot;, os.path.abspath(&quot;commonmark&quot;), &quot;--spec&quot;, &quot;sources/spec.txt&quot;, &quot;--pattern&quot;, &quot;^Tabs$&quot;], capture_output=True, text=True)
+print(result.stdout)
+print(result.stderr)
+assert result.returncode == 0
+=== END AC tabs-section ===
+
+## User Acceptance
+
+- None.
+
+## Guardrails
+
+- Tabs are never expanded to spaces in output text.
+- No public Markdown implementation is used.
+- Staged assets under `sources/` are never modified.
+- Spec examples are never special-cased.
+=== END ARTIFACT ===
+=== BEGIN ARTIFACT FEATURE-BackslashEscapes.md ===
+# FEATURE: Backslash Escapes
+
+| Field       | Value |
+|-------------|-------|
+| Version     | 20261119 V1 |
+| Description | Backslash escape helpers shared by the inline scanner, link parsing, and info strings. |
+| Depends On  | FEATURE-Cli.md |
+| Provides    | escape_processing |
+| Phase       | 1 |
+
+## Purpose
+
+Provide `commonmark_core.escapes`. The helpers are tested directly here because rendering the full `Backslash escapes` section needs the inline parser. A later integration story runs those examples through the executable.
+
+## Interface
+
+- `escapes.unescape_backslashes(s: str) -&gt; str`: a backslash followed by an ASCII punctuation character is replaced by that character. A backslash followed by anything else, or at the end of the string, stays literal. An escaped backslash consumes the following character&#x27;s escaping, so `\\*` becomes `\*`.
+- `escapes.is_escaped(text: str, pos: int) -&gt; bool`: true iff `text[pos]` is ASCII punctuation and is immediately preceded by an odd-length run of backslashes.
+
+ASCII punctuation is `!&quot;#$%&amp;&#x27;()*+,-./:;&lt;=&gt;?@[\]^_`{|}~`.
+
+## Behavior
+
+- Escaped characters never act as markup.
+- Escapes do not apply in code spans, code blocks, autolinks, or raw HTML. Those features do not call these helpers.
+- A backslash at the end of a line is a hard break and is owned by FEATURE-HardBreaks.md.
+
+## Questions
+
+- Assumption: the function names above are normative for consumers of `commonmark_core.escapes`.
+
+## Programmatic Acceptance
+
+=== AC escapes-punctuation ===
+Intent: Every ASCII punctuation character preceded by a backslash unescapes to itself.
+
+import string
+from commonmark_core import escapes
+
+bs = chr(92)
+assert len(string.punctuation) == 32
+for p in string.punctuation:
+    src = bs + p
+    assert escapes.unescape_backslashes(src) == p, p
+=== END AC escapes-punctuation ===
+
+=== AC escapes-non-punctuation ===
+Intent: A backslash before a letter, digit, space, or tab stays a literal backslash, as does a trailing backslash.
+
+import string
+from commonmark_core import escapes
+
+bs = chr(92)
+for c in string.ascii_letters + string.digits + &quot; &quot; + chr(9):
+    src = bs + c
+    assert escapes.unescape_backslashes(src) == src, repr(c)
+assert escapes.unescape_backslashes(bs) == bs
+=== END AC escapes-non-punctuation ===
+
+=== AC escapes-escaped-backslash ===
+Intent: An escaped backslash yields one backslash and does not escape the next character.
+
+from commonmark_core import escapes
+
+bs = chr(92)
+src = bs + bs + &quot;*&quot;
+assert escapes.unescape_backslashes(src) == src[1:]
+=== END AC escapes-escaped-backslash ===
+
+=== AC escapes-embedded ===
+Intent: Escapes are applied inside longer text and text without backslashes is unchanged.
+
+from commonmark_core import escapes
+
+bs = chr(92)
+src = &quot;foo&quot; + bs + &quot;*&quot; + &quot;bar&quot;
+assert escapes.unescape_backslashes(src) == src.replace(bs, &quot;&quot;)
+plain = &quot;no escapes here&quot;
+assert escapes.unescape_backslashes(plain) == plain
+=== END AC escapes-embedded ===
+
+=== AC escapes-is-escaped ===
+Intent: is_escaped reports escaped punctuation by counting the backslash run before a position.
+
+from commonmark_core import escapes
+
+bs = chr(92)
+single = &quot;a&quot; + bs + &quot;*&quot; + &quot;b&quot;
+assert escapes.is_escaped(single, 2) is True
+assert escapes.is_escaped(single, 3) is False
+double = bs + bs + &quot;*&quot;
+assert escapes.is_escaped(double, 2) is False
+assert escapes.is_escaped(double, 1) is True
+letter = bs + &quot;a&quot;
+assert escapes.is_escaped(letter, 1) is False
+=== END AC escapes-is-escaped ===
+
+## User Acceptance
+
+- None.
+
+## Guardrails
+
+- No public Markdown implementation is used.
+- This story does not implement the hard-break rule for a trailing backslash.
+- The `Backslash escapes` section examples that need inline parsing are gated by the inline integration story. No case is dropped.
+- Staged assets under `sources/` are never modified.
+=== END ARTIFACT ===
+=== BEGIN ARTIFACT FEATURE-Entities.md ===
+# FEATURE: Entities
+
+| Field       | Value |
+|-------------|-------|
+| Version     | 20261119 V1 |
+| Description | Named, decimal and hexadecimal character reference decoding using the standard library HTML5 entity table. |
+| Depends On  | FEATURE-Cli.md |
+| Provides    | entity_decoding |
+| Phase       | 1 |
+
+## Purpose
+
+Provide `commonmark_core.entities`. The helpers are tested directly here because rendering the full `Entity and numeric character references` section needs the inline parser. A later integration story runs those examples through the executable.
+
+## Interface
+
+- `entities.decode_entity_at(text: str, pos: int) -&gt; tuple[str, int] | None`. If a valid reference starts at `text[pos]`, it returns `(replacement, end_index)`, where `end_index` is the index just past the semicolon. Otherwise it returns `None`.
+- `entities.unescape_entities(s: str) -&gt; str`: replaces every valid reference in `s`, for destinations, titles and info strings.
+
+## Behavior
+
+- Named references are `&amp;` + name + `;`, where `name;` is a key of Python&#x27;s `html.entities.html5`. This includes entities that map to multiple code points. No Markdown library is used.
+- References without a trailing semicolon, unknown names, and malformed forms stay literal.
+- Decimal references are `&amp;#` plus 1-7 digits. Hexadecimal references are `&amp;#x` or `&amp;#X` plus 1-6 hex digits.
+- Zero, surrogates (U+D800-U+DFFF), and values above U+10FFFF become U+FFFD.
+- References are not recognised in code spans or code blocks. They never create structure.
+
+## Questions
+
+- Assumption: the function names above are normative for consumers of `commonmark_core.entities`.
+
+## Programmatic Acceptance
+
+=== AC entities-named-all ===
+Intent: Every semicolon-terminated HTML5 entity name, including multi-code-point ones, decodes to its table value with the correct end index.
+
+from html.entities import html5
+from commonmark_core import entities
+
+count = 0
+for key, value in html5.items():
+    if not key.endswith(&quot;;&quot;):
+        continue
+    src = &quot;&amp;&quot; + key
+    text = &quot;ab&quot; + src + &quot;cd&quot;
+    end = 2 + len(src)
+    assert entities.decode_entity_at(text, 2) == (value, end), key
+    count += 1
+print(count, &quot;entities checked&quot;)
+assert count &gt; 2000
+=== END AC entities-named-all ===
+
+=== AC entities-named-no-semicolon ===
+Intent: Names without a trailing semicolon, and names not in the table, are not decoded.
+
+from html.entities import html5
+from commonmark_core import entities
+
+for key in html5:
+    if key.endswith(&quot;;&quot;):
+        continue
+    text = &quot;&amp;&quot; + key + &quot; &quot;
+    assert entities.decode_entity_at(text, 0) is None, key
+assert entities.decode_entity_at(&quot;&amp;MadeUpEntity;&quot;, 0) is None
+assert entities.decode_entity_at(&quot;&amp;ThisIsNotDefined;&quot;, 0) is None
+assert entities.decode_entity_at(&quot;&amp;;&quot;, 0) is None
+=== END AC entities-named-no-semicolon ===
+
+=== AC entities-numeric-valid ===
+Intent: Decimal and hexadecimal references with valid code points decode to the matching character, including uppercase X.
+
+from commonmark_core import entities
+
+for cp in (35, 1234, 992, 65, 1114111):
+    src = &quot;&amp;#&quot; + str(cp) + &quot;;&quot;
+    assert entities.decode_entity_at(src, 0) == (chr(cp), len(src)), cp
+for cp in (34, 3334, 3243):
+    for marker in (&quot;&amp;#x&quot;, &quot;&amp;#X&quot;):
+        for digits in (format(cp, &quot;x&quot;), format(cp, &quot;X&quot;)):
+            src = marker + digits + &quot;;&quot;
+            assert entities.decode_entity_at(src, 0) == (chr(cp), len(src)), src
+=== END AC entities-numeric-valid ===
+
+=== AC entities-numeric-invalid ===
+Intent: Zero, surrogate and out-of-range code points become U+FFFD, while over-long or empty digit strings stay literal.
+
+from commonmark_core import entities
+
+replacement = chr(0xFFFD)
+for cp in (0, 0xD800, 0xDFFF, 0x110000, 9999999):
+    src = &quot;&amp;#&quot; + str(cp) + &quot;;&quot;
+    assert entities.decode_entity_at(src, 0) == (replacement, len(src)), cp
+hexsrc = &quot;&amp;#x110000;&quot;
+assert entities.decode_entity_at(hexsrc, 0) == (replacement, len(hexsrc))
+for bad in (&quot;&amp;#87654321;&quot;, &quot;&amp;#;&quot;, &quot;&amp;#x;&quot;, &quot;&amp;#x1234567;&quot;, &quot;&amp;#abcdef0;&quot;, &quot;&amp;x;&quot;, &quot;&amp;#35&quot;):
+    assert entities.decode_entity_at(bad, 0) is None, bad
+=== END AC entities-numeric-invalid ===
+
+=== AC entities-unescape-string ===
+Intent: The string-level helper replaces valid references and leaves invalid ones untouched.
+
+from html.entities import html5
+from commonmark_core import entities
+
+sep = &quot; &quot;
+names = (&quot;ouml;&quot;, &quot;amp;&quot;, &quot;ngE;&quot;)
+src = sep.join(&quot;&amp;&quot; + n for n in names)
+expected = sep.join(html5[n] for n in names)
+assert entities.unescape_entities(src) == expected
+invalid = &quot;&amp;copy &amp;MadeUpEntity; &amp;#; plain&quot;
+assert entities.unescape_entities(invalid) == invalid
+=== END AC entities-unescape-string ===
+
+## User Acceptance
+
+- None.
+
+## Guardrails
+
+- No public Markdown implementation is used.
+- The entity table comes from the Python standard library only. No network access.
+- The `Entity and numeric character references` section examples that need inline parsing are gated by the inline integration story. No case is dropped.
+- Staged assets under `sources/` are never modified.
+=== END ARTIFACT ===</pre></article>
+</main>
+</body>
+</html>

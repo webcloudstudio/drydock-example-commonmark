@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>evidence/prompt_outputs/20261119.222114.179Z_commonmark_lineage_attribute_claude.output.txt</title>
+<link rel="stylesheet" href="../../../assets/kit.css">
+</head>
+<body>
+<main>
+<header class="fileheader"><div class="kind">Run artifact</div><h1>evidence/prompt_outputs/20261119.222114.179Z_commonmark_lineage_attribute_claude.output.txt</h1><div class="filenav"><a href="../../../index.html">&larr; Report</a><a href="../../../evidence/prompt_outputs/20261119.222114.179Z_commonmark_lineage_attribute_claude.output.txt">Raw file</a></div></header>
+<article class="doc"><pre>&lt;requirement name=&quot;stdin-stdout-interface&quot; stories=&quot;cli-001&quot;&gt;
+The parser reads Markdown from standard input and writes HTML to standard output.
+&lt;/requirement&gt;
+&lt;requirement name=&quot;executable-at-root&quot; stories=&quot;cli-001,foundation&quot;&gt;
+The deliverable is an executable named `commonmark` at the application root.
+&lt;/requirement&gt;
+&lt;requirement name=&quot;concise-readme&quot; stories=&quot;cli-001&quot;&gt;
+Create a concise project `README.md` describing the standard-input/standard-output interface.
+&lt;/requirement&gt;
+&lt;requirement name=&quot;block-then-inline-phases&quot; stories=&quot;foundation,integration-block-sections,inl-001&quot;&gt;
+CommonMark parsing is two phases: resolve **block structure** first, then run **inline parsing** over the block contents.
+&lt;/requirement&gt;
+&lt;requirement name=&quot;paragraphs&quot; stories=&quot;leaf-paragraphs&quot;&gt;
+paragraphs
+&lt;/requirement&gt;
+&lt;requirement name=&quot;thematic-breaks&quot; stories=&quot;leaf-thematic&quot;&gt;
+thematic breaks
+&lt;/requirement&gt;
+&lt;requirement name=&quot;atx-headings&quot; stories=&quot;leaf-atx&quot;&gt;
+ATX headings
+&lt;/requirement&gt;
+&lt;requirement name=&quot;setext-headings&quot; stories=&quot;leaf-setext&quot;&gt;
+setext headings
+&lt;/requirement&gt;
+&lt;requirement name=&quot;indented-code&quot; stories=&quot;leaf-indented-code&quot;&gt;
+indented code
+&lt;/requirement&gt;
+&lt;requirement name=&quot;fenced-code&quot; stories=&quot;leaf-fenced&quot;&gt;
+fenced code
+&lt;/requirement&gt;
+&lt;requirement name=&quot;html-blocks&quot; stories=&quot;leaf-html-blocks&quot;&gt;
+HTML blocks
+&lt;/requirement&gt;
+&lt;requirement name=&quot;link-reference-definitions&quot; stories=&quot;leaf-linkref&quot;&gt;
+link reference definitions
+&lt;/requirement&gt;
+&lt;requirement name=&quot;block-quotes&quot; stories=&quot;cont-blockquote&quot;&gt;
+block quotes
+&lt;/requirement&gt;
+&lt;requirement name=&quot;lists&quot; stories=&quot;cont-lists,cont-list-items&quot;&gt;
+then lists — lists are the hardest block construct, with lazy continuation, nesting, and tightness.
+&lt;/requirement&gt;
+&lt;requirement name=&quot;backslash-escapes&quot; stories=&quot;inl-002&quot;&gt;
+backslash escapes
+&lt;/requirement&gt;
+&lt;requirement name=&quot;entity-and-numeric-references&quot; stories=&quot;inl-003&quot;&gt;
+entity and numeric references
+&lt;/requirement&gt;
+&lt;requirement name=&quot;code-spans&quot; stories=&quot;inl-004&quot;&gt;
+code spans
+&lt;/requirement&gt;
+&lt;requirement name=&quot;emphasis&quot; stories=&quot;inl-005&quot;&gt;
+emphasis and strong emphasis (the delimiter-run algorithm)
+&lt;/requirement&gt;
+&lt;requirement name=&quot;links-and-images&quot; stories=&quot;inl-006,inl-007,inl-008&quot;&gt;
+links and images
+&lt;/requirement&gt;
+&lt;requirement name=&quot;autolinks&quot; stories=&quot;inl-009&quot;&gt;
+autolinks
+&lt;/requirement&gt;
+&lt;requirement name=&quot;raw-html&quot; stories=&quot;inl-010&quot;&gt;
+raw HTML
+&lt;/requirement&gt;
+&lt;requirement name=&quot;hard-breaks&quot; stories=&quot;inl-011&quot;&gt;
+hard breaks
+&lt;/requirement&gt;
+&lt;requirement name=&quot;conformance-suite-passes&quot; stories=&quot;verify-001&quot;&gt;
+It runs the complete, unfiltered supplied CommonMark suite against `./commonmark`.
+&lt;/requirement&gt;
+&lt;unattached story=&quot;cont-tabs&quot;/&gt;
+&lt;unattached story=&quot;integration-inline-sections&quot;/&gt;</pre></article>
+</main>
+</body>
+</html>

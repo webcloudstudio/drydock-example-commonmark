@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>workspace/targets/commonmark/blueprint/FEATURE-InlineLinks.md</title>
+<link rel="stylesheet" href="../../../../../assets/kit.css">
+</head>
+<body>
+<main>
+<header class="fileheader"><div class="kind">Run artifact</div><h1>workspace/targets/commonmark/blueprint/FEATURE-InlineLinks.md</h1><div class="filenav"><a href="../../../../../index.html">&larr; Report</a><a href="../../../../../workspace/targets/commonmark/blueprint/FEATURE-InlineLinks.md">Raw file</a></div></header>
+<article class="doc"><hr>
+<p>drydock_blueprint_id: 360b4516-c870-4b2a-9328-ffe8fa3ea869 drydock_core_id: 360b4516-c870-4b2a-9328-ffe8fa3ea869</p>
+<hr>
+<h1>FEATURE: Inline Links</h1>
+<div class="scroll"><table><thead><tr><th>Field</th><th>Value</th></tr></thead><tbody><tr><td>Version</td><td>20261119 V1</td></tr><tr><td>Description</td><td>Inline links <code>[text](destination &quot;title&quot;)</code> and the appendix look-for-link-or-image procedure that resolves <code>]</code>.</td></tr><tr><td>Phase</td><td>2</td></tr></tbody></table></div>
+<h2>Purpose</h2>
+<p>Implements the <code>look_for_link</code> procedure from the specification appendix (&quot;look for link or image&quot;) and the inline-link form <code>[text](dest &quot;title&quot;)</code>, so the executable <code>./commonmark</code> renders <code>&lt;a href title&gt;</code> elements from inline links. Delivers capabilities <code>look_for_link</code> and <code>inline.inline_link</code>.</p>
+<h2>Behavior</h2>
+<ul><li>A <code>[</code> is pushed on the delimiter stack as a text node plus a stack entry (type <code>[</code>, active).</li><li>On <code>]</code>, look backwards on the stack for the nearest <code>[</code> or <code>![</code> opener:<ul><li>none found: emit literal <code>]</code>;</li><li>found but inactive: remove it from the stack and emit literal <code>]</code>;</li><li>found and active: parse ahead for the inline form. Reference forms are added by the Reference Links story through this same procedure.</li></ul></li><li>Inline form: <code>(</code>, optional spaces/tabs/at most one line ending, optional link destination, optional link title (separated from the destination by whitespace when both exist), optional whitespace, <code>)</code>. Destination and title parsing use the shared <code>linkparse</code> module (angle-bracket destinations, balanced unescaped parentheses, titles in <code>&quot;...&quot;</code>, <code>&#x27;...&#x27;</code> or <code>(...)</code>, backslash escapes and entity references decoded).</li><li>On success: build a link node whose children are the inlines after the opener, run process emphasis with that opener as <code>stack_bottom</code>, remove the opener, and set every earlier <code>[</code> opener inactive so links never nest. An opener that was <code>![</code> does not deactivate earlier openers (image handling belongs to the Images story).</li><li>On failure: remove the opener and emit literal <code>]</code>.</li><li>No whitespace is allowed between <code>]</code> and <code>(</code>.</li><li>Rendering: <code>href</code> is percent-encoded per the reference renderer (non-ASCII and unsafe characters encoded, existing <code>%XX</code> sequences and URL-reserved characters preserved), then HTML-escaped; <code>title</code> is HTML-escaped. A title attribute is omitted when no title is present.</li></ul>
+<h2>Interfaces</h2>
+<ul><li><code>look_for_link</code>: inline-parser procedure invoked on <code>]</code>.</li><li><code>inline.inline_link</code>: link node production for the inline form.</li></ul>
+<h2>Programmatic Acceptance</h2>
+<p>This story gates the inline-link examples it can pass with the capabilities declared before it. The complete <code>Links</code> section mixes in images (examples 519 and 522) and is run in full by the inline integration story.</p>
+<p>=== AC inl006-ex484 ===<br>Intent: A basic inline link with a destination and a double-quoted title renders as an anchor with href and title.<br>Suite: scoped<br>Cite: sources/spec.txt:7564-7568<br>Probe: --dump-tests<br>Probe Count: json</p>
+<p>import os import subprocess import sys</p>
+<p>result = subprocess.run( [sys.executable, &quot;sources/spec_tests.py&quot;, &quot;--program&quot;, os.path.abspath(&quot;commonmark&quot;), &quot;--spec&quot;, &quot;sources/spec.txt&quot;, &quot;--pattern&quot;, &quot;^Links$&quot;, &quot;--number&quot;, &quot;484&quot;], capture_output=True, text=True, ) print(result.stdout) print(result.stderr, file=sys.stderr) assert result.returncode == 0 === END AC inl006-ex484 ===</p>
+<p>=== AC inl006-ex490 ===<br>Intent: A destination containing a bare space is not a link, but the same destination in angle brackets is handled by the following example.<br>Suite: scoped<br>Cite: sources/spec.txt:7610-7614<br>Probe: --dump-tests<br>Probe Count: json</p>
+<p>import os import subprocess import sys</p>
+<p>result = subprocess.run( [sys.executable, &quot;sources/spec_tests.py&quot;, &quot;--program&quot;, os.path.abspath(&quot;commonmark&quot;), &quot;--spec&quot;, &quot;sources/spec.txt&quot;, &quot;--pattern&quot;, &quot;^Links$&quot;, &quot;--number&quot;, &quot;490&quot;], capture_output=True, text=True, ) print(result.stdout) print(result.stderr, file=sys.stderr) assert result.returncode == 0 === END AC inl006-ex490 ===</p>
+<p>=== AC inl006-ex494 ===<br>Intent: A destination in angle brackets may contain a closing parenthesis.<br>Suite: scoped<br>Cite: sources/spec.txt:7644-7648<br>Probe: --dump-tests<br>Probe Count: json</p>
+<p>import os import subprocess import sys</p>
+<p>result = subprocess.run( [sys.executable, &quot;sources/spec_tests.py&quot;, &quot;--program&quot;, os.path.abspath(&quot;commonmark&quot;), &quot;--spec&quot;, &quot;sources/spec.txt&quot;, &quot;--pattern&quot;, &quot;^Links$&quot;, &quot;--number&quot;, &quot;494&quot;], capture_output=True, text=True, ) print(result.stdout) print(result.stderr, file=sys.stderr) assert result.returncode == 0 === END AC inl006-ex494 ===</p>
+<p>=== AC inl006-ex497 ===<br>Intent: Backslash-escaped parentheses are accepted inside a bare destination.<br>Suite: scoped<br>Cite: sources/spec.txt:7673-7677<br>Probe: --dump-tests<br>Probe Count: json</p>
+<p>import os import subprocess import sys</p>
+<p>result = subprocess.run( [sys.executable, &quot;sources/spec_tests.py&quot;, &quot;--program&quot;, os.path.abspath(&quot;commonmark&quot;), &quot;--spec&quot;, &quot;sources/spec.txt&quot;, &quot;--pattern&quot;, &quot;^Links$&quot;, &quot;--number&quot;, &quot;497&quot;], capture_output=True, text=True, ) print(result.stdout) print(result.stderr, file=sys.stderr) assert result.returncode == 0 === END AC inl006-ex497 ===</p>
+<p>=== AC inl006-ex507 ===<br>Intent: Titles may be delimited by double quotes, single quotes, or parentheses.<br>Suite: scoped<br>Cite: sources/spec.txt:7776-7784<br>Probe: --dump-tests<br>Probe Count: json</p>
+<p>import os import subprocess import sys</p>
+<p>result = subprocess.run( [sys.executable, &quot;sources/spec_tests.py&quot;, &quot;--program&quot;, os.path.abspath(&quot;commonmark&quot;), &quot;--spec&quot;, &quot;sources/spec.txt&quot;, &quot;--pattern&quot;, &quot;^Links$&quot;, &quot;--number&quot;, &quot;507&quot;], capture_output=True, text=True, ) print(result.stdout) print(result.stderr, file=sys.stderr) assert result.returncode == 0 === END AC inl006-ex507 ===</p>
+<p>=== AC inl006-ex512 ===<br>Intent: Spaces, tabs and one line ending are permitted around the destination and title.<br>Suite: scoped<br>Cite: sources/spec.txt:7844-7849<br>Probe: --dump-tests<br>Probe Count: json</p>
+<p>import os import subprocess import sys</p>
+<p>result = subprocess.run( [sys.executable, &quot;sources/spec_tests.py&quot;, &quot;--program&quot;, os.path.abspath(&quot;commonmark&quot;), &quot;--spec&quot;, &quot;sources/spec.txt&quot;, &quot;--pattern&quot;, &quot;^Links$&quot;, &quot;--number&quot;, &quot;512&quot;], capture_output=True, text=True, ) print(result.stdout) print(result.stderr, file=sys.stderr) assert result.returncode == 0 === END AC inl006-ex512 ===</p>
+<p>=== AC inl006-ex517 ===<br>Intent: A backslash-escaped bracket inside link text does not unbalance the link text.<br>Suite: scoped<br>Cite: sources/spec.txt:7886-7890<br>Probe: --dump-tests<br>Probe Count: json</p>
+<p>import os import subprocess import sys</p>
+<p>result = subprocess.run( [sys.executable, &quot;sources/spec_tests.py&quot;, &quot;--program&quot;, os.path.abspath(&quot;commonmark&quot;), &quot;--spec&quot;, &quot;sources/spec.txt&quot;, &quot;--pattern&quot;, &quot;^Links$&quot;, &quot;--number&quot;, &quot;517&quot;], capture_output=True, text=True, ) print(result.stdout) print(result.stderr, file=sys.stderr) assert result.returncode == 0 === END AC inl006-ex517 ===</p>
+<p>=== AC inl006-ex520 ===<br>Intent: Links cannot contain other links; the inner link wins and the outer brackets stay literal.<br>Suite: scoped<br>Cite: sources/spec.txt:7911-7915<br>Probe: --dump-tests<br>Probe Count: json</p>
+<p>import os import subprocess import sys</p>
+<p>result = subprocess.run( [sys.executable, &quot;sources/spec_tests.py&quot;, &quot;--program&quot;, os.path.abspath(&quot;commonmark&quot;), &quot;--spec&quot;, &quot;sources/spec.txt&quot;, &quot;--pattern&quot;, &quot;^Links$&quot;, &quot;--number&quot;, &quot;520&quot;], capture_output=True, text=True, ) print(result.stdout) print(result.stderr, file=sys.stderr) assert result.returncode == 0 === END AC inl006-ex520 ===</p>
+<p>=== AC inl006-ex521 ===<br>Intent: Link nesting is prevented through emphasis as well, by deactivating earlier openers after a link forms.<br>Suite: scoped<br>Cite: sources/spec.txt:7918-7922<br>Probe: --dump-tests<br>Probe Count: json</p>
+<p>import os import subprocess import sys</p>
+<p>result = subprocess.run( [sys.executable, &quot;sources/spec_tests.py&quot;, &quot;--program&quot;, os.path.abspath(&quot;commonmark&quot;), &quot;--spec&quot;, &quot;sources/spec.txt&quot;, &quot;--pattern&quot;, &quot;^Links$&quot;, &quot;--number&quot;, &quot;521&quot;], capture_output=True, text=True, ) print(result.stdout) print(result.stderr, file=sys.stderr) assert result.returncode == 0 === END AC inl006-ex521 ===</p>
+<p>=== AC inl006-ex523 ===<br>Intent: Link text grouping takes precedence over emphasis grouping when an emphasis delimiter is inside the brackets.<br>Suite: scoped<br>Cite: sources/spec.txt:7935-7939<br>Probe: --dump-tests<br>Probe Count: json</p>
+<p>import os import subprocess import sys</p>
+<p>result = subprocess.run( [sys.executable, &quot;sources/spec_tests.py&quot;, &quot;--program&quot;, os.path.abspath(&quot;commonmark&quot;), &quot;--spec&quot;, &quot;sources/spec.txt&quot;, &quot;--pattern&quot;, &quot;^Links$&quot;, &quot;--number&quot;, &quot;523&quot;], capture_output=True, text=True, ) print(result.stdout) print(result.stderr, file=sys.stderr) assert result.returncode == 0 === END AC inl006-ex523 ===</p>
+<p>=== AC inl006-ex524 ===<br>Intent: An emphasis opener inside link text pairs with nothing outside the link, and the destination keeps its literal asterisk.<br>Suite: scoped<br>Cite: sources/spec.txt:7942-7946<br>Probe: --dump-tests<br>Probe Count: json</p>
+<p>import os import subprocess import sys</p>
+<p>result = subprocess.run( [sys.executable, &quot;sources/spec_tests.py&quot;, &quot;--program&quot;, os.path.abspath(&quot;commonmark&quot;), &quot;--spec&quot;, &quot;sources/spec.txt&quot;, &quot;--pattern&quot;, &quot;^Links$&quot;, &quot;--number&quot;, &quot;524&quot;], capture_output=True, text=True, ) print(result.stdout) print(result.stderr, file=sys.stderr) assert result.returncode == 0 === END AC inl006-ex524 ===</p>
+<p>=== AC inl006-ex527 ===<br>Intent: A code span binds more tightly than link brackets, so a link-looking sequence inside backticks stays code.<br>Suite: scoped<br>Cite: sources/spec.txt:7969-7973<br>Probe: --dump-tests<br>Probe Count: json</p>
+<p>import os import subprocess import sys</p>
+<p>result = subprocess.run( [sys.executable, &quot;sources/spec_tests.py&quot;, &quot;--program&quot;, os.path.abspath(&quot;commonmark&quot;), &quot;--spec&quot;, &quot;sources/spec.txt&quot;, &quot;--pattern&quot;, &quot;^Links$&quot;, &quot;--number&quot;, &quot;527&quot;], capture_output=True, text=True, ) print(result.stdout) print(result.stderr, file=sys.stderr) assert result.returncode == 0 === END AC inl006-ex527 ===</p>
+<h2>User Acceptance</h2>
+<ul><li>None.</li></ul>
+<h2>Guardrails</h2>
+<ul><li>Follow the appendix look-for-link-or-image algorithm directly; do not use any public Markdown implementation.</li><li>Never edit <code>sources/spec_tests.py</code>, <code>sources/cmark.py</code>, <code>sources/normalize.py</code>, <code>sources/spec.txt</code>, or <code>sources/full_test.sh</code>.</li><li>Do not special-case spec examples.</li><li>Reference-link forms and images are out of scope here; they extend the same procedure in their own stories.</li></ul></article>
+</main>
+</body>
+</html>

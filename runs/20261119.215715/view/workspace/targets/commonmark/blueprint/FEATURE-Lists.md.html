@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>workspace/targets/commonmark/blueprint/FEATURE-Lists.md</title>
+<link rel="stylesheet" href="../../../../../assets/kit.css">
+</head>
+<body>
+<main>
+<header class="fileheader"><div class="kind">Run artifact</div><h1>workspace/targets/commonmark/blueprint/FEATURE-Lists.md</h1><div class="filenav"><a href="../../../../../index.html">&larr; Report</a><a href="../../../../../workspace/targets/commonmark/blueprint/FEATURE-Lists.md">Raw file</a></div></header>
+<article class="doc"><hr>
+<p>drydock_blueprint_id: edbdf2c6-84f7-4ffb-9b62-193f5b33fed2 drydock_core_id: edbdf2c6-84f7-4ffb-9b62-193f5b33fed2</p>
+<hr>
+<h1>FEATURE: Lists</h1>
+<div class="scroll"><table><thead><tr><th>Field</th><th>Value</th></tr></thead><tbody><tr><td>Version</td><td>20261119 V1</td></tr><tr><td>Description</td><td>Group list items into lists and decide tight versus loose rendering.</td></tr><tr><td>Depends On</td><td>FEATURE-ListItems.md</td></tr><tr><td>Provides</td><td>container.list</td></tr><tr><td>Phase</td><td>1</td></tr></tbody></table></div>
+<h2>Purpose</h2>
+<p>Complete the spec section <code>Lists</code>: list types, start numbers, blank-line handling between items, and tight/loose rendering. It also gates the <code>List items</code> examples that need loose-list detection.</p>
+<h2>Behavior</h2>
+<ul><li>Consecutive items of the same type form one list. Bullet items must use the same bullet character, and ordered items must use the same delimiter. Changing either starts a new list.</li><li>Items may be separated by any number of blank lines and need not be indented equally. The start number comes from the first item.</li><li>A list is loose if any two of its items are separated by a blank line, or if any item directly contains two block-level children with a blank line between them.<ul><li>Blank lines inside nested lists, fenced code, or block quotes do not count.</li><li>A trailing blank line at the end of an item before the next sibling does count.</li></ul></li><li>Otherwise the list is tight.</li><li>In tight lists, paragraph children of items render without <code>&lt;p&gt;</code> tags. In loose lists they keep <code>&lt;p&gt;</code>.</li><li>Rendering is <code>&lt;ul&gt;</code> or <code>&lt;ol start=&quot;N&quot;&gt;</code> (start omitted when 1), then <code>&lt;li&gt;</code>, with the spec&#x27;s exact newline layout.</li><li>Link reference definitions inside items follow the spec. A definition-only paragraph disappears but the blank line still counts for looseness.</li></ul>
+<h2>Programmatic Acceptance</h2>
+<p>=== AC lists-ex-308 ===<br>Intent: Example 308: any number of blank lines between items makes the list loose.<br>Suite: scoped<br>Cite: sources/spec.txt:5406-5425<br>Probe: --dump-tests<br>Probe Count: json</p>
+<p>import os import subprocess</p>
+<p>result = subprocess.run([&quot;python3&quot;, &quot;sources/spec_tests.py&quot;, &quot;--program&quot;, os.path.abspath(&quot;commonmark&quot;), &quot;--spec&quot;, &quot;sources/spec.txt&quot;, &quot;--pattern&quot;, &quot;^Lists$&quot;, &quot;--number&quot;, &quot;308&quot;], capture_output=True, text=True) print(result.stdout) print(result.stderr) assert result.returncode == 0 === END AC lists-ex-308 ===</p>
+<p>=== AC lists-ex-309 ===<br>Intent: Example 309: a blank line inside a deeply nested item loosens only the innermost list.<br>Suite: scoped<br>Cite: sources/spec.txt:5427-5449<br>Probe: --dump-tests<br>Probe Count: json</p>
+<p>import os import subprocess</p>
+<p>result = subprocess.run([&quot;python3&quot;, &quot;sources/spec_tests.py&quot;, &quot;--program&quot;, os.path.abspath(&quot;commonmark&quot;), &quot;--spec&quot;, &quot;sources/spec.txt&quot;, &quot;--pattern&quot;, &quot;^Lists$&quot;, &quot;--number&quot;, &quot;309&quot;], capture_output=True, text=True) print(result.stdout) print(result.stderr) assert result.returncode == 0 === END AC lists-ex-309 ===</p>
+<p>=== AC lists-ex-313 ===<br>Intent: Example 313: items at different indentation separated by blank lines form one loose list.<br>Suite: scoped<br>Cite: sources/spec.txt:5530-5548<br>Probe: --dump-tests<br>Probe Count: json</p>
+<p>import os import subprocess</p>
+<p>result = subprocess.run([&quot;python3&quot;, &quot;sources/spec_tests.py&quot;, &quot;--program&quot;, os.path.abspath(&quot;commonmark&quot;), &quot;--spec&quot;, &quot;sources/spec.txt&quot;, &quot;--pattern&quot;, &quot;^Lists$&quot;, &quot;--number&quot;, &quot;313&quot;], capture_output=True, text=True) print(result.stdout) print(result.stderr) assert result.returncode == 0 === END AC lists-ex-313 ===</p>
+<p>=== AC lists-ex-315 ===<br>Intent: Example 315: a loose list followed by a four-space-indented line that becomes indented code.<br>Suite: scoped<br>Cite: sources/spec.txt:5574-5591<br>Probe: --dump-tests<br>Probe Count: json</p>
+<p>import os import subprocess</p>
+<p>result = subprocess.run([&quot;python3&quot;, &quot;sources/spec_tests.py&quot;, &quot;--program&quot;, os.path.abspath(&quot;commonmark&quot;), &quot;--spec&quot;, &quot;sources/spec.txt&quot;, &quot;--pattern&quot;, &quot;^Lists$&quot;, &quot;--number&quot;, &quot;315&quot;], capture_output=True, text=True) print(result.stdout) print(result.stderr) assert result.returncode == 0 === END AC lists-ex-315 ===</p>
+<p>=== AC lists-ex-316 ===<br>Intent: Example 316: one blank line between two of the items makes the whole list loose.<br>Suite: scoped<br>Cite: sources/spec.txt:5597-5614<br>Probe: --dump-tests<br>Probe Count: json</p>
+<p>import os import subprocess</p>
+<p>result = subprocess.run([&quot;python3&quot;, &quot;sources/spec_tests.py&quot;, &quot;--program&quot;, os.path.abspath(&quot;commonmark&quot;), &quot;--spec&quot;, &quot;sources/spec.txt&quot;, &quot;--pattern&quot;, &quot;^Lists$&quot;, &quot;--number&quot;, &quot;316&quot;], capture_output=True, text=True) print(result.stdout) print(result.stderr) assert result.returncode == 0 === END AC lists-ex-316 ===</p>
+<p>=== AC lists-ex-317 ===<br>Intent: Example 317: an empty second item with a following blank line yields a loose list.<br>Suite: scoped<br>Cite: sources/spec.txt:5619-5634<br>Probe: --dump-tests<br>Probe Count: json</p>
+<p>import os import subprocess</p>
+<p>result = subprocess.run([&quot;python3&quot;, &quot;sources/spec_tests.py&quot;, &quot;--program&quot;, os.path.abspath(&quot;commonmark&quot;), &quot;--spec&quot;, &quot;sources/spec.txt&quot;, &quot;--pattern&quot;, &quot;^Lists$&quot;, &quot;--number&quot;, &quot;317&quot;], capture_output=True, text=True) print(result.stdout) print(result.stderr) assert result.returncode == 0 === END AC lists-ex-317 ===</p>
+<p>=== AC lists-ex-318 ===<br>Intent: Example 318: a blank line between two paragraphs inside one item makes the list loose.<br>Suite: scoped<br>Cite: sources/spec.txt:5641-5660<br>Probe: --dump-tests<br>Probe Count: json</p>
+<p>import os import subprocess</p>
+<p>result = subprocess.run([&quot;python3&quot;, &quot;sources/spec_tests.py&quot;, &quot;--program&quot;, os.path.abspath(&quot;commonmark&quot;), &quot;--spec&quot;, &quot;sources/spec.txt&quot;, &quot;--pattern&quot;, &quot;^Lists$&quot;, &quot;--number&quot;, &quot;318&quot;], capture_output=True, text=True) print(result.stdout) print(result.stderr) assert result.returncode == 0 === END AC lists-ex-318 ===</p>
+<p>=== AC lists-ex-326 ===<br>Intent: Example 326: a fenced code block and a paragraph separated by a blank line make the list loose.<br>Suite: scoped<br>Cite: sources/spec.txt:5805-5819<br>Probe: --dump-tests<br>Probe Count: json</p>
+<p>import os import subprocess</p>
+<p>result = subprocess.run([&quot;python3&quot;, &quot;sources/spec_tests.py&quot;, &quot;--program&quot;, os.path.abspath(&quot;commonmark&quot;), &quot;--spec&quot;, &quot;sources/spec.txt&quot;, &quot;--pattern&quot;, &quot;^Lists$&quot;, &quot;--number&quot;, &quot;326&quot;], capture_output=True, text=True) print(result.stdout) print(result.stderr) assert result.returncode == 0 === END AC lists-ex-326 ===</p>
+<p>=== AC lists-ex-327 ===<br>Intent: Example 327: the outer list is loose while the inner list stays tight.<br>Suite: scoped<br>Cite: sources/spec.txt:5824-5839<br>Probe: --dump-tests<br>Probe Count: json</p>
+<p>import os import subprocess</p>
+<p>result = subprocess.run([&quot;python3&quot;, &quot;sources/spec_tests.py&quot;, &quot;--program&quot;, os.path.abspath(&quot;commonmark&quot;), &quot;--spec&quot;, &quot;sources/spec.txt&quot;, &quot;--pattern&quot;, &quot;^Lists$&quot;, &quot;--number&quot;, &quot;327&quot;], capture_output=True, text=True) print(result.stdout) print(result.stderr) assert result.returncode == 0 === END AC lists-ex-327 ===</p>
+<p>=== AC lists-ex-328 ===<br>Intent: Example 328: a blank line between top-level items makes the outer list loose while sublists stay tight.<br>Suite: scoped<br>Cite: sources/spec.txt:5842-5867<br>Probe: --dump-tests<br>Probe Count: json</p>
+<p>import os import subprocess</p>
+<p>result = subprocess.run([&quot;python3&quot;, &quot;sources/spec_tests.py&quot;, &quot;--program&quot;, os.path.abspath(&quot;commonmark&quot;), &quot;--spec&quot;, &quot;sources/spec.txt&quot;, &quot;--pattern&quot;, &quot;^Lists$&quot;, &quot;--number&quot;, &quot;328&quot;], capture_output=True, text=True) print(result.stdout) print(result.stderr) assert result.returncode == 0 === END AC lists-ex-328 ===</p>
+<p>=== AC list-items-loose-ex-256 ===<br>Intent: Example 256: an ordered item holding a paragraph, indented code and a block quote is loose.<br>Suite: scoped<br>Cite: sources/spec.txt:4179-4198<br>Probe: --dump-tests<br>Probe Count: json</p>
+<p>import os import subprocess</p>
+<p>result = subprocess.run([&quot;python3&quot;, &quot;sources/spec_tests.py&quot;, &quot;--program&quot;, os.path.abspath(&quot;commonmark&quot;), &quot;--spec&quot;, &quot;sources/spec.txt&quot;, &quot;--pattern&quot;, &quot;^List items$&quot;, &quot;--number&quot;, &quot;256&quot;], capture_output=True, text=True) print(result.stdout) print(result.stderr) assert result.returncode == 0 === END AC list-items-loose-ex-256 ===</p>
+<p>=== AC list-items-loose-ex-258 ===<br>Intent: Example 258: a paragraph indented two spaces joins the bullet item and makes it loose.<br>Suite: scoped<br>Cite: sources/spec.txt:4224-4235<br>Probe: --dump-tests<br>Probe Count: json</p>
+<p>import os import subprocess</p>
+<p>result = subprocess.run([&quot;python3&quot;, &quot;sources/spec_tests.py&quot;, &quot;--program&quot;, os.path.abspath(&quot;commonmark&quot;), &quot;--spec&quot;, &quot;sources/spec.txt&quot;, &quot;--pattern&quot;, &quot;^List items$&quot;, &quot;--number&quot;, &quot;258&quot;], capture_output=True, text=True) print(result.stdout) print(result.stderr) assert result.returncode == 0 === END AC list-items-loose-ex-258 ===</p>
+<p>=== AC list-items-loose-ex-260 ===<br>Intent: Example 260: a continuation paragraph indented six spaces under an indented marker joins the item.<br>Suite: scoped<br>Cite: sources/spec.txt:4251-4262<br>Probe: --dump-tests<br>Probe Count: json</p>
+<p>import os import subprocess</p>
+<p>result = subprocess.run([&quot;python3&quot;, &quot;sources/spec_tests.py&quot;, &quot;--program&quot;, os.path.abspath(&quot;commonmark&quot;), &quot;--spec&quot;, &quot;sources/spec.txt&quot;, &quot;--pattern&quot;, &quot;^List items$&quot;, &quot;--number&quot;, &quot;260&quot;], capture_output=True, text=True) print(result.stdout) print(result.stderr) assert result.returncode == 0 === END AC list-items-loose-ex-260 ===</p>
+<p>=== AC list-items-loose-ex-261 ===<br>Intent: Example 261: a list item inside nested block quotes takes a continuation paragraph at the correct column.<br>Suite: scoped<br>Cite: sources/spec.txt:4273-4288<br>Probe: --dump-tests<br>Probe Count: json</p>
+<p>import os import subprocess</p>
+<p>result = subprocess.run([&quot;python3&quot;, &quot;sources/spec_tests.py&quot;, &quot;--program&quot;, os.path.abspath(&quot;commonmark&quot;), &quot;--spec&quot;, &quot;sources/spec.txt&quot;, &quot;--pattern&quot;, &quot;^List items$&quot;, &quot;--number&quot;, &quot;261&quot;], capture_output=True, text=True) print(result.stdout) print(result.stderr) assert result.returncode == 0 === END AC list-items-loose-ex-261 ===</p>
+<p>=== AC list-items-loose-ex-264 ===<br>Intent: Example 264: an item may contain blocks separated by more than one blank line.<br>Suite: scoped<br>Cite: sources/spec.txt:4332-4344<br>Probe: --dump-tests<br>Probe Count: json</p>
+<p>import os import subprocess</p>
+<p>result = subprocess.run([&quot;python3&quot;, &quot;sources/spec_tests.py&quot;, &quot;--program&quot;, os.path.abspath(&quot;commonmark&quot;), &quot;--spec&quot;, &quot;sources/spec.txt&quot;, &quot;--pattern&quot;, &quot;^List items$&quot;, &quot;--number&quot;, &quot;264&quot;], capture_output=True, text=True) print(result.stdout) print(result.stderr) assert result.returncode == 0 === END AC list-items-loose-ex-264 ===</p>
+<p>=== AC list-items-loose-ex-265 ===<br>Intent: Example 265: an item containing a paragraph, fenced code, a paragraph and a block quote.<br>Suite: scoped<br>Cite: sources/spec.txt:4349-4371<br>Probe: --dump-tests<br>Probe Count: json</p>
+<p>import os import subprocess</p>
+<p>result = subprocess.run([&quot;python3&quot;, &quot;sources/spec_tests.py&quot;, &quot;--program&quot;, os.path.abspath(&quot;commonmark&quot;), &quot;--spec&quot;, &quot;sources/spec.txt&quot;, &quot;--pattern&quot;, &quot;^List items$&quot;, &quot;--number&quot;, &quot;265&quot;], capture_output=True, text=True) print(result.stdout) print(result.stderr) assert result.returncode == 0 === END AC list-items-loose-ex-265 ===</p>
+<p>=== AC list-items-loose-ex-266 ===<br>Intent: Example 266: indented code inside an item preserves its interior blank lines.<br>Suite: scoped<br>Cite: sources/spec.txt:4377-4395<br>Probe: --dump-tests<br>Probe Count: json</p>
+<p>import os import subprocess</p>
+<p>result = subprocess.run([&quot;python3&quot;, &quot;sources/spec_tests.py&quot;, &quot;--program&quot;, os.path.abspath(&quot;commonmark&quot;), &quot;--spec&quot;, &quot;sources/spec.txt&quot;, &quot;--pattern&quot;, &quot;^List items$&quot;, &quot;--number&quot;, &quot;266&quot;], capture_output=True, text=True) print(result.stdout) print(result.stderr) assert result.returncode == 0 === END AC list-items-loose-ex-266 ===</p>
+<p>=== AC list-items-loose-ex-272 ===<br>Intent: Example 272: indented code in an item needs six spaces after a paragraph.<br>Suite: scoped<br>Cite: sources/spec.txt:4460-4472<br>Probe: --dump-tests<br>Probe Count: json</p>
+<p>import os import subprocess</p>
+<p>result = subprocess.run([&quot;python3&quot;, &quot;sources/spec_tests.py&quot;, &quot;--program&quot;, os.path.abspath(&quot;commonmark&quot;), &quot;--spec&quot;, &quot;sources/spec.txt&quot;, &quot;--pattern&quot;, &quot;^List items$&quot;, &quot;--number&quot;, &quot;272&quot;], capture_output=True, text=True) print(result.stdout) print(result.stderr) assert result.returncode == 0 === END AC list-items-loose-ex-272 ===</p>
+<p>=== AC list-items-loose-ex-273 ===<br>Intent: Example 273: indented code in an item with a two-digit marker needs eleven spaces.<br>Suite: scoped<br>Cite: sources/spec.txt:4477-4489<br>Probe: --dump-tests<br>Probe Count: json</p>
+<p>import os import subprocess</p>
+<p>result = subprocess.run([&quot;python3&quot;, &quot;sources/spec_tests.py&quot;, &quot;--program&quot;, os.path.abspath(&quot;commonmark&quot;), &quot;--spec&quot;, &quot;sources/spec.txt&quot;, &quot;--pattern&quot;, &quot;^List items$&quot;, &quot;--number&quot;, &quot;273&quot;], capture_output=True, text=True) print(result.stdout) print(result.stderr) assert result.returncode == 0 === END AC list-items-loose-ex-273 ===</p>
+<p>=== AC list-items-loose-ex-275 ===<br>Intent: Example 275: an item that starts with indented code needs only one space after the marker.<br>Suite: scoped<br>Cite: sources/spec.txt:4511-4527<br>Probe: --dump-tests<br>Probe Count: json</p>
+<p>import os import subprocess</p>
+<p>result = subprocess.run([&quot;python3&quot;, &quot;sources/spec_tests.py&quot;, &quot;--program&quot;, os.path.abspath(&quot;commonmark&quot;), &quot;--spec&quot;, &quot;sources/spec.txt&quot;, &quot;--pattern&quot;, &quot;^List items$&quot;, &quot;--number&quot;, &quot;275&quot;], capture_output=True, text=True) print(result.stdout) print(result.stderr) assert result.returncode == 0 === END AC list-items-loose-ex-275 ===</p>
+<p>=== AC list-items-loose-ex-276 ===<br>Intent: Example 276: an extra space after the marker becomes a space inside the leading code block.<br>Suite: scoped<br>Cite: sources/spec.txt:4533-4549<br>Probe: --dump-tests<br>Probe Count: json</p>
+<p>import os import subprocess</p>
+<p>result = subprocess.run([&quot;python3&quot;, &quot;sources/spec_tests.py&quot;, &quot;--program&quot;, os.path.abspath(&quot;commonmark&quot;), &quot;--spec&quot;, &quot;sources/spec.txt&quot;, &quot;--pattern&quot;, &quot;^List items$&quot;, &quot;--number&quot;, &quot;276&quot;], capture_output=True, text=True) print(result.stdout) print(result.stderr) assert result.returncode == 0 === END AC list-items-loose-ex-276 ===</p>
+<p>=== AC list-items-loose-ex-279 ===<br>Intent: Example 279: removing excess indentation lets the item rule apply, giving a loose two-paragraph item.<br>Suite: scoped<br>Cite: sources/spec.txt:4587-4598<br>Probe: --dump-tests<br>Probe Count: json</p>
+<p>import os import subprocess</p>
+<p>result = subprocess.run([&quot;python3&quot;, &quot;sources/spec_tests.py&quot;, &quot;--program&quot;, os.path.abspath(&quot;commonmark&quot;), &quot;--spec&quot;, &quot;sources/spec.txt&quot;, &quot;--pattern&quot;, &quot;^List items$&quot;, &quot;--number&quot;, &quot;279&quot;], capture_output=True, text=True) print(result.stdout) print(result.stderr) assert result.returncode == 0 === END AC list-items-loose-ex-279 ===</p>
+<p>=== AC list-items-loose-ex-288 ===<br>Intent: Example 288: an ordered list indented one space with mixed contents.<br>Suite: scoped<br>Cite: sources/spec.txt:4745-4764<br>Probe: --dump-tests<br>Probe Count: json</p>
+<p>import os import subprocess</p>
+<p>result = subprocess.run([&quot;python3&quot;, &quot;sources/spec_tests.py&quot;, &quot;--program&quot;, os.path.abspath(&quot;commonmark&quot;), &quot;--spec&quot;, &quot;sources/spec.txt&quot;, &quot;--pattern&quot;, &quot;^List items$&quot;, &quot;--number&quot;, &quot;288&quot;], capture_output=True, text=True) print(result.stdout) print(result.stderr) assert result.returncode == 0 === END AC list-items-loose-ex-288 ===</p>
+<p>=== AC list-items-loose-ex-289 ===<br>Intent: Example 289: an ordered list indented two spaces with mixed contents.<br>Suite: scoped<br>Cite: sources/spec.txt:4769-4788<br>Probe: --dump-tests<br>Probe Count: json</p>
+<p>import os import subprocess</p>
+<p>result = subprocess.run([&quot;python3&quot;, &quot;sources/spec_tests.py&quot;, &quot;--program&quot;, os.path.abspath(&quot;commonmark&quot;), &quot;--spec&quot;, &quot;sources/spec.txt&quot;, &quot;--pattern&quot;, &quot;^List items$&quot;, &quot;--number&quot;, &quot;289&quot;], capture_output=True, text=True) print(result.stdout) print(result.stderr) assert result.returncode == 0 === END AC list-items-loose-ex-289 ===</p>
+<p>=== AC list-items-loose-ex-290 ===<br>Intent: Example 290: an ordered list indented three spaces with mixed contents.<br>Suite: scoped<br>Cite: sources/spec.txt:4793-4812<br>Probe: --dump-tests<br>Probe Count: json</p>
+<p>import os import subprocess</p>
+<p>result = subprocess.run([&quot;python3&quot;, &quot;sources/spec_tests.py&quot;, &quot;--program&quot;, os.path.abspath(&quot;commonmark&quot;), &quot;--spec&quot;, &quot;sources/spec.txt&quot;, &quot;--pattern&quot;, &quot;^List items$&quot;, &quot;--number&quot;, &quot;290&quot;], capture_output=True, text=True) print(result.stdout) print(result.stderr) assert result.returncode == 0 === END AC list-items-loose-ex-290 ===</p>
+<p>=== AC list-items-loose-ex-292 ===<br>Intent: Example 292: lazy continuation line in an indented list whose later blocks stay in the item.<br>Suite: scoped<br>Cite: sources/spec.txt:4847-4866<br>Probe: --dump-tests<br>Probe Count: json</p>
+<p>import os import subprocess</p>
+<p>result = subprocess.run([&quot;python3&quot;, &quot;sources/spec_tests.py&quot;, &quot;--program&quot;, os.path.abspath(&quot;commonmark&quot;), &quot;--spec&quot;, &quot;sources/spec.txt&quot;, &quot;--pattern&quot;, &quot;^List items$&quot;, &quot;--number&quot;, &quot;292&quot;], capture_output=True, text=True) print(result.stdout) print(result.stderr) assert result.returncode == 0 === END AC list-items-loose-ex-292 ===</p>
+<h2>User Acceptance</h2>
+<ul><li>None.</li></ul>
+<h2>Guardrails</h2>
+<ul><li>No public Markdown implementation is used.</li><li>Lists examples 310 and 311 (HTML comments), 319 (link reference definition) and 320-325 (inline-free tightness cases) run in the integration stories. Examples 306 and 312 and the other tight cases are covered there too. No case is dropped.</li><li>Staged assets under <code>sources/</code> are never modified.</li><li>Spec examples are never special-cased.</li></ul></article>
+</main>
+</body>
+</html>

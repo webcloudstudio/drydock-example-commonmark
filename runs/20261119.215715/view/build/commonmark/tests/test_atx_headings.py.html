@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>build/commonmark/tests/test_atx_headings.py</title>
+<link rel="stylesheet" href="../../../../assets/kit.css">
+</head>
+<body>
+<main>
+<header class="fileheader"><div class="kind">Run artifact</div><h1>build/commonmark/tests/test_atx_headings.py</h1><div class="filenav"><a href="../../../../index.html">&larr; Report</a><a href="../../../../build/commonmark/tests/test_atx_headings.py">Raw file</a></div></header>
+<article class="doc"><pre>&quot;&quot;&quot;ATX headings: the heading parser, block tree effects and ``&lt;hN&gt;`` rendering.&quot;&quot;&quot;
+
+import pytest
+
+from commonmark_core import markdown_to_html
+from commonmark_core.blocks import parse_atx_heading, parse_blocks
+
+
+@pytest.mark.parametrize(&quot;level&quot;, [1, 2, 3, 4, 5, 6])
+def test_one_to_six_hashes_give_that_level(level):
+    assert parse_atx_heading(&quot;#&quot; * level + &quot; foo&quot;) == (level, &quot;foo&quot;)
+
+
+@pytest.mark.parametrize(&quot;level&quot;, [1, 2, 3, 4, 5, 6])
+def test_each_level_renders_matching_element(level):
+    assert markdown_to_html(&quot;#&quot; * level + &quot; foo\n&quot;) == f&quot;&lt;h{level}&gt;foo&lt;/h{level}&gt;\n&quot;
+
+
+def test_seven_hashes_is_not_a_heading():
+    assert parse_atx_heading(&quot;####### foo&quot;) is None
+    assert markdown_to_html(&quot;####### foo\n&quot;) == &quot;&lt;p&gt;####### foo&lt;/p&gt;\n&quot;
+
+
+def test_hash_without_separator_is_not_a_heading():
+    assert parse_atx_heading(&quot;#5 bolt&quot;) is None
+
+
+def test_tab_is_an_accepted_separator():
+    assert parse_atx_heading(&quot;#\tfoo&quot;) == (1, &quot;foo&quot;)
+
+
+def test_end_of_line_after_hashes_gives_empty_heading():
+    assert parse_atx_heading(&quot;#&quot;) == (1, &quot;&quot;)
+    assert markdown_to_html(&quot;#\n&quot;) == &quot;&lt;h1&gt;&lt;/h1&gt;\n&quot;
+
+
+def test_content_is_stripped_of_surrounding_spaces_and_tabs():
+    assert parse_atx_heading(&quot;#  \t foo \t &quot;) == (1, &quot;foo&quot;)
+
+
+def test_closing_sequence_is_removed():
+    assert parse_atx_heading(&quot;## foo ##&quot;) == (2, &quot;foo&quot;)
+
+
+def test_closing_sequence_of_any_length_is_removed():
+    assert parse_atx_heading(&quot;# foo ##################################&quot;) == (1, &quot;foo&quot;)
+
+
+def test_closing_sequence_may_be_followed_by_spaces_and_tabs():
+    assert parse_atx_heading(&quot;### foo ###  \t &quot;) == (3, &quot;foo&quot;)
+
+
+def test_hash_glued_to_text_is_content():
+    assert parse_atx_heading(&quot;# foo#&quot;) == (1, &quot;foo#&quot;)
+
+
+def test_hash_run_followed_by_text_is_content():
+    assert parse_atx_heading(&quot;### foo ### b&quot;) == (3, &quot;foo ### b&quot;)
+
+
+def test_escaped_hash_is_content_not_closing_sequence():
+    backslash = chr(92)
+    assert parse_atx_heading(&quot;### foo &quot; + backslash + &quot;###&quot;) == (3, &quot;foo &quot; + backslash + &quot;###&quot;)
+
+
+def test_closing_run_alone_is_empty_content():
+    assert parse_atx_heading(&quot;# ##&quot;) == (1, &quot;&quot;)
+
+
+def test_up_to_three_spaces_of_indentation_allowed():
+    assert parse_atx_heading(&quot;   # foo&quot;) == (1, &quot;foo&quot;)
+
+
+def test_four_spaces_of_indentation_is_not_a_heading():
+    assert parse_atx_heading(&quot;    # foo&quot;) is None
+
+
+def test_leading_tab_is_not_a_heading():
+    assert parse_atx_heading(&quot;\t# foo&quot;) is None
+
+
+def test_heading_interrupts_paragraph_without_blank_lines():
+    assert markdown_to_html(&quot;foo\n# bar\nbaz\n&quot;) == &quot;&lt;p&gt;foo&lt;/p&gt;\n&lt;h1&gt;bar&lt;/h1&gt;\n&lt;p&gt;baz&lt;/p&gt;\n&quot;
+
+
+def test_heading_block_holds_level_and_content_and_is_closed():
+    heading = parse_blocks([&quot;## foo&quot;]).children[0]
+    assert heading.type == &quot;heading&quot;
+    assert heading.attrs[&quot;level&quot;] == 2
+    assert heading.raw_text == &quot;foo&quot;
+    assert heading.is_open is False
+
+
+def test_heading_content_is_html_escaped():
+    assert markdown_to_html(&quot;# a &lt; b &amp; c\n&quot;) == &quot;&lt;h1&gt;a &amp;lt; b &amp;amp; c&lt;/h1&gt;\n&quot;
+
+
+def test_parse_atx_heading_is_idempotent():
+    assert parse_atx_heading(&quot;## foo ##&quot;) == parse_atx_heading(&quot;## foo ##&quot;)
+</pre></article>
+</main>
+</body>
+</html>

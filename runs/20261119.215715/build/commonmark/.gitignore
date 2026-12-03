@@ -1,0 +1,20 @@
+# Environment
+.venv/
+
+# Python
+__pycache__/
+*.pyc
+*.egg-info/
+dist/
+build/
+
+# Test caches
+.pytest_cache/
+
+# Runtime
+data/
+*.log
+
+# OS
+.DS_Store
+Thumbs.db

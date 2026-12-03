@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>build/commonmark/commonmark_core/render.py</title>
+<link rel="stylesheet" href="../../../../assets/kit.css">
+</head>
+<body>
+<main>
+<header class="fileheader"><div class="kind">Run artifact</div><h1>build/commonmark/commonmark_core/render.py</h1><div class="filenav"><a href="../../../../index.html">&larr; Report</a><a href="../../../../build/commonmark/commonmark_core/render.py">Raw file</a></div></header>
+<article class="doc"><pre>&quot;&quot;&quot;Serialize the block tree to HTML.&quot;&quot;&quot;
+
+from __future__ import annotations
+
+from commonmark_core.blocks import Block, Document
+from commonmark_core.inlines import parse_inlines, render_inlines
+from commonmark_core.textutil import escape_html
+
+
+def render_html(document: Document) -&gt; str:
+    &quot;&quot;&quot;Serialize the top-level blocks of ``document`` to HTML, in document order.&quot;&quot;&quot;
+    return _render_children(document)
+
+
+def _render_children(block: Block, tight: bool = False) -&gt; str:
+    return &quot;&quot;.join(_render_block(child, tight) for child in block.children)
+
+
+def _render_block(block: Block, tight: bool = False) -&gt; str:
+    if block.type == &quot;block_quote&quot;:
+        return f&quot;&lt;blockquote&gt;\n{_render_children(block)}&lt;/blockquote&gt;\n&quot;
+    if block.type == &quot;list&quot;:
+        return _render_list(block)
+    if block.type == &quot;list_item&quot;:
+        return _render_list_item(block)
+    if block.type == &quot;paragraph&quot;:
+        text = _render_inline_content(block)
+        # A paragraph directly inside a tight list item is written as bare text; the list item
+        # renderer adds the newline that separates it from a following block.
+        return text if tight else f&quot;&lt;p&gt;{text}&lt;/p&gt;\n&quot;
+    if block.type == &quot;heading&quot;:
+        level = block.attrs[&quot;level&quot;]
+        return f&quot;&lt;h{level}&gt;{_render_inline_content(block)}&lt;/h{level}&gt;\n&quot;
+    if block.type == &quot;thematic_break&quot;:
+        return &quot;&lt;hr /&gt;\n&quot;
+    if block.type == &quot;code_block&quot;:
+        return _render_code_block(block)
+    if block.type == &quot;html_block&quot;:
+        # HTML block content is emitted raw; its lines already carry their newlines.
+        return block.raw_text or &quot;&quot;
+    # Other block types are produced by later stories and render through their own branches.
+    return &quot;&quot;
+
+
+def _render_list(block: Block) -&gt; str:
+    if not block.attrs[&quot;ordered&quot;]:
+        open_tag = &quot;&lt;ul&gt;&quot;
+    else:
+        start = block.attrs[&quot;start&quot;]
+        open_tag = &quot;&lt;ol&gt;&quot; if start == 1 else f&#x27;&lt;ol start=&quot;{start}&quot;&gt;&#x27;
+    closing = &quot;ul&quot; if not block.attrs[&quot;ordered&quot;] else &quot;ol&quot;
+    items = &quot;&quot;.join(_render_list_item(item) for item in block.children)
+    return f&quot;{open_tag}\n{items}&lt;/{closing}&gt;\n&quot;
+
+
+def _render_list_item(block: Block) -&gt; str:
+    tight = bool(block.parent.attrs.get(&quot;tight&quot;, True)) if block.parent is not None else False
+    body = &quot;&lt;li&gt;&quot;
+    for child in block.children:
+        piece = _render_block(child, tight)
+        if tight and child.type == &quot;paragraph&quot;:
+            # Tight paragraph text runs inline with the item&#x27;s tag.
+            body += piece
+            continue
+        # Any other block starts on its own line, as in the specification&#x27;s examples.
+        if not body.endswith(&quot;\n&quot;):
+            body += &quot;\n&quot;
+        body += piece
+    return f&quot;{body}&lt;/li&gt;\n&quot;
+
+
+def _render_inline_content(block: Block) -&gt; str:
+    &quot;&quot;&quot;Parse the raw content of a paragraph or heading with the document&#x27;s reference map.&quot;&quot;&quot;
+    return render_inlines(parse_inlines(block.raw_text or &quot;&quot;, _refmap_of(block)))
+
+
+def _refmap_of(block: Block) -&gt; dict[str, tuple[str, str]]:
+    &quot;&quot;&quot;The reference map of the document that ``block`` belongs to; empty when it has none.&quot;&quot;&quot;
+    root = block
+    while root.parent is not None:
+        root = root.parent
+    return getattr(root, &quot;refmap&quot;, {})
+
+
+def _render_code_block(block: Block) -&gt; str:
+    language = block.attrs.get(&quot;language&quot;)
+    class_attr = f&#x27; class=&quot;language-{escape_html(language)}&quot;&#x27; if language else &quot;&quot;
+    return f&quot;&lt;pre&gt;&lt;code{class_attr}&gt;{escape_html(block.raw_text or &#x27;&#x27;)}&lt;/code&gt;&lt;/pre&gt;\n&quot;
+</pre></article>
+</main>
+</body>
+</html>

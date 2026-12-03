@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>workspace/targets/commonmark/blueprint/FEATURE-Emphasis.md</title>
+<link rel="stylesheet" href="../../../../../assets/kit.css">
+</head>
+<body>
+<main>
+<header class="fileheader"><div class="kind">Run artifact</div><h1>workspace/targets/commonmark/blueprint/FEATURE-Emphasis.md</h1><div class="filenav"><a href="../../../../../index.html">&larr; Report</a><a href="../../../../../workspace/targets/commonmark/blueprint/FEATURE-Emphasis.md">Raw file</a></div></header>
+<article class="doc"><hr>
+<p>drydock_blueprint_id: 28836cb5-73aa-49de-93bf-2206516c40a9 drydock_core_id: 28836cb5-73aa-49de-93bf-2206516c40a9</p>
+<hr>
+<h1>FEATURE: Emphasis</h1>
+<div class="scroll"><table><thead><tr><th>Field</th><th>Value</th></tr></thead><tbody><tr><td>Version</td><td>20261119 V1</td></tr><tr><td>Description</td><td>Emphasis and strong emphasis via the spec appendix delimiter-stack algorithm.</td></tr></tbody></table></div>
+<h2>Purpose</h2>
+<p>Implement <code>*</code> and <code>_</code> emphasis and strong emphasis by following the Appendix &quot;process emphasis&quot; procedure directly, and expose the delimiter stack for the link story.</p>
+<h2>Status</h2>
+<p>Planned. Phase 2.</p>
+<h2>Trigger</h2>
+<p>The inline scanner meets a run of <code>*</code> or <code>_</code>, and later the end of the inline text.</p>
+<h2>Sequence</h2>
+<ol><li>On a delimiter run, emit a text node holding the run and push a delimiter stack entry on a</li></ol>
+<p>doubly linked list. It records the text node, the character, the original count, the current count, and <code>can_open</code> and <code>can_close</code>.</p>
+<ol><li>Compute flanking using the characters before and after the run. Start and end of the text</li></ol>
+<p>count as Unicode whitespace. Whitespace is the Unicode <code>Zs</code> category plus tab, line feed, form feed and carriage return. Punctuation is Unicode categories P and S (via <code>unicodedata</code>) plus the ASCII punctuation characters.</p>
+<ul><li>Left-flanking: not followed by whitespace, and either not followed by punctuation, or followed</li></ul>
+<p>by punctuation and preceded by whitespace or punctuation.</p>
+<ul><li>Right-flanking: the mirror image.</li><li>For <code>*</code>: can_open is left-flanking; can_close is right-flanking.</li><li>For <code>_</code>: can_open is left-flanking and (not right-flanking or preceded by punctuation);</li></ul>
+<p>can_close is right-flanking and (not left-flanking or followed by punctuation).</p>
+<ol><li><code>process_emphasis(stack_bottom)</code> keeps <code>openers_bottom</code> per delimiter character, closer length</li></ol>
+<p>modulo 3, and whether the closer can also open. It repeats: find the first potential closer after <code>stack_bottom</code>; look back for a valid opener of the same character that can open, above the relevant <code>openers_bottom</code>. If either the closer or opener can both open and close, the sum of the original lengths of the two runs must not be a multiple of 3 unless both lengths are multiples of 3.</p>
+<ol><li>If an opener is found: strong when both spans have at least 2 characters, otherwise emphasis.</li></ol>
+<p>Insert the node after the opener text node; its children are the inlines between. Remove delimiters between opener and closer from the stack. Remove 1 or 2 characters from the opener and closer text nodes; delete nodes that become empty, and remove their stack entries. If the closer is removed, continue from the next stack element.</p>
+<ol><li>If none is found: set <code>openers_bottom</code> for this key to the element before the closer; if the</li></ol>
+<p>closer cannot open, remove it from the stack; advance.</p>
+<ol><li>Run once at the end of the inline text with <code>stack_bottom</code> NULL, then remove all remaining</li></ol>
+<p>delimiters. Leftover delimiter characters render as literal text.</p>
+<ol><li>Code spans, autolinks and raw HTML are consumed before any delimiter inside them is seen, so</li></ol>
+<p>they bind more tightly than emphasis.</p>
+<h2>Interface</h2>
+<ul><li><code>DelimiterStack</code> (doubly linked list) with <code>push</code>, <code>remove</code> and <code>process_emphasis(stack_bottom)</code>,</li></ul>
+<p>owned by the inline parser, so the link story can push <code>[</code> and <code>![</code> entries and call <code>process_emphasis</code> with a bracket as <code>stack_bottom</code>.</p>
+<ul><li>Node kinds <code>emph</code> and <code>strong</code> with child lists.</li></ul>
+<h2>Routes</h2>
+<ul><li>None.</li></ul>
+<h2>Reads</h2>
+<ul><li>Subject characters adjacent to each delimiter run.</li></ul>
+<h2>Writes</h2>
+<ul><li><code>emph</code> and <code>strong</code> nodes; delimiter text nodes are shortened or removed.</li></ul>
+<h2>Programmatic Acceptance</h2>
+<p>=== AC em-ex352 ===<br>Intent: Basic asterisk emphasis (spec example 352).<br>Suite: scoped<br>Probe: --dump-tests<br>Probe Count: json<br>Cite: sources/spec.txt:6330-6334</p>
+<p>import subprocess import sys</p>
+<p>result = subprocess.run( [sys.executable, &quot;sources/spec_tests.py&quot;, &quot;--program&quot;, &quot;./commonmark&quot;, &quot;--spec&quot;, &quot;sources/spec.txt&quot;, &quot;--pattern&quot;, &quot;Emphasis and strong emphasis&quot;, &quot;--number&quot;, &quot;352&quot;], capture_output=True, text=True, ) print(result.stdout) print(result.stderr, file=sys.stderr) assert result.returncode == 0 === END AC em-ex352 ===</p>
+<p>=== AC em-ex353 ===<br>Intent: An opening asterisk followed by whitespace does not open emphasis (spec example 353).<br>Suite: scoped<br>Probe: --dump-tests<br>Probe Count: json<br>Cite: sources/spec.txt:6340-6344</p>
+<p>import subprocess import sys</p>
+<p>result = subprocess.run( [sys.executable, &quot;sources/spec_tests.py&quot;, &quot;--program&quot;, &quot;./commonmark&quot;, &quot;--spec&quot;, &quot;sources/spec.txt&quot;, &quot;--pattern&quot;, &quot;Emphasis and strong emphasis&quot;, &quot;--number&quot;, &quot;353&quot;], capture_output=True, text=True, ) print(result.stdout) print(result.stderr, file=sys.stderr) assert result.returncode == 0 === END AC em-ex353 ===</p>
+<p>=== AC em-ex354 ===<br>Intent: An asterisk preceded by an alphanumeric and followed by punctuation is not left-flanking (spec example 354).<br>Suite: scoped<br>Probe: --dump-tests<br>Probe Count: json<br>Cite: sources/spec.txt:6351-6355</p>
+<p>import subprocess import sys</p>
+<p>result = subprocess.run( [sys.executable, &quot;sources/spec_tests.py&quot;, &quot;--program&quot;, &quot;./commonmark&quot;, &quot;--spec&quot;, &quot;sources/spec.txt&quot;, &quot;--pattern&quot;, &quot;Emphasis and strong emphasis&quot;, &quot;--number&quot;, &quot;354&quot;], capture_output=True, text=True, ) print(result.stdout) print(result.stderr, file=sys.stderr) assert result.returncode == 0 === END AC em-ex354 ===</p>
+<p>=== AC em-ex355 ===<br>Intent: A Unicode non-breaking space counts as whitespace for flanking (spec example 355).<br>Suite: scoped<br>Probe: --dump-tests<br>Probe Count: json<br>Cite: sources/spec.txt:6360-6364</p>
+<p>import subprocess import sys</p>
+<p>result = subprocess.run( [sys.executable, &quot;sources/spec_tests.py&quot;, &quot;--program&quot;, &quot;./commonmark&quot;, &quot;--spec&quot;, &quot;sources/spec.txt&quot;, &quot;--pattern&quot;, &quot;Emphasis and strong emphasis&quot;, &quot;--number&quot;, &quot;355&quot;], capture_output=True, text=True, ) print(result.stdout) print(result.stderr, file=sys.stderr) assert result.returncode == 0 === END AC em-ex355 ===</p>
+<p>=== AC em-ex356 ===<br>Intent: Unicode symbols count as punctuation for flanking (spec example 356).<br>Suite: scoped<br>Probe: --dump-tests<br>Probe Count: json<br>Cite: sources/spec.txt:6369-6382</p>
+<p>import subprocess import sys</p>
+<p>result = subprocess.run( [sys.executable, &quot;sources/spec_tests.py&quot;, &quot;--program&quot;, &quot;./commonmark&quot;, &quot;--spec&quot;, &quot;sources/spec.txt&quot;, &quot;--pattern&quot;, &quot;Emphasis and strong emphasis&quot;, &quot;--number&quot;, &quot;356&quot;], capture_output=True, text=True, ) print(result.stdout) print(result.stderr, file=sys.stderr) assert result.returncode == 0 === END AC em-ex356 ===</p>
+<p>=== AC em-ex357 ===<br>Intent: Intraword emphasis with asterisks is permitted (spec example 357).<br>Suite: scoped<br>Probe: --dump-tests<br>Probe Count: json<br>Cite: sources/spec.txt:6387-6391</p>
+<p>import subprocess import sys</p>
+<p>result = subprocess.run( [sys.executable, &quot;sources/spec_tests.py&quot;, &quot;--program&quot;, &quot;./commonmark&quot;, &quot;--spec&quot;, &quot;sources/spec.txt&quot;, &quot;--pattern&quot;, &quot;Emphasis and strong emphasis&quot;, &quot;--number&quot;, &quot;357&quot;], capture_output=True, text=True, ) print(result.stdout) print(result.stderr, file=sys.stderr) assert result.returncode == 0 === END AC em-ex357 ===</p>
+<p>=== AC em-ex358 ===<br>Intent: Intraword asterisk emphasis between digits (spec example 358).<br>Suite: scoped<br>Probe: --dump-tests<br>Probe Count: json<br>Cite: sources/spec.txt:6394-6398</p>
+<p>import subprocess import sys</p>
+<p>result = subprocess.run( [sys.executable, &quot;sources/spec_tests.py&quot;, &quot;--program&quot;, &quot;./commonmark&quot;, &quot;--spec&quot;, &quot;sources/spec.txt&quot;, &quot;--pattern&quot;, &quot;Emphasis and strong emphasis&quot;, &quot;--number&quot;, &quot;358&quot;], capture_output=True, text=True, ) print(result.stdout) print(result.stderr, file=sys.stderr) assert result.returncode == 0 === END AC em-ex358 ===</p>
+<p>=== AC em-ex359 ===<br>Intent: Basic underscore emphasis (spec example 359).<br>Suite: scoped<br>Probe: --dump-tests<br>Probe Count: json<br>Cite: sources/spec.txt:6403-6407</p>
+<p>import subprocess import sys</p>
+<p>result = subprocess.run( [sys.executable, &quot;sources/spec_tests.py&quot;, &quot;--program&quot;, &quot;./commonmark&quot;, &quot;--spec&quot;, &quot;sources/spec.txt&quot;, &quot;--pattern&quot;, &quot;Emphasis and strong emphasis&quot;, &quot;--number&quot;, &quot;359&quot;], capture_output=True, text=True, ) print(result.stdout) print(result.stderr, file=sys.stderr) assert result.returncode == 0 === END AC em-ex359 ===</p>
+<p>=== AC em-ex362 ===<br>Intent: Underscore emphasis is not allowed inside words (spec example 362).<br>Suite: scoped<br>Probe: --dump-tests<br>Probe Count: json<br>Cite: sources/spec.txt:6432-6436</p>
+<p>import subprocess import sys</p>
+<p>result = subprocess.run( [sys.executable, &quot;sources/spec_tests.py&quot;, &quot;--program&quot;, &quot;./commonmark&quot;, &quot;--spec&quot;, &quot;sources/spec.txt&quot;, &quot;--pattern&quot;, &quot;Emphasis and strong emphasis&quot;, &quot;--number&quot;, &quot;362&quot;], capture_output=True, text=True, ) print(result.stdout) print(result.stderr, file=sys.stderr) assert result.returncode == 0 === END AC em-ex362 ===</p>
+<p>=== AC em-ex364 ===<br>Intent: Underscore intraword rule applies to non-ASCII letters (spec example 364).<br>Suite: scoped<br>Probe: --dump-tests<br>Probe Count: json<br>Cite: sources/spec.txt:6446-6450</p>
+<p>import subprocess import sys</p>
+<p>result = subprocess.run( [sys.executable, &quot;sources/spec_tests.py&quot;, &quot;--program&quot;, &quot;./commonmark&quot;, &quot;--spec&quot;, &quot;sources/spec.txt&quot;, &quot;--pattern&quot;, &quot;Emphasis and strong emphasis&quot;, &quot;--number&quot;, &quot;364&quot;], capture_output=True, text=True, ) print(result.stdout) print(result.stderr, file=sys.stderr) assert result.returncode == 0 === END AC em-ex364 ===</p>
+<p>=== AC em-ex366 ===<br>Intent: An underscore that is both flanking but preceded by punctuation can open emphasis (spec example 366).<br>Suite: scoped<br>Probe: --dump-tests<br>Probe Count: json<br>Cite: sources/spec.txt:6467-6471</p>
+<p>import subprocess import sys</p>
+<p>result = subprocess.run( [sys.executable, &quot;sources/spec_tests.py&quot;, &quot;--program&quot;, &quot;./commonmark&quot;, &quot;--spec&quot;, &quot;sources/spec.txt&quot;, &quot;--pattern&quot;, &quot;Emphasis and strong emphasis&quot;, &quot;--number&quot;, &quot;366&quot;], capture_output=True, text=True, ) print(result.stdout) print(result.stderr, file=sys.stderr) assert result.returncode == 0 === END AC em-ex366 ===</p>
+<p>=== AC em-ex371 ===<br>Intent: Nested emphasis with punctuation around the inner span (spec example 371).<br>Suite: scoped<br>Probe: --dump-tests<br>Probe Count: json<br>Cite: sources/spec.txt:6521-6525</p>
+<p>import subprocess import sys</p>
+<p>result = subprocess.run( [sys.executable, &quot;sources/spec_tests.py&quot;, &quot;--program&quot;, &quot;./commonmark&quot;, &quot;--spec&quot;, &quot;sources/spec.txt&quot;, &quot;--pattern&quot;, &quot;Emphasis and strong emphasis&quot;, &quot;--number&quot;, &quot;371&quot;], capture_output=True, text=True, ) print(result.stdout) print(result.stderr, file=sys.stderr) assert result.returncode == 0 === END AC em-ex371 ===</p>
+<p>=== AC em-ex375 ===<br>Intent: Underscore emphasis nested within underscore emphasis (spec example 375).<br>Suite: scoped<br>Probe: --dump-tests<br>Probe Count: json<br>Cite: sources/spec.txt:6562-6566</p>
+<p>import subprocess import sys</p>
+<p>result = subprocess.run( [sys.executable, &quot;sources/spec_tests.py&quot;, &quot;--program&quot;, &quot;./commonmark&quot;, &quot;--spec&quot;, &quot;sources/spec.txt&quot;, &quot;--pattern&quot;, &quot;Emphasis and strong emphasis&quot;, &quot;--number&quot;, &quot;375&quot;], capture_output=True, text=True, ) print(result.stdout) print(result.stderr, file=sys.stderr) assert result.returncode == 0 === END AC em-ex375 ===</p>
+<p>=== AC em-ex378 ===<br>Intent: Underscores inside an underscore-delimited span stay literal (spec example 378).<br>Suite: scoped<br>Probe: --dump-tests<br>Probe Count: json<br>Cite: sources/spec.txt:6585-6589</p>
+<p>import subprocess import sys</p>
+<p>result = subprocess.run( [sys.executable, &quot;sources/spec_tests.py&quot;, &quot;--program&quot;, &quot;./commonmark&quot;, &quot;--spec&quot;, &quot;sources/spec.txt&quot;, &quot;--pattern&quot;, &quot;Emphasis and strong emphasis&quot;, &quot;--number&quot;, &quot;378&quot;], capture_output=True, text=True, ) print(result.stdout) print(result.stderr, file=sys.stderr) assert result.returncode == 0 === END AC em-ex378 ===</p>
+<p>=== AC em-ex380 ===<br>Intent: Basic strong emphasis with double asterisks (spec example 380).<br>Suite: scoped<br>Probe: --dump-tests<br>Probe Count: json<br>Cite: sources/spec.txt:6605-6609</p>
+<p>import subprocess import sys</p>
+<p>result = subprocess.run( [sys.executable, &quot;sources/spec_tests.py&quot;, &quot;--program&quot;, &quot;./commonmark&quot;, &quot;--spec&quot;, &quot;sources/spec.txt&quot;, &quot;--pattern&quot;, &quot;Emphasis and strong emphasis&quot;, &quot;--number&quot;, &quot;380&quot;], capture_output=True, text=True, ) print(result.stdout) print(result.stderr, file=sys.stderr) assert result.returncode == 0 === END AC em-ex380 ===</p>
+<p>=== AC em-ex391 ===<br>Intent: Nested strong emphasis with double underscores around punctuation (spec example 391).<br>Suite: scoped<br>Probe: --dump-tests<br>Probe Count: json<br>Cite: sources/spec.txt:6704-6708</p>
+<p>import subprocess import sys</p>
+<p>result = subprocess.run( [sys.executable, &quot;sources/spec_tests.py&quot;, &quot;--program&quot;, &quot;./commonmark&quot;, &quot;--spec&quot;, &quot;sources/spec.txt&quot;, &quot;--pattern&quot;, &quot;Emphasis and strong emphasis&quot;, &quot;--number&quot;, &quot;391&quot;], capture_output=True, text=True, ) print(result.stdout) print(result.stderr, file=sys.stderr) assert result.returncode == 0 === END AC em-ex391 ===</p>
+<p>=== AC em-ex404 ===<br>Intent: Strong emphasis with intraword double underscores inside the span (spec example 404).<br>Suite: scoped<br>Probe: --dump-tests<br>Probe Count: json<br>Cite: sources/spec.txt:6831-6835</p>
+<p>import subprocess import sys</p>
+<p>result = subprocess.run( [sys.executable, &quot;sources/spec_tests.py&quot;, &quot;--program&quot;, &quot;./commonmark&quot;, &quot;--spec&quot;, &quot;sources/spec.txt&quot;, &quot;--pattern&quot;, &quot;Emphasis and strong emphasis&quot;, &quot;--number&quot;, &quot;404&quot;], capture_output=True, text=True, ) print(result.stdout) print(result.stderr, file=sys.stderr) assert result.returncode == 0 === END AC em-ex404 ===</p>
+<p>=== AC em-ex407 ===<br>Intent: Emphasis may span a line ending (spec example 407).<br>Suite: scoped<br>Probe: --dump-tests<br>Probe Count: json<br>Cite: sources/spec.txt:6861-6867</p>
+<p>import subprocess import sys</p>
+<p>result = subprocess.run( [sys.executable, &quot;sources/spec_tests.py&quot;, &quot;--program&quot;, &quot;./commonmark&quot;, &quot;--spec&quot;, &quot;sources/spec.txt&quot;, &quot;--pattern&quot;, &quot;Emphasis and strong emphasis&quot;, &quot;--number&quot;, &quot;407&quot;], capture_output=True, text=True, ) print(result.stdout) print(result.stderr, file=sys.stderr) assert result.returncode == 0 === END AC em-ex407 ===</p>
+<p>=== AC em-ex411 ===<br>Intent: Emphasis nested directly within emphasis using the same delimiter (spec example 411).<br>Suite: scoped<br>Probe: --dump-tests<br>Probe Count: json<br>Cite: sources/spec.txt:6894-6898</p>
+<p>import subprocess import sys</p>
+<p>result = subprocess.run( [sys.executable, &quot;sources/spec_tests.py&quot;, &quot;--program&quot;, &quot;./commonmark&quot;, &quot;--spec&quot;, &quot;sources/spec.txt&quot;, &quot;--pattern&quot;, &quot;Emphasis and strong emphasis&quot;, &quot;--number&quot;, &quot;411&quot;], capture_output=True, text=True, ) print(result.stdout) print(result.stderr, file=sys.stderr) assert result.returncode == 0 === END AC em-ex411 ===</p>
+<p>=== AC em-ex413 ===<br>Intent: Strong emphasis inside emphasis with no interior whitespace (spec example 413).<br>Suite: scoped<br>Probe: --dump-tests<br>Probe Count: json<br>Cite: sources/spec.txt:6907-6911</p>
+<p>import subprocess import sys</p>
+<p>result = subprocess.run( [sys.executable, &quot;sources/spec_tests.py&quot;, &quot;--program&quot;, &quot;./commonmark&quot;, &quot;--spec&quot;, &quot;sources/spec.txt&quot;, &quot;--pattern&quot;, &quot;Emphasis and strong emphasis&quot;, &quot;--number&quot;, &quot;413&quot;], capture_output=True, text=True, ) print(result.stdout) print(result.stderr, file=sys.stderr) assert result.returncode == 0 === END AC em-ex413 ===</p>
+<p>=== AC em-ex414 ===<br>Intent: The multiple-of-3 rule prevents two consecutive emphasis sections (spec example 414).<br>Suite: scoped<br>Probe: --dump-tests<br>Probe Count: json<br>Cite: sources/spec.txt:6931-6935</p>
+<p>import subprocess import sys</p>
+<p>result = subprocess.run( [sys.executable, &quot;sources/spec_tests.py&quot;, &quot;--program&quot;, &quot;./commonmark&quot;, &quot;--spec&quot;, &quot;sources/spec.txt&quot;, &quot;--pattern&quot;, &quot;Emphasis and strong emphasis&quot;, &quot;--number&quot;, &quot;414&quot;], capture_output=True, text=True, ) print(result.stdout) print(result.stderr, file=sys.stderr) assert result.returncode == 0 === END AC em-ex414 ===</p>
+<p>=== AC em-ex419 ===<br>Intent: Long delimiter runs with leftover literal asterisks outside the nesting (spec example 419).<br>Suite: scoped<br>Probe: --dump-tests<br>Probe Count: json<br>Cite: sources/spec.txt:6975-6979</p>
+<p>import subprocess import sys</p>
+<p>result = subprocess.run( [sys.executable, &quot;sources/spec_tests.py&quot;, &quot;--program&quot;, &quot;./commonmark&quot;, &quot;--spec&quot;, &quot;sources/spec.txt&quot;, &quot;--pattern&quot;, &quot;Emphasis and strong emphasis&quot;, &quot;--number&quot;, &quot;419&quot;], capture_output=True, text=True, ) print(result.stdout) print(result.stderr, file=sys.stderr) assert result.returncode == 0 === END AC em-ex419 ===</p>
+<p>=== AC em-ex420 ===<br>Intent: Indefinite levels of mixed emphasis and strong emphasis nesting (spec example 420).<br>Suite: scoped<br>Probe: --dump-tests<br>Probe Count: json<br>Cite: sources/spec.txt:6984-6988</p>
+<p>import subprocess import sys</p>
+<p>result = subprocess.run( [sys.executable, &quot;sources/spec_tests.py&quot;, &quot;--program&quot;, &quot;./commonmark&quot;, &quot;--spec&quot;, &quot;sources/spec.txt&quot;, &quot;--pattern&quot;, &quot;Emphasis and strong emphasis&quot;, &quot;--number&quot;, &quot;420&quot;], capture_output=True, text=True, ) print(result.stdout) print(result.stderr, file=sys.stderr) assert result.returncode == 0 === END AC em-ex420 ===</p>
+<p>=== AC em-ex434 ===<br>Intent: Strong and emphasis nesting across a line ending (spec example 434).<br>Suite: scoped<br>Probe: --dump-tests<br>Probe Count: json<br>Cite: sources/spec.txt:7097-7103</p>
+<p>import subprocess import sys</p>
+<p>result = subprocess.run( [sys.executable, &quot;sources/spec_tests.py&quot;, &quot;--program&quot;, &quot;./commonmark&quot;, &quot;--spec&quot;, &quot;sources/spec.txt&quot;, &quot;--pattern&quot;, &quot;Emphasis and strong emphasis&quot;, &quot;--number&quot;, &quot;434&quot;], capture_output=True, text=True, ) print(result.stdout) print(result.stderr, file=sys.stderr) assert result.returncode == 0 === END AC em-ex434 ===</p>
+<p>=== AC em-ex439 ===<br>Intent: An escaped asterisk inside emphasis is allowed at the span edge (spec example 439).<br>Suite: scoped<br>Probe: --dump-tests<br>Probe Count: json<br>Cite: sources/spec.txt:7139-7143</p>
+<p>import subprocess import sys</p>
+<p>result = subprocess.run( [sys.executable, &quot;sources/spec_tests.py&quot;, &quot;--program&quot;, &quot;./commonmark&quot;, &quot;--spec&quot;, &quot;sources/spec.txt&quot;, &quot;--pattern&quot;, &quot;Emphasis and strong emphasis&quot;, &quot;--number&quot;, &quot;439&quot;], capture_output=True, text=True, ) print(result.stdout) print(result.stderr, file=sys.stderr) assert result.returncode == 0 === END AC em-ex439 ===</p>
+<p>=== AC em-ex444 ===<br>Intent: Unmatched excess opening asterisks appear outside the emphasis (spec example 444).<br>Suite: scoped<br>Probe: --dump-tests<br>Probe Count: json<br>Cite: sources/spec.txt:7178-7182</p>
+<p>import subprocess import sys</p>
+<p>result = subprocess.run( [sys.executable, &quot;sources/spec_tests.py&quot;, &quot;--program&quot;, &quot;./commonmark&quot;, &quot;--spec&quot;, &quot;sources/spec.txt&quot;, &quot;--pattern&quot;, &quot;Emphasis and strong emphasis&quot;, &quot;--number&quot;, &quot;444&quot;], capture_output=True, text=True, ) print(result.stdout) print(result.stderr, file=sys.stderr) assert result.returncode == 0 === END AC em-ex444 ===</p>
+<p>=== AC em-ex447 ===<br>Intent: Four opening asterisks and one closer leave three literal asterisks outside (spec example 447).<br>Suite: scoped<br>Probe: --dump-tests<br>Probe Count: json<br>Cite: sources/spec.txt:7199-7203</p>
+<p>import subprocess import sys</p>
+<p>result = subprocess.run( [sys.executable, &quot;sources/spec_tests.py&quot;, &quot;--program&quot;, &quot;./commonmark&quot;, &quot;--spec&quot;, &quot;sources/spec.txt&quot;, &quot;--pattern&quot;, &quot;Emphasis and strong emphasis&quot;, &quot;--number&quot;, &quot;447&quot;], capture_output=True, text=True, ) print(result.stdout) print(result.stderr, file=sys.stderr) assert result.returncode == 0 === END AC em-ex447 ===</p>
+<p>=== AC em-ex456 ===<br>Intent: Unmatched excess underscores appear outside the emphasis (spec example 456).<br>Suite: scoped<br>Probe: --dump-tests<br>Probe Count: json<br>Cite: sources/spec.txt:7265-7269</p>
+<p>import subprocess import sys</p>
+<p>result = subprocess.run( [sys.executable, &quot;sources/spec_tests.py&quot;, &quot;--program&quot;, &quot;./commonmark&quot;, &quot;--spec&quot;, &quot;sources/spec.txt&quot;, &quot;--pattern&quot;, &quot;Emphasis and strong emphasis&quot;, &quot;--number&quot;, &quot;456&quot;], capture_output=True, text=True, ) print(result.stdout) print(result.stderr, file=sys.stderr) assert result.returncode == 0 === END AC em-ex456 ===</p>
+<p>=== AC em-ex458 ===<br>Intent: Three opening underscores and a double closer leave one literal underscore (spec example 458).<br>Suite: scoped<br>Probe: --dump-tests<br>Probe Count: json<br>Cite: sources/spec.txt:7283-7287</p>
+<p>import subprocess import sys</p>
+<p>result = subprocess.run( [sys.executable, &quot;sources/spec_tests.py&quot;, &quot;--program&quot;, &quot;./commonmark&quot;, &quot;--spec&quot;, &quot;sources/spec.txt&quot;, &quot;--pattern&quot;, &quot;Emphasis and strong emphasis&quot;, &quot;--number&quot;, &quot;458&quot;], capture_output=True, text=True, ) print(result.stdout) print(result.stderr, file=sys.stderr) assert result.returncode == 0 === END AC em-ex458 ===</p>
+<p>=== AC em-ex463 ===<br>Intent: Emphasis directly inside emphasis requires different delimiters (spec example 463).<br>Suite: scoped<br>Probe: --dump-tests<br>Probe Count: json<br>Cite: sources/spec.txt:7321-7325</p>
+<p>import subprocess import sys</p>
+<p>result = subprocess.run( [sys.executable, &quot;sources/spec_tests.py&quot;, &quot;--program&quot;, &quot;./commonmark&quot;, &quot;--spec&quot;, &quot;sources/spec.txt&quot;, &quot;--pattern&quot;, &quot;Emphasis and strong emphasis&quot;, &quot;--number&quot;, &quot;463&quot;], capture_output=True, text=True, ) print(result.stdout) print(result.stderr, file=sys.stderr) assert result.returncode == 0 === END AC em-ex463 ===</p>
+<p>=== AC em-ex469 ===<br>Intent: Triple asterisks produce emphasis wrapping strong emphasis (spec example 469).<br>Suite: scoped<br>Probe: --dump-tests<br>Probe Count: json<br>Cite: sources/spec.txt:7372-7376</p>
+<p>import subprocess import sys</p>
+<p>result = subprocess.run( [sys.executable, &quot;sources/spec_tests.py&quot;, &quot;--program&quot;, &quot;./commonmark&quot;, &quot;--spec&quot;, &quot;sources/spec.txt&quot;, &quot;--pattern&quot;, &quot;Emphasis and strong emphasis&quot;, &quot;--number&quot;, &quot;469&quot;], capture_output=True, text=True, ) print(result.stdout) print(result.stderr, file=sys.stderr) assert result.returncode == 0 === END AC em-ex469 ===</p>
+<p>=== AC em-ex471 ===<br>Intent: When two spans overlap, the first takes precedence (spec example 471).<br>Suite: scoped<br>Probe: --dump-tests<br>Probe Count: json<br>Cite: sources/spec.txt:7388-7392</p>
+<p>import subprocess import sys</p>
+<p>result = subprocess.run( [sys.executable, &quot;sources/spec_tests.py&quot;, &quot;--program&quot;, &quot;./commonmark&quot;, &quot;--spec&quot;, &quot;sources/spec.txt&quot;, &quot;--pattern&quot;, &quot;Emphasis and strong emphasis&quot;, &quot;--number&quot;, &quot;471&quot;], capture_output=True, text=True, ) print(result.stdout) print(result.stderr, file=sys.stderr) assert result.returncode == 0 === END AC em-ex471 ===</p>
+<p>=== AC em-ex472 ===<br>Intent: Overlapping strong and emphasis spans resolve to the first one (spec example 472).<br>Suite: scoped<br>Probe: --dump-tests<br>Probe Count: json<br>Cite: sources/spec.txt:7395-7399</p>
+<p>import subprocess import sys</p>
+<p>result = subprocess.run( [sys.executable, &quot;sources/spec_tests.py&quot;, &quot;--program&quot;, &quot;./commonmark&quot;, &quot;--spec&quot;, &quot;sources/spec.txt&quot;, &quot;--pattern&quot;, &quot;Emphasis and strong emphasis&quot;, &quot;--number&quot;, &quot;472&quot;], capture_output=True, text=True, ) print(result.stdout) print(result.stderr, file=sys.stderr) assert result.returncode == 0 === END AC em-ex472 ===</p>
+<p>=== AC em-ex473 ===<br>Intent: With two spans sharing a closer, the shorter one that opens later wins (spec example 473).<br>Suite: scoped<br>Probe: --dump-tests<br>Probe Count: json<br>Cite: sources/spec.txt:7404-7408</p>
+<p>import subprocess import sys</p>
+<p>result = subprocess.run( [sys.executable, &quot;sources/spec_tests.py&quot;, &quot;--program&quot;, &quot;./commonmark&quot;, &quot;--spec&quot;, &quot;sources/spec.txt&quot;, &quot;--pattern&quot;, &quot;Emphasis and strong emphasis&quot;, &quot;--number&quot;, &quot;473&quot;], capture_output=True, text=True, ) print(result.stdout) print(result.stderr, file=sys.stderr) assert result.returncode == 0 === END AC em-ex473 ===</p>
+<p>=== AC em-ex477 ===<br>Intent: Raw HTML binds more tightly than emphasis, so an asterisk in an attribute value is not a delimiter (spec example 477).<br>Suite: scoped<br>Probe: --dump-tests<br>Probe Count: json<br>Cite: sources/spec.txt:7434-7438</p>
+<p>import subprocess import sys</p>
+<p>result = subprocess.run( [sys.executable, &quot;sources/spec_tests.py&quot;, &quot;--program&quot;, &quot;./commonmark&quot;, &quot;--spec&quot;, &quot;sources/spec.txt&quot;, &quot;--pattern&quot;, &quot;Emphasis and strong emphasis&quot;, &quot;--number&quot;, &quot;477&quot;], capture_output=True, text=True, ) print(result.stdout) print(result.stderr, file=sys.stderr) assert result.returncode == 0 === END AC em-ex477 ===</p>
+<p>=== AC em-ex480 ===<br>Intent: A code span binds more tightly than emphasis, so an asterisk inside it is not a delimiter (spec example 480).<br>Suite: scoped<br>Probe: --dump-tests<br>Probe Count: json<br>Cite: sources/spec.txt:7455-7459</p>
+<p>import subprocess import sys</p>
+<p>result = subprocess.run( [sys.executable, &quot;sources/spec_tests.py&quot;, &quot;--program&quot;, &quot;./commonmark&quot;, &quot;--spec&quot;, &quot;sources/spec.txt&quot;, &quot;--pattern&quot;, &quot;Emphasis and strong emphasis&quot;, &quot;--number&quot;, &quot;480&quot;], capture_output=True, text=True, ) print(result.stdout) print(result.stderr, file=sys.stderr) assert result.returncode == 0 === END AC em-ex480 ===</p>
+<p>=== AC em-ex482 ===<br>Intent: An autolink binds more tightly than emphasis, so asterisks inside its URI are not delimiters (spec example 482).<br>Suite: scoped<br>Probe: --dump-tests<br>Probe Count: json<br>Cite: sources/spec.txt:7469-7473</p>
+<p>import subprocess import sys</p>
+<p>result = subprocess.run( [sys.executable, &quot;sources/spec_tests.py&quot;, &quot;--program&quot;, &quot;./commonmark&quot;, &quot;--spec&quot;, &quot;sources/spec.txt&quot;, &quot;--pattern&quot;, &quot;Emphasis and strong emphasis&quot;, &quot;--number&quot;, &quot;482&quot;], capture_output=True, text=True, ) print(result.stdout) print(result.stderr, file=sys.stderr) assert result.returncode == 0 === END AC em-ex482 ===</p>
+<h2>User Acceptance</h2>
+<ul><li>None.</li></ul>
+<h2>Guardrails</h2>
+<ul><li>Never use a public Markdown implementation.</li><li>Follow the Appendix &quot;process emphasis&quot; algorithm directly; do not substitute a regex-based approach.</li><li>Do not special-case spec examples or edit the supplied runner assets under <code>sources/</code>.</li><li>Do not require link or image capabilities in this story; examples that contain links are gated by the later integration story.</li></ul></article>
+</main>
+</body>
+</html>

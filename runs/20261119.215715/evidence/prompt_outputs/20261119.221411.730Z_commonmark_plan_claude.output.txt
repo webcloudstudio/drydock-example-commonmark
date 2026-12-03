@@ -1,0 +1,1278 @@
+=== BEGIN ARTIFACT FEATURE-InlineLinks.md ===
+# FEATURE: Inline Links
+
+| Field       | Value |
+|-------------|-------|
+| Version     | 20261119 V1 |
+| Description | Inline links `[text](destination "title")` and the appendix look-for-link-or-image procedure that resolves `]`. |
+| Phase       | 2 |
+
+## Purpose
+
+Implements the `look_for_link` procedure from the specification appendix ("look for link or image") and the inline-link form `[text](dest "title")`, so the executable `./commonmark` renders `<a href title>` elements from inline links. Delivers capabilities `look_for_link` and `inline.inline_link`.
+
+## Behavior
+
+- A `[` is pushed on the delimiter stack as a text node plus a stack entry (type `[`, active).
+- On `]`, look backwards on the stack for the nearest `[` or `![` opener:
+  - none found: emit literal `]`;
+  - found but inactive: remove it from the stack and emit literal `]`;
+  - found and active: parse ahead for the inline form. Reference forms are added by the Reference Links story through this same procedure.
+- Inline form: `(`, optional spaces/tabs/at most one line ending, optional link destination, optional link title (separated from the destination by whitespace when both exist), optional whitespace, `)`. Destination and title parsing use the shared `linkparse` module (angle-bracket destinations, balanced unescaped parentheses, titles in `"..."`, `'...'` or `(...)`, backslash escapes and entity references decoded).
+- On success: build a link node whose children are the inlines after the opener, run process emphasis with that opener as `stack_bottom`, remove the opener, and set every earlier `[` opener inactive so links never nest. An opener that was `![` does not deactivate earlier openers (image handling belongs to the Images story).
+- On failure: remove the opener and emit literal `]`.
+- No whitespace is allowed between `]` and `(`.
+- Rendering: `href` is percent-encoded per the reference renderer (non-ASCII and unsafe characters encoded, existing `%XX` sequences and URL-reserved characters preserved), then HTML-escaped; `title` is HTML-escaped. A title attribute is omitted when no title is present.
+
+## Interfaces
+
+- `look_for_link`: inline-parser procedure invoked on `]`.
+- `inline.inline_link`: link node production for the inline form.
+
+## Programmatic Acceptance
+
+This story gates the inline-link examples it can pass with the capabilities declared before it. The complete `Links` section mixes in images (examples 519 and 522) and is run in full by the inline integration story.
+
+=== AC inl006-ex484 ===
+Intent: A basic inline link with a destination and a double-quoted title renders as an anchor with href and title.
+Suite: scoped
+Cite: sources/spec.txt:7564-7568
+Probe: --dump-tests
+Probe Count: json
+
+import os
+import subprocess
+import sys
+
+result = subprocess.run(
+    [sys.executable, "sources/spec_tests.py", "--program", os.path.abspath("commonmark"), "--spec", "sources/spec.txt", "--pattern", "^Links$", "--number", "484"],
+    capture_output=True, text=True,
+)
+print(result.stdout)
+print(result.stderr, file=sys.stderr)
+assert result.returncode == 0
+=== END AC inl006-ex484 ===
+
+=== AC inl006-ex490 ===
+Intent: A destination containing a bare space is not a link, but the same destination in angle brackets is handled by the following example.
+Suite: scoped
+Cite: sources/spec.txt:7610-7614
+Probe: --dump-tests
+Probe Count: json
+
+import os
+import subprocess
+import sys
+
+result = subprocess.run(
+    [sys.executable, "sources/spec_tests.py", "--program", os.path.abspath("commonmark"), "--spec", "sources/spec.txt", "--pattern", "^Links$", "--number", "490"],
+    capture_output=True, text=True,
+)
+print(result.stdout)
+print(result.stderr, file=sys.stderr)
+assert result.returncode == 0
+=== END AC inl006-ex490 ===
+
+=== AC inl006-ex494 ===
+Intent: A destination in angle brackets may contain a closing parenthesis.
+Suite: scoped
+Cite: sources/spec.txt:7644-7648
+Probe: --dump-tests
+Probe Count: json
+
+import os
+import subprocess
+import sys
+
+result = subprocess.run(
+    [sys.executable, "sources/spec_tests.py", "--program", os.path.abspath("commonmark"), "--spec", "sources/spec.txt", "--pattern", "^Links$", "--number", "494"],
+    capture_output=True, text=True,
+)
+print(result.stdout)
+print(result.stderr, file=sys.stderr)
+assert result.returncode == 0
+=== END AC inl006-ex494 ===
+
+=== AC inl006-ex497 ===
+Intent: Backslash-escaped parentheses are accepted inside a bare destination.
+Suite: scoped
+Cite: sources/spec.txt:7673-7677
+Probe: --dump-tests
+Probe Count: json
+
+import os
+import subprocess
+import sys
+
+result = subprocess.run(
+    [sys.executable, "sources/spec_tests.py", "--program", os.path.abspath("commonmark"), "--spec", "sources/spec.txt", "--pattern", "^Links$", "--number", "497"],
+    capture_output=True, text=True,
+)
+print(result.stdout)
+print(result.stderr, file=sys.stderr)
+assert result.returncode == 0
+=== END AC inl006-ex497 ===
+
+=== AC inl006-ex507 ===
+Intent: Titles may be delimited by double quotes, single quotes, or parentheses.
+Suite: scoped
+Cite: sources/spec.txt:7776-7784
+Probe: --dump-tests
+Probe Count: json
+
+import os
+import subprocess
+import sys
+
+result = subprocess.run(
+    [sys.executable, "sources/spec_tests.py", "--program", os.path.abspath("commonmark"), "--spec", "sources/spec.txt", "--pattern", "^Links$", "--number", "507"],
+    capture_output=True, text=True,
+)
+print(result.stdout)
+print(result.stderr, file=sys.stderr)
+assert result.returncode == 0
+=== END AC inl006-ex507 ===
+
+=== AC inl006-ex512 ===
+Intent: Spaces, tabs and one line ending are permitted around the destination and title.
+Suite: scoped
+Cite: sources/spec.txt:7844-7849
+Probe: --dump-tests
+Probe Count: json
+
+import os
+import subprocess
+import sys
+
+result = subprocess.run(
+    [sys.executable, "sources/spec_tests.py", "--program", os.path.abspath("commonmark"), "--spec", "sources/spec.txt", "--pattern", "^Links$", "--number", "512"],
+    capture_output=True, text=True,
+)
+print(result.stdout)
+print(result.stderr, file=sys.stderr)
+assert result.returncode == 0
+=== END AC inl006-ex512 ===
+
+=== AC inl006-ex517 ===
+Intent: A backslash-escaped bracket inside link text does not unbalance the link text.
+Suite: scoped
+Cite: sources/spec.txt:7886-7890
+Probe: --dump-tests
+Probe Count: json
+
+import os
+import subprocess
+import sys
+
+result = subprocess.run(
+    [sys.executable, "sources/spec_tests.py", "--program", os.path.abspath("commonmark"), "--spec", "sources/spec.txt", "--pattern", "^Links$", "--number", "517"],
+    capture_output=True, text=True,
+)
+print(result.stdout)
+print(result.stderr, file=sys.stderr)
+assert result.returncode == 0
+=== END AC inl006-ex517 ===
+
+=== AC inl006-ex520 ===
+Intent: Links cannot contain other links; the inner link wins and the outer brackets stay literal.
+Suite: scoped
+Cite: sources/spec.txt:7911-7915
+Probe: --dump-tests
+Probe Count: json
+
+import os
+import subprocess
+import sys
+
+result = subprocess.run(
+    [sys.executable, "sources/spec_tests.py", "--program", os.path.abspath("commonmark"), "--spec", "sources/spec.txt", "--pattern", "^Links$", "--number", "520"],
+    capture_output=True, text=True,
+)
+print(result.stdout)
+print(result.stderr, file=sys.stderr)
+assert result.returncode == 0
+=== END AC inl006-ex520 ===
+
+=== AC inl006-ex521 ===
+Intent: Link nesting is prevented through emphasis as well, by deactivating earlier openers after a link forms.
+Suite: scoped
+Cite: sources/spec.txt:7918-7922
+Probe: --dump-tests
+Probe Count: json
+
+import os
+import subprocess
+import sys
+
+result = subprocess.run(
+    [sys.executable, "sources/spec_tests.py", "--program", os.path.abspath("commonmark"), "--spec", "sources/spec.txt", "--pattern", "^Links$", "--number", "521"],
+    capture_output=True, text=True,
+)
+print(result.stdout)
+print(result.stderr, file=sys.stderr)
+assert result.returncode == 0
+=== END AC inl006-ex521 ===
+
+=== AC inl006-ex523 ===
+Intent: Link text grouping takes precedence over emphasis grouping when an emphasis delimiter is inside the brackets.
+Suite: scoped
+Cite: sources/spec.txt:7935-7939
+Probe: --dump-tests
+Probe Count: json
+
+import os
+import subprocess
+import sys
+
+result = subprocess.run(
+    [sys.executable, "sources/spec_tests.py", "--program", os.path.abspath("commonmark"), "--spec", "sources/spec.txt", "--pattern", "^Links$", "--number", "523"],
+    capture_output=True, text=True,
+)
+print(result.stdout)
+print(result.stderr, file=sys.stderr)
+assert result.returncode == 0
+=== END AC inl006-ex523 ===
+
+=== AC inl006-ex524 ===
+Intent: An emphasis opener inside link text pairs with nothing outside the link, and the destination keeps its literal asterisk.
+Suite: scoped
+Cite: sources/spec.txt:7942-7946
+Probe: --dump-tests
+Probe Count: json
+
+import os
+import subprocess
+import sys
+
+result = subprocess.run(
+    [sys.executable, "sources/spec_tests.py", "--program", os.path.abspath("commonmark"), "--spec", "sources/spec.txt", "--pattern", "^Links$", "--number", "524"],
+    capture_output=True, text=True,
+)
+print(result.stdout)
+print(result.stderr, file=sys.stderr)
+assert result.returncode == 0
+=== END AC inl006-ex524 ===
+
+=== AC inl006-ex527 ===
+Intent: A code span binds more tightly than link brackets, so a link-looking sequence inside backticks stays code.
+Suite: scoped
+Cite: sources/spec.txt:7969-7973
+Probe: --dump-tests
+Probe Count: json
+
+import os
+import subprocess
+import sys
+
+result = subprocess.run(
+    [sys.executable, "sources/spec_tests.py", "--program", os.path.abspath("commonmark"), "--spec", "sources/spec.txt", "--pattern", "^Links$", "--number", "527"],
+    capture_output=True, text=True,
+)
+print(result.stdout)
+print(result.stderr, file=sys.stderr)
+assert result.returncode == 0
+=== END AC inl006-ex527 ===
+
+## User Acceptance
+
+- None.
+
+## Guardrails
+
+- Follow the appendix look-for-link-or-image algorithm directly; do not use any public Markdown implementation.
+- Never edit `sources/spec_tests.py`, `sources/cmark.py`, `sources/normalize.py`, `sources/spec.txt`, or `sources/full_test.sh`.
+- Do not special-case spec examples.
+- Reference-link forms and images are out of scope here; they extend the same procedure in their own stories.
+=== END ARTIFACT ===
+=== BEGIN ARTIFACT FEATURE-ReferenceLinks.md ===
+# FEATURE: Reference Links
+
+| Field       | Value |
+|-------------|-------|
+| Version     | 20261119 V1 |
+| Description | Full, collapsed and shortcut reference links resolved against the link reference map. |
+| Phase       | 2 |
+
+## Purpose
+
+Extends the shared look-for-link procedure with the reference forms so `./commonmark` renders `[text][label]`, `[text][]` and `[text]` as links when a matching link reference definition exists. Delivers `inline.reference_link`.
+
+## Behavior
+
+- After the inline form fails for an active `[` opener, try, in order:
+  1. Full reference: `]` immediately followed by a link label `[label]` (no whitespace between).
+  2. Collapsed reference: `]` immediately followed by `[]`; the link text itself is the label.
+  3. Shortcut reference: no following label; the link text is the label.
+- A link label starts with `[`, ends at the first unescaped `]`, has at least one non-whitespace character, at most 999 characters, and no unescaped brackets inside.
+- Matching uses the normalized label: strip brackets, Unicode case fold, trim, collapse internal runs of spaces, tabs and line endings to one space. Matching is on raw label text, never on parsed inlines. The first definition in document order wins (the reference map keeps first definitions).
+- A full reference whose label is not defined is not a link; the shortcut form for the first bracket pair is not tried when a label (`[bar]`) follows, per the spec examples; the second bracket pair may itself be a shortcut link.
+- Link text rules equal the inline-link rules, including that links never nest.
+- Inline links take precedence over reference interpretations.
+- The reference map and `linkparse` are supplied by the link reference definitions story.
+
+## Interfaces
+
+- `inline.reference_link`: link node production for full, collapsed and shortcut forms.
+
+## Programmatic Acceptance
+
+The complete `Links` section is run by the inline integration story. This story gates the reference-link examples that require only capabilities declared before it (the image-containing example 533 is gated later).
+
+=== AC inl007-ex529 ===
+Intent: A full reference link resolves its label against a definition and takes the definition's destination and title.
+Suite: scoped
+Cite: sources/spec.txt:8014-8020
+Probe: --dump-tests
+Probe Count: json
+
+import os
+import subprocess
+import sys
+
+result = subprocess.run(
+    [sys.executable, "sources/spec_tests.py", "--program", os.path.abspath("commonmark"), "--spec", "sources/spec.txt", "--pattern", "^Links$", "--number", "529"],
+    capture_output=True, text=True,
+)
+print(result.stdout)
+print(result.stderr, file=sys.stderr)
+assert result.returncode == 0
+=== END AC inl007-ex529 ===
+
+=== AC inl007-ex541 ===
+Intent: Label matching is case-insensitive for full references.
+Suite: scoped
+Cite: sources/spec.txt:8143-8149
+Probe: --dump-tests
+Probe Count: json
+
+import os
+import subprocess
+import sys
+
+result = subprocess.run(
+    [sys.executable, "sources/spec_tests.py", "--program", os.path.abspath("commonmark"), "--spec", "sources/spec.txt", "--pattern", "^Links$", "--number", "541"],
+    capture_output=True, text=True,
+)
+print(result.stdout)
+print(result.stderr, file=sys.stderr)
+assert result.returncode == 0
+=== END AC inl007-ex541 ===
+
+=== AC inl007-ex543 ===
+Intent: Consecutive internal whitespace and line endings in labels collapse to a single space for matching.
+Suite: scoped
+Cite: sources/spec.txt:8166-8173
+Probe: --dump-tests
+Probe Count: json
+
+import os
+import subprocess
+import sys
+
+result = subprocess.run(
+    [sys.executable, "sources/spec_tests.py", "--program", os.path.abspath("commonmark"), "--spec", "sources/spec.txt", "--pattern", "^Links$", "--number", "543"],
+    capture_output=True, text=True,
+)
+print(result.stdout)
+print(result.stderr, file=sys.stderr)
+assert result.returncode == 0
+=== END AC inl007-ex543 ===
+
+=== AC inl007-ex544 ===
+Intent: A space between the link text and the link label prevents a full reference, leaving the first bracket pair literal.
+Suite: scoped
+Cite: sources/spec.txt:8179-8185
+Probe: --dump-tests
+Probe Count: json
+
+import os
+import subprocess
+import sys
+
+result = subprocess.run(
+    [sys.executable, "sources/spec_tests.py", "--program", os.path.abspath("commonmark"), "--spec", "sources/spec.txt", "--pattern", "^Links$", "--number", "544"],
+    capture_output=True, text=True,
+)
+print(result.stdout)
+print(result.stderr, file=sys.stderr)
+assert result.returncode == 0
+=== END AC inl007-ex544 ===
+
+=== AC inl007-ex545 ===
+Intent: A line ending between the link text and the link label also prevents a full reference.
+Suite: scoped
+Cite: sources/spec.txt:8188-8196
+Probe: --dump-tests
+Probe Count: json
+
+import os
+import subprocess
+import sys
+
+result = subprocess.run(
+    [sys.executable, "sources/spec_tests.py", "--program", os.path.abspath("commonmark"), "--spec", "sources/spec.txt", "--pattern", "^Links$", "--number", "545"],
+    capture_output=True, text=True,
+)
+print(result.stdout)
+print(result.stderr, file=sys.stderr)
+assert result.returncode == 0
+=== END AC inl007-ex545 ===
+
+=== AC inl007-ex555 ===
+Intent: A collapsed reference link uses its own text as the label.
+Suite: scoped
+Cite: sources/spec.txt:8342-8348
+Probe: --dump-tests
+Probe Count: json
+
+import os
+import subprocess
+import sys
+
+result = subprocess.run(
+    [sys.executable, "sources/spec_tests.py", "--program", os.path.abspath("commonmark"), "--spec", "sources/spec.txt", "--pattern", "^Links$", "--number", "555"],
+    capture_output=True, text=True,
+)
+print(result.stdout)
+print(result.stderr, file=sys.stderr)
+assert result.returncode == 0
+=== END AC inl007-ex555 ===
+
+=== AC inl007-ex559 ===
+Intent: A shortcut reference link resolves from a bare bracketed label.
+Suite: scoped
+Cite: sources/spec.txt:8395-8401
+Probe: --dump-tests
+Probe Count: json
+
+import os
+import subprocess
+import sys
+
+result = subprocess.run(
+    [sys.executable, "sources/spec_tests.py", "--program", os.path.abspath("commonmark"), "--spec", "sources/spec.txt", "--pattern", "^Links$", "--number", "559"],
+    capture_output=True, text=True,
+)
+print(result.stdout)
+print(result.stderr, file=sys.stderr)
+assert result.returncode == 0
+=== END AC inl007-ex559 ===
+
+=== AC inl007-ex567 ===
+Intent: A full reference takes precedence over a shortcut reference when both labels are defined.
+Suite: scoped
+Cite: sources/spec.txt:8480-8487
+Probe: --dump-tests
+Probe Count: json
+
+import os
+import subprocess
+import sys
+
+result = subprocess.run(
+    [sys.executable, "sources/spec_tests.py", "--program", os.path.abspath("commonmark"), "--spec", "sources/spec.txt", "--pattern", "^Links$", "--number", "567"],
+    capture_output=True, text=True,
+)
+print(result.stdout)
+print(result.stderr, file=sys.stderr)
+assert result.returncode == 0
+=== END AC inl007-ex567 ===
+
+=== AC inl007-ex570 ===
+Intent: An inline link takes precedence over a reference definition; text that is not a valid inline form falls back to the shortcut reference.
+Suite: scoped
+Cite: sources/spec.txt:8507-8513
+Probe: --dump-tests
+Probe Count: json
+
+import os
+import subprocess
+import sys
+
+result = subprocess.run(
+    [sys.executable, "sources/spec_tests.py", "--program", os.path.abspath("commonmark"), "--spec", "sources/spec.txt", "--pattern", "^Links$", "--number", "570"],
+    capture_output=True, text=True,
+)
+print(result.stdout)
+print(result.stderr, file=sys.stderr)
+assert result.returncode == 0
+=== END AC inl007-ex570 ===
+
+=== AC inl007-ex571 ===
+Intent: In a chain of bracket pairs, the second pair resolves as a reference and the first stays literal text.
+Suite: scoped
+Cite: sources/spec.txt:8518-8524
+Probe: --dump-tests
+Probe Count: json
+
+import os
+import subprocess
+import sys
+
+result = subprocess.run(
+    [sys.executable, "sources/spec_tests.py", "--program", os.path.abspath("commonmark"), "--spec", "sources/spec.txt", "--pattern", "^Links$", "--number", "571"],
+    capture_output=True, text=True,
+)
+print(result.stdout)
+print(result.stderr, file=sys.stderr)
+assert result.returncode == 0
+=== END AC inl007-ex571 ===
+
+=== AC inl007-ex572 ===
+Intent: When both the first and last bracket pairs are defined, the first resolves as a full reference and the last as a shortcut.
+Suite: scoped
+Cite: sources/spec.txt:8530-8537
+Probe: --dump-tests
+Probe Count: json
+
+import os
+import subprocess
+import sys
+
+result = subprocess.run(
+    [sys.executable, "sources/spec_tests.py", "--program", os.path.abspath("commonmark"), "--spec", "sources/spec.txt", "--pattern", "^Links$", "--number", "572"],
+    capture_output=True, text=True,
+)
+print(result.stdout)
+print(result.stderr, file=sys.stderr)
+assert result.returncode == 0
+=== END AC inl007-ex572 ===
+
+=== AC inl007-ex573 ===
+Intent: A shortcut is not formed when a label follows, even if that following label is undefined.
+Suite: scoped
+Cite: sources/spec.txt:8543-8550
+Probe: --dump-tests
+Probe Count: json
+
+import os
+import subprocess
+import sys
+
+result = subprocess.run(
+    [sys.executable, "sources/spec_tests.py", "--program", os.path.abspath("commonmark"), "--spec", "sources/spec.txt", "--pattern", "^Links$", "--number", "573"],
+    capture_output=True, text=True,
+)
+print(result.stdout)
+print(result.stderr, file=sys.stderr)
+assert result.returncode == 0
+=== END AC inl007-ex573 ===
+
+## User Acceptance
+
+- None.
+
+## Guardrails
+
+- Match labels on normalized raw text, never on parsed inlines.
+- The first definition for a label wins.
+- Never edit the supplied read-only sources; never special-case spec examples; use no public Markdown implementation.
+EOF_PLACEHOLDER_REMOVED
+=== END ARTIFACT ===
+=== BEGIN ARTIFACT FEATURE-Images.md ===
+# FEATURE: Images
+
+| Field       | Value |
+|-------------|-------|
+| Version     | 20261119 V1 |
+| Description | Image syntax `![alt](src "title")` and its reference forms, rendered as `<img>` with plain-text alt. |
+| Phase       | 2 |
+
+## Purpose
+
+Adds image handling to the shared look-for-link procedure so `./commonmark` renders inline, full, collapsed and shortcut images. Delivers `inline.image`.
+
+## Behavior
+
+- `![` is pushed on the delimiter stack as an image opener.
+- On `]`, the same look-for-link procedure resolves inline, full, collapsed and shortcut forms; a successful match produces an image node instead of a link.
+- Building an image does not deactivate earlier `[` openers, and an image description may contain links.
+- Rendering: `<img src="..." alt="..." title="..." />`. `alt` is the plain-string content of the description: emphasis and link formatting stripped, nested image and link text flattened to their text, code span content included. `src` is percent-encoded like link hrefs; `alt`, `src` and `title` are HTML-escaped. The `title` attribute is omitted when absent.
+- An empty description produces `alt=""`.
+- Link labels still cannot contain unescaped brackets, and `\!` or `!\[` produce a literal `!` or literal text as the escape rules dictate.
+
+## Interfaces
+
+- `inline.image`: image node production and its HTML rendering.
+
+## Programmatic Acceptance
+
+The complete `Images` section and the image examples inside `Links` (519, 522, 533) run in the inline integration story. This story gates a coverage set across all four forms.
+
+=== AC inl008-ex574 ===
+Intent: An inline image with a title renders as an img element with src, alt and title.
+Suite: scoped
+Cite: sources/spec.txt:8566-8570
+Probe: --dump-tests
+Probe Count: json
+
+import os
+import subprocess
+import sys
+
+result = subprocess.run(
+    [sys.executable, "sources/spec_tests.py", "--program", os.path.abspath("commonmark"), "--spec", "sources/spec.txt", "--pattern", "^Images$", "--number", "574"],
+    capture_output=True, text=True,
+)
+print(result.stdout)
+print(result.stderr, file=sys.stderr)
+assert result.returncode == 0
+=== END AC inl008-ex574 ===
+
+=== AC inl008-ex575 ===
+Intent: A shortcut image takes its alt from the plain text of a description that contains emphasis, and its title from the definition.
+Suite: scoped
+Cite: sources/spec.txt:8573-8579
+Probe: --dump-tests
+Probe Count: json
+
+import os
+import subprocess
+import sys
+
+result = subprocess.run(
+    [sys.executable, "sources/spec_tests.py", "--program", os.path.abspath("commonmark"), "--spec", "sources/spec.txt", "--pattern", "^Images$", "--number", "575"],
+    capture_output=True, text=True,
+)
+print(result.stdout)
+print(result.stderr, file=sys.stderr)
+assert result.returncode == 0
+=== END AC inl008-ex575 ===
+
+=== AC inl008-ex576 ===
+Intent: A nested image inside an image description contributes only its text to the outer alt.
+Suite: scoped
+Cite: sources/spec.txt:8582-8586
+Probe: --dump-tests
+Probe Count: json
+
+import os
+import subprocess
+import sys
+
+result = subprocess.run(
+    [sys.executable, "sources/spec_tests.py", "--program", os.path.abspath("commonmark"), "--spec", "sources/spec.txt", "--pattern", "^Images$", "--number", "576"],
+    capture_output=True, text=True,
+)
+print(result.stdout)
+print(result.stderr, file=sys.stderr)
+assert result.returncode == 0
+=== END AC inl008-ex576 ===
+
+=== AC inl008-ex577 ===
+Intent: A link inside an image description is flattened to its text in the alt attribute.
+Suite: scoped
+Cite: sources/spec.txt:8589-8593
+Probe: --dump-tests
+Probe Count: json
+
+import os
+import subprocess
+import sys
+
+result = subprocess.run(
+    [sys.executable, "sources/spec_tests.py", "--program", os.path.abspath("commonmark"), "--spec", "sources/spec.txt", "--pattern", "^Images$", "--number", "577"],
+    capture_output=True, text=True,
+)
+print(result.stdout)
+print(result.stderr, file=sys.stderr)
+assert result.returncode == 0
+=== END AC inl008-ex577 ===
+
+=== AC inl008-ex578 ===
+Intent: A collapsed reference image resolves from its own description text.
+Suite: scoped
+Cite: sources/spec.txt:8603-8609
+Probe: --dump-tests
+Probe Count: json
+
+import os
+import subprocess
+import sys
+
+result = subprocess.run(
+    [sys.executable, "sources/spec_tests.py", "--program", os.path.abspath("commonmark"), "--spec", "sources/spec.txt", "--pattern", "^Images$", "--number", "578"],
+    capture_output=True, text=True,
+)
+print(result.stdout)
+print(result.stderr, file=sys.stderr)
+assert result.returncode == 0
+=== END AC inl008-ex578 ===
+
+=== AC inl008-ex580 ===
+Intent: A plain inline image without a title omits the title attribute.
+Suite: scoped
+Cite: sources/spec.txt:8621-8625
+Probe: --dump-tests
+Probe Count: json
+
+import os
+import subprocess
+import sys
+
+result = subprocess.run(
+    [sys.executable, "sources/spec_tests.py", "--program", os.path.abspath("commonmark"), "--spec", "sources/spec.txt", "--pattern", "^Images$", "--number", "580"],
+    capture_output=True, text=True,
+)
+print(result.stdout)
+print(result.stderr, file=sys.stderr)
+assert result.returncode == 0
+=== END AC inl008-ex580 ===
+
+=== AC inl008-ex583 ===
+Intent: An image with an empty description produces an empty alt attribute.
+Suite: scoped
+Cite: sources/spec.txt:8642-8646
+Probe: --dump-tests
+Probe Count: json
+
+import os
+import subprocess
+import sys
+
+result = subprocess.run(
+    [sys.executable, "sources/spec_tests.py", "--program", os.path.abspath("commonmark"), "--spec", "sources/spec.txt", "--pattern", "^Images$", "--number", "583"],
+    capture_output=True, text=True,
+)
+print(result.stdout)
+print(result.stderr, file=sys.stderr)
+assert result.returncode == 0
+=== END AC inl008-ex583 ===
+
+=== AC inl008-ex586 ===
+Intent: A collapsed reference image with a title renders the definition's source and title.
+Suite: scoped
+Cite: sources/spec.txt:8671-8677
+Probe: --dump-tests
+Probe Count: json
+
+import os
+import subprocess
+import sys
+
+result = subprocess.run(
+    [sys.executable, "sources/spec_tests.py", "--program", os.path.abspath("commonmark"), "--spec", "sources/spec.txt", "--pattern", "^Images$", "--number", "586"],
+    capture_output=True, text=True,
+)
+print(result.stdout)
+print(result.stderr, file=sys.stderr)
+assert result.returncode == 0
+=== END AC inl008-ex586 ===
+
+=== AC inl008-ex590 ===
+Intent: A shortcut reference image resolves from a bare bracketed description.
+Suite: scoped
+Cite: sources/spec.txt:8716-8722
+Probe: --dump-tests
+Probe Count: json
+
+import os
+import subprocess
+import sys
+
+result = subprocess.run(
+    [sys.executable, "sources/spec_tests.py", "--program", os.path.abspath("commonmark"), "--spec", "sources/spec.txt", "--pattern", "^Images$", "--number", "590"],
+    capture_output=True, text=True,
+)
+print(result.stdout)
+print(result.stderr, file=sys.stderr)
+assert result.returncode == 0
+=== END AC inl008-ex590 ===
+
+=== AC inl008-ex595 ===
+Intent: An escaped exclamation mark leaves a literal bang in front of an ordinary reference link.
+Suite: scoped
+Cite: sources/spec.txt:8772-8778
+Probe: --dump-tests
+Probe Count: json
+
+import os
+import subprocess
+import sys
+
+result = subprocess.run(
+    [sys.executable, "sources/spec_tests.py", "--program", os.path.abspath("commonmark"), "--spec", "sources/spec.txt", "--pattern", "^Images$", "--number", "595"],
+    capture_output=True, text=True,
+)
+print(result.stdout)
+print(result.stderr, file=sys.stderr)
+assert result.returncode == 0
+=== END AC inl008-ex595 ===
+
+## User Acceptance
+
+- None.
+
+## Guardrails
+
+- Alt text is the plain-string content only; never render nested tags into `alt`.
+- Images must not deactivate earlier `[` openers.
+- Never edit the supplied read-only sources; never special-case spec examples; use no public Markdown implementation.
+=== END ARTIFACT ===
+=== BEGIN ARTIFACT FEATURE-HardBreaks.md ===
+# FEATURE: Hard Line Breaks
+
+| Field       | Value |
+|-------------|-------|
+| Version     | 20261119 V1 |
+| Description | Hard line breaks from two trailing spaces or a trailing backslash inside inline content. |
+| Phase       | 2 |
+
+## Purpose
+
+Renders hard line breaks as `<br />` followed by a newline, so `./commonmark` distinguishes hard from soft line breaks. Delivers `inline.hard_break`.
+
+## Behavior
+
+- A line ending preceded by two or more spaces, or by a backslash, within inline content becomes `<br />` followed by a newline; spaces at the start of the next line are dropped.
+- Not applied inside code spans (the line ending becomes a space) or inside raw HTML tags (the text is kept verbatim).
+- Not applied at the end of a paragraph or heading: trailing spaces are stripped and a final backslash stays literal.
+- A single trailing space is a soft break; the soft-break path from the inline framework is unchanged.
+- Works inside emphasis and links.
+
+## Interfaces
+
+- `inline.hard_break`: node production in the inline parser's line-ending handler.
+
+## Programmatic Acceptance
+
+Examples 641 and 642 place the break inside emphasis and are run by the inline integration story, since emphasis is not a declared dependency of this story.
+
+=== AC inl011-ex636 ===
+Intent: Two trailing spaces before a line ending produce a hard break.
+Suite: scoped
+Cite: sources/spec.txt:9251-9257
+Probe: --dump-tests
+Probe Count: json
+
+import os
+import subprocess
+import sys
+
+result = subprocess.run(
+    [sys.executable, "sources/spec_tests.py", "--program", os.path.abspath("commonmark"), "--spec", "sources/spec.txt", "--pattern", "^Hard line breaks$", "--number", "636"],
+    capture_output=True, text=True,
+)
+print(result.stdout)
+print(result.stderr, file=sys.stderr)
+assert result.returncode == 0
+=== END AC inl011-ex636 ===
+
+=== AC inl011-ex637 ===
+Intent: A trailing backslash before a line ending produces a hard break.
+Suite: scoped
+Cite: sources/spec.txt:9263-9269
+Probe: --dump-tests
+Probe Count: json
+
+import os
+import subprocess
+import sys
+
+result = subprocess.run(
+    [sys.executable, "sources/spec_tests.py", "--program", os.path.abspath("commonmark"), "--spec", "sources/spec.txt", "--pattern", "^Hard line breaks$", "--number", "637"],
+    capture_output=True, text=True,
+)
+print(result.stdout)
+print(result.stderr, file=sys.stderr)
+assert result.returncode == 0
+=== END AC inl011-ex637 ===
+
+=== AC inl011-ex638 ===
+Intent: More than two trailing spaces still produce a single hard break.
+Suite: scoped
+Cite: sources/spec.txt:9274-9280
+Probe: --dump-tests
+Probe Count: json
+
+import os
+import subprocess
+import sys
+
+result = subprocess.run(
+    [sys.executable, "sources/spec_tests.py", "--program", os.path.abspath("commonmark"), "--spec", "sources/spec.txt", "--pattern", "^Hard line breaks$", "--number", "638"],
+    capture_output=True, text=True,
+)
+print(result.stdout)
+print(result.stderr, file=sys.stderr)
+assert result.returncode == 0
+=== END AC inl011-ex638 ===
+
+=== AC inl011-ex639 ===
+Intent: Leading spaces on the line after a space-style hard break are dropped.
+Suite: scoped
+Cite: sources/spec.txt:9285-9291
+Probe: --dump-tests
+Probe Count: json
+
+import os
+import subprocess
+import sys
+
+result = subprocess.run(
+    [sys.executable, "sources/spec_tests.py", "--program", os.path.abspath("commonmark"), "--spec", "sources/spec.txt", "--pattern", "^Hard line breaks$", "--number", "639"],
+    capture_output=True, text=True,
+)
+print(result.stdout)
+print(result.stderr, file=sys.stderr)
+assert result.returncode == 0
+=== END AC inl011-ex639 ===
+
+=== AC inl011-ex640 ===
+Intent: Leading spaces on the line after a backslash-style hard break are dropped.
+Suite: scoped
+Cite: sources/spec.txt:9294-9300
+Probe: --dump-tests
+Probe Count: json
+
+import os
+import subprocess
+import sys
+
+result = subprocess.run(
+    [sys.executable, "sources/spec_tests.py", "--program", os.path.abspath("commonmark"), "--spec", "sources/spec.txt", "--pattern", "^Hard line breaks$", "--number", "640"],
+    capture_output=True, text=True,
+)
+print(result.stdout)
+print(result.stderr, file=sys.stderr)
+assert result.returncode == 0
+=== END AC inl011-ex640 ===
+
+=== AC inl011-ex643 ===
+Intent: A line ending with trailing spaces inside a code span is treated as a space, not a hard break.
+Suite: scoped
+Cite: sources/spec.txt:9326-9331
+Probe: --dump-tests
+Probe Count: json
+
+import os
+import subprocess
+import sys
+
+result = subprocess.run(
+    [sys.executable, "sources/spec_tests.py", "--program", os.path.abspath("commonmark"), "--spec", "sources/spec.txt", "--pattern", "^Hard line breaks$", "--number", "643"],
+    capture_output=True, text=True,
+)
+print(result.stdout)
+print(result.stderr, file=sys.stderr)
+assert result.returncode == 0
+=== END AC inl011-ex643 ===
+
+=== AC inl011-ex644 ===
+Intent: A trailing backslash inside a code span stays literal and does not break the line.
+Suite: scoped
+Cite: sources/spec.txt:9334-9339
+Probe: --dump-tests
+Probe Count: json
+
+import os
+import subprocess
+import sys
+
+result = subprocess.run(
+    [sys.executable, "sources/spec_tests.py", "--program", os.path.abspath("commonmark"), "--spec", "sources/spec.txt", "--pattern", "^Hard line breaks$", "--number", "644"],
+    capture_output=True, text=True,
+)
+print(result.stdout)
+print(result.stderr, file=sys.stderr)
+assert result.returncode == 0
+=== END AC inl011-ex644 ===
+
+=== AC inl011-ex645 ===
+Intent: Trailing spaces inside a raw HTML tag spanning two lines do not create a hard break.
+Suite: scoped
+Cite: sources/spec.txt:9344-9350
+Probe: --dump-tests
+Probe Count: json
+
+import os
+import subprocess
+import sys
+
+result = subprocess.run(
+    [sys.executable, "sources/spec_tests.py", "--program", os.path.abspath("commonmark"), "--spec", "sources/spec.txt", "--pattern", "^Hard line breaks$", "--number", "645"],
+    capture_output=True, text=True,
+)
+print(result.stdout)
+print(result.stderr, file=sys.stderr)
+assert result.returncode == 0
+=== END AC inl011-ex645 ===
+
+=== AC inl011-ex646 ===
+Intent: A backslash inside a raw HTML tag spanning two lines is kept verbatim and does not create a hard break.
+Suite: scoped
+Cite: sources/spec.txt:9353-9359
+Probe: --dump-tests
+Probe Count: json
+
+import os
+import subprocess
+import sys
+
+result = subprocess.run(
+    [sys.executable, "sources/spec_tests.py", "--program", os.path.abspath("commonmark"), "--spec", "sources/spec.txt", "--pattern", "^Hard line breaks$", "--number", "646"],
+    capture_output=True, text=True,
+)
+print(result.stdout)
+print(result.stderr, file=sys.stderr)
+assert result.returncode == 0
+=== END AC inl011-ex646 ===
+
+=== AC inl011-ex647 ===
+Intent: A backslash at the very end of a paragraph stays a literal backslash.
+Suite: scoped
+Cite: sources/spec.txt:9366-9370
+Probe: --dump-tests
+Probe Count: json
+
+import os
+import subprocess
+import sys
+
+result = subprocess.run(
+    [sys.executable, "sources/spec_tests.py", "--program", os.path.abspath("commonmark"), "--spec", "sources/spec.txt", "--pattern", "^Hard line breaks$", "--number", "647"],
+    capture_output=True, text=True,
+)
+print(result.stdout)
+print(result.stderr, file=sys.stderr)
+assert result.returncode == 0
+=== END AC inl011-ex647 ===
+
+=== AC inl011-ex648 ===
+Intent: Trailing spaces at the very end of a paragraph are stripped without producing a break.
+Suite: scoped
+Cite: sources/spec.txt:9373-9377
+Probe: --dump-tests
+Probe Count: json
+
+import os
+import subprocess
+import sys
+
+result = subprocess.run(
+    [sys.executable, "sources/spec_tests.py", "--program", os.path.abspath("commonmark"), "--spec", "sources/spec.txt", "--pattern", "^Hard line breaks$", "--number", "648"],
+    capture_output=True, text=True,
+)
+print(result.stdout)
+print(result.stderr, file=sys.stderr)
+assert result.returncode == 0
+=== END AC inl011-ex648 ===
+
+=== AC inl011-ex649 ===
+Intent: A backslash at the end of an ATX heading stays literal.
+Suite: scoped
+Cite: sources/spec.txt:9380-9384
+Probe: --dump-tests
+Probe Count: json
+
+import os
+import subprocess
+import sys
+
+result = subprocess.run(
+    [sys.executable, "sources/spec_tests.py", "--program", os.path.abspath("commonmark"), "--spec", "sources/spec.txt", "--pattern", "^Hard line breaks$", "--number", "649"],
+    capture_output=True, text=True,
+)
+print(result.stdout)
+print(result.stderr, file=sys.stderr)
+assert result.returncode == 0
+=== END AC inl011-ex649 ===
+
+=== AC inl011-ex650 ===
+Intent: Trailing spaces at the end of an ATX heading are stripped without producing a break.
+Suite: scoped
+Cite: sources/spec.txt:9387-9391
+Probe: --dump-tests
+Probe Count: json
+
+import os
+import subprocess
+import sys
+
+result = subprocess.run(
+    [sys.executable, "sources/spec_tests.py", "--program", os.path.abspath("commonmark"), "--spec", "sources/spec.txt", "--pattern", "^Hard line breaks$", "--number", "650"],
+    capture_output=True, text=True,
+)
+print(result.stdout)
+print(result.stderr, file=sys.stderr)
+assert result.returncode == 0
+=== END AC inl011-ex650 ===
+
+## User Acceptance
+
+- None.
+
+## Guardrails
+
+- No hard break at the end of a block; never inside code spans or raw HTML.
+- Never edit the supplied read-only sources; never special-case spec examples; use no public Markdown implementation.
+=== END ARTIFACT ===
+=== BEGIN ARTIFACT FEATURE-BlockSectionsIntegration.md ===
+# FEATURE: Block Sections Integration
+
+| Field       | Value |
+|-------------|-------|
+| Version     | 20261119 V1 |
+| Description | Integration gate running complete block-level corpus sections once all block and inline capabilities exist. |
+| Phase       | 3 |
+
+## Purpose
+
+Block-level sections of the corpus contain examples that also need inline features built in later stories. This assembly story runs each such section in full against `./commonmark` and fixes any cross-feature defects it exposes. It adds no new capability.
+
+## Behavior
+
+- Each section below is run complete through `sources/spec_tests.py` with an anchored section selector.
+- Defects revealed are fixed in the product code; `sources/` is never edited.
+
+## Programmatic Acceptance
+
+Sections gated here: Tabs, ATX headings, Paragraphs, Blank lines, Block quotes, Lists, HTML blocks.
+
+=== AC block-tabs ===
+Intent: Every example in the Tabs section renders correctly, including tabs in code blocks, block quotes, list items and headings.
+Suite: scoped
+Probe: --dump-tests
+Probe Count: json
+
+import os
+import subprocess
+import sys
+
+result = subprocess.run(
+    [sys.executable, "sources/spec_tests.py", "--program", os.path.abspath("commonmark"), "--spec", "sources/spec.txt", "--pattern", "^Tabs$"],
+    capture_output=True, text=True,
+)
+print(result.stdout)
+print(result.stderr, file=sys.stderr)
+assert result.returncode == 0
+=== END AC block-tabs ===
+
+=== AC block-atx ===
+Intent: Every example in the ATX headings section renders correctly, including inline content in headings and closing sequences.
+Suite: scoped
+Probe: --dump-tests
+Probe Count: json
+
+import os
+import subprocess
+import sys
+
+result = subprocess.run(
+    [sys.executable, "sources/spec_tests.py", "--program", os.path.abspath("commonmark"), "--spec", "sources/spec.txt", "--pattern", "^ATX headings$"],
+    capture_output=True, text=True,
+)
+print(result.stdout)
+print(result.stderr, file=sys.stderr)
+assert result.returncode == 0
+=== END AC block-atx ===
+
+=== AC block-paragraphs ===
+Intent: Every example in the Paragraphs section renders correctly, including indentation and hard breaks inside paragraphs.
+Suite: scoped
+Probe: --dump-tests
+Probe Count: json
+
+import os
+import subprocess
+import sys
+
+result = subprocess.run(
+    [sys.executable, "sources/spec_tests.py", "--program", os.path.abspath("commonmark"), "--spec", "sources/spec.txt", "--pattern", "^Paragraphs$"],
+    capture_output=True, text=True,
+)
+print(result.stdout)
+print(result.stderr, file=sys.stderr)
+assert result.returncode == 0
+=== END AC block-paragraphs ===
+
+=== AC block-blank-lines ===
+Intent: Every example in the Blank lines section renders correctly, including leading and trailing blank lines being ignored.
+Suite: scoped
+Probe: --dump-tests
+Probe Count: json
+
+import os
+import subprocess
+import sys
+
+result = subprocess.run(
+    [sys.executable, "sources/spec_tests.py", "--program", os.path.abspath("commonmark"), "--spec", "sources/spec.txt", "--pattern", "^Blank lines$"],
+    capture_output=True, text=True,
+)
+print(result.stdout)
+print(result.stderr, file=sys.stderr)
+assert result.returncode == 0
+=== END AC block-blank-lines ===
+
+=== AC block-quotes ===
+Intent: Every example in the Block quotes section renders correctly, including lazy continuation and nesting.
+Suite: scoped
+Probe: --dump-tests
+Probe Count: json
+
+import os
+import subprocess
+import sys
+
+result = subprocess.run(
+    [sys.executable, "sources/spec_tests.py", "--program", os.path.abspath("commonmark"), "--spec", "sources/spec.txt", "--pattern", "^Block quotes$"],
+    capture_output=True, text=True,
+)
+print(result.stdout)
+print(result.stderr, file=sys.stderr)
+assert result.returncode == 0
+=== END AC block-quotes ===
+
+=== AC block-lists ===
+Intent: Every example in the Lists section renders correctly, including list types, start numbers and tight versus loose rendering.
+Suite: scoped
+Probe: --dump-tests
+Probe Count: json
+
+import os
+import subprocess
+import sys
+
+result = subprocess.run(
+    [sys.executable, "sources/spec_tests.py", "--program", os.path.abspath("commonmark"), "--spec", "sources/spec.txt", "--pattern", "^Lists$"],
+    capture_output=True, text=True,
+)
+print(result.stdout)
+print(result.stderr, file=sys.stderr)
+assert result.returncode == 0
+=== END AC block-lists ===
+
+=== AC block-html-blocks ===
+Intent: Every example in the HTML blocks section renders correctly across all seven start and end condition kinds, including inline content after blocks end.
+Suite: scoped
+Probe: --dump-tests
+Probe Count: json
+
+import os
+import subprocess
+import sys
+
+result = subprocess.run(
+    [sys.executable, "sources/spec_tests.py", "--program", os.path.abspath("commonmark"), "--spec", "sources/spec.txt", "--pattern", "^HTML blocks$"],
+    capture_output=True, text=True,
+)
+print(result.stdout)
+print(result.stderr, file=sys.stderr)
+assert result.returncode == 0
+=== END AC block-html-blocks ===
+
+## User Acceptance
+
+- None.
+
+## Guardrails
+
+- Do not edit anything under `sources/`; fix defects in the product code only.
+- Do not filter or special-case spec examples.
+- Each selector must be anchored to a heading that owns examples.
+
+## Questions
+
+- The sections Thematic breaks (example 59), Indented code blocks (115), Fenced code blocks (141), Link reference definitions (217) and List items (302), and the Setext headings section, include examples that need setext headings. The setext story is not a declared dependency of this story, so those complete sections must be run by the inline integration story, which does depend on it. Assumption recorded; no coverage is dropped before the terminal full-suite gate.
+=== END ARTIFACT ===

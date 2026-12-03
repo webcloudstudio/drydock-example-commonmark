@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>build/commonmark/tests/test_package_contracts.py</title>
+<link rel="stylesheet" href="../../../../assets/kit.css">
+</head>
+<body>
+<main>
+<header class="fileheader"><div class="kind">Run artifact</div><h1>build/commonmark/tests/test_package_contracts.py</h1><div class="filenav"><a href="../../../../index.html">&larr; Report</a><a href="../../../../build/commonmark/tests/test_package_contracts.py">Raw file</a></div></header>
+<article class="doc"><pre>&quot;&quot;&quot;Module contracts: every package module imports cleanly and exposes its documented entry point.&quot;&quot;&quot;
+
+import importlib
+
+import pytest
+
+from commonmark_core import markdown_to_html
+from commonmark_core.blocks import Block, Document, parse_blocks
+from commonmark_core.inlines import Inline, parse_inlines
+from commonmark_core.preprocess import normalize_input, split_lines
+from commonmark_core.render import render_html
+from commonmark_core.textutil import encode_url, escape_html
+
+MODULE_FUNCTIONS = {
+    &quot;preprocess&quot;: [&quot;normalize_input&quot;, &quot;split_lines&quot;],
+    &quot;blocks&quot;: [&quot;parse_blocks&quot;],
+    &quot;inlines&quot;: [&quot;parse_inlines&quot;],
+    &quot;render&quot;: [&quot;render_html&quot;],
+    &quot;textutil&quot;: [&quot;escape_html&quot;, &quot;encode_url&quot;],
+}
+
+
+@pytest.mark.parametrize(
+    (&quot;module_name&quot;, &quot;function_name&quot;),
+    [(m, f) for m, funcs in MODULE_FUNCTIONS.items() for f in funcs],
+)
+def test_module_exposes_documented_entry_function(module_name, function_name):
+    module = importlib.import_module(&quot;commonmark_core.&quot; + module_name)
+    assert callable(getattr(module, function_name))
+
+
+def test_package_exposes_markdown_to_html():
+    package = importlib.import_module(&quot;commonmark_core&quot;)
+    assert callable(package.markdown_to_html)
+
+
+def test_empty_input_converts_to_empty_output():
+    assert markdown_to_html(&quot;&quot;) == &quot;&quot;
+
+
+def test_block_contract_defaults():
+    block = Block(type=&quot;paragraph&quot;)
+    assert block.children == []
+    assert block.parent is None
+    assert block.is_open is True
+    assert block.raw_text is None
+    assert block.attrs == {}
+
+
+def test_document_is_root_block_with_empty_refmap():
+    document = parse_blocks([])
+    assert isinstance(document, Document)
+    assert document.type == &quot;document&quot;
+    assert document.refmap == {}
+    assert document.children == []
+
+
+def test_parse_blocks_pass_through_returns_document_for_nonempty_lines():
+    document = parse_blocks([&quot;text&quot;])
+    assert isinstance(document, Document)
+    assert document.type == &quot;document&quot;
+
+
+def test_parse_inlines_returns_text_node_for_plain_text():
+    nodes = parse_inlines(&quot;text&quot;, {})
+    assert [(node.type, node.text) for node in nodes] == [(&quot;text&quot;, &quot;text&quot;)]
+
+
+def test_inline_contract_defaults():
+    node = Inline(type=&quot;text&quot;)
+    assert node.text == &quot;&quot;
+    assert node.children == []
+    assert node.attrs == {}
+
+
+def test_render_html_of_empty_document_is_empty():
+    assert render_html(Document()) == &quot;&quot;
+
+
+def test_pipeline_matches_stage_functions():
+    text = &quot;a\r\nb\x00c&quot;
+    lines = split_lines(normalize_input(text))
+    assert markdown_to_html(text) == render_html(parse_blocks(lines))
+
+
+def test_textutil_functions_are_used_through_public_import():
+    assert escape_html(&quot;&lt;&quot;) == &quot;&amp;lt;&quot;
+    assert encode_url(&quot; &quot;) == &quot;%20&quot;
+</pre></article>
+</main>
+</body>
+</html>

@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>workspace/targets/commonmark/blueprint/FEATURE-IndentedCode.md</title>
+<link rel="stylesheet" href="../../../../../assets/kit.css">
+</head>
+<body>
+<main>
+<header class="fileheader"><div class="kind">Run artifact</div><h1>workspace/targets/commonmark/blueprint/FEATURE-IndentedCode.md</h1><div class="filenav"><a href="../../../../../index.html">&larr; Report</a><a href="../../../../../workspace/targets/commonmark/blueprint/FEATURE-IndentedCode.md">Raw file</a></div></header>
+<article class="doc"><hr>
+<p>drydock_blueprint_id: ae5cecc0-863a-4e0e-b61b-322b29567ba4 drydock_core_id: ae5cecc0-863a-4e0e-b61b-322b29567ba4</p>
+<hr>
+<h1>FEATURE: Indented Code</h1>
+<div class="scroll"><table><thead><tr><th>Field</th><th>Value</th></tr></thead><tbody><tr><td>Version</td><td>20261119 V1</td></tr><tr><td>Description</td><td>Indented code blocks: literal code chunks indented four columns, rendered as pre/code.</td></tr></tbody></table></div>
+<h2>Purpose</h2>
+<p>Adds indented code blocks to the block parser (<code>commonmark_core.blocks</code>). The <code>commonmark</code> executable renders them for the CommonMark 0.31.2 &quot;Indented code blocks&quot; section.</p>
+<h2>Behavior</h2>
+<ul><li>A line with four or more columns of indentation, counting tabs to 4-column stops, starts an indented chunk when it is not paragraph continuation text. An indented code block cannot interrupt a paragraph.</li><li>A block is one or more chunks separated by blank lines. Each content line has four columns of indentation removed. Extra indentation, trailing spaces and tabs, and interior blank lines are preserved. Blank-line indentation beyond four columns is kept inside the block.</li><li>Leading and trailing blank lines are not part of the block.</li><li>A non-blank line with fewer than four columns of indentation ends the block immediately. A paragraph may follow with no blank line.</li><li>The block has no info string. Content is literal, so it is not parsed as Markdown or inlines. Entities and escapes are not processed.</li><li>Content is HTML-escaped (<code>&amp;</code>, <code>&lt;</code>, <code>&gt;</code>, <code>&quot;</code>). Output is <code>&lt;pre&gt;&lt;code&gt;</code> followed by the content, with each line ending in a newline, followed by <code>&lt;/code&gt;&lt;/pre&gt;</code>.</li><li>Interactions are checked by later integration stories, not here. These include list-item indentation precedence, setext headings (example 115) and tab-expanded containers. Only examples that need no inline parsing, lists, setext headings or containers are gated by this story&#x27;s criteria. Example 115 and the remaining list examples are gated by <code>integration-block-sections</code>.</li></ul>
+<h2>Programmatic Acceptance</h2>
+<p>=== AC indented-code-ex107 ===<br>Intent: Example 107 of the Indented code blocks section renders as the specification states.<br>Suite: scoped<br>Requires: executable=python3; scope=test<br>Cite: sources/spec.txt:1749-1756<br>Probe: --dump-tests<br>Probe Count: json</p>
+<p>import os import subprocess import sys</p>
+<p>r = subprocess.run([sys.executable, &quot;sources/spec_tests.py&quot;, &quot;--program&quot;, os.path.abspath(&quot;commonmark&quot;), &quot;--spec&quot;, &quot;sources/spec.txt&quot;, &quot;--pattern&quot;, &quot;Indented code blocks&quot;, &quot;--number&quot;, &quot;107&quot;], capture_output=True, text=True) print(r.stdout) print(r.stderr, file=sys.stderr) assert r.returncode == 0 === END AC indented-code-ex107 ===</p>
+<p>=== AC indented-code-ex110 ===<br>Intent: Example 110 of the Indented code blocks section renders as the specification states; code content is literal and escaped.<br>Suite: scoped<br>Requires: executable=python3; scope=test<br>Cite: sources/spec.txt:1797-1808<br>Probe: --dump-tests<br>Probe Count: json</p>
+<p>import os import subprocess import sys</p>
+<p>r = subprocess.run([sys.executable, &quot;sources/spec_tests.py&quot;, &quot;--program&quot;, os.path.abspath(&quot;commonmark&quot;), &quot;--spec&quot;, &quot;sources/spec.txt&quot;, &quot;--pattern&quot;, &quot;Indented code blocks&quot;, &quot;--number&quot;, &quot;110&quot;], capture_output=True, text=True) print(r.stdout) print(r.stderr, file=sys.stderr) assert r.returncode == 0 === END AC indented-code-ex110 ===</p>
+<p>=== AC indented-code-ex111 ===<br>Intent: Example 111 of the Indented code blocks section renders as the specification states; chunks separated by blank lines merge.<br>Suite: scoped<br>Requires: executable=python3; scope=test<br>Cite: sources/spec.txt:1813-1830<br>Probe: --dump-tests<br>Probe Count: json</p>
+<p>import os import subprocess import sys</p>
+<p>r = subprocess.run([sys.executable, &quot;sources/spec_tests.py&quot;, &quot;--program&quot;, os.path.abspath(&quot;commonmark&quot;), &quot;--spec&quot;, &quot;sources/spec.txt&quot;, &quot;--pattern&quot;, &quot;Indented code blocks&quot;, &quot;--number&quot;, &quot;111&quot;], capture_output=True, text=True) print(r.stdout) print(r.stderr, file=sys.stderr) assert r.returncode == 0 === END AC indented-code-ex111 ===</p>
+<p>=== AC indented-code-ex112 ===<br>Intent: Example 112 of the Indented code blocks section renders as the specification states; extra indentation is kept in interior blank lines.<br>Suite: scoped<br>Requires: executable=python3; scope=test<br>Cite: sources/spec.txt:1836-1845<br>Probe: --dump-tests<br>Probe Count: json</p>
+<p>import os import subprocess import sys</p>
+<p>r = subprocess.run([sys.executable, &quot;sources/spec_tests.py&quot;, &quot;--program&quot;, os.path.abspath(&quot;commonmark&quot;), &quot;--spec&quot;, &quot;sources/spec.txt&quot;, &quot;--pattern&quot;, &quot;Indented code blocks&quot;, &quot;--number&quot;, &quot;112&quot;], capture_output=True, text=True) print(r.stdout) print(r.stderr, file=sys.stderr) assert r.returncode == 0 === END AC indented-code-ex112 ===</p>
+<p>=== AC indented-code-ex113 ===<br>Intent: Example 113 of the Indented code blocks section renders as the specification states; indented code cannot interrupt a paragraph.<br>Suite: scoped<br>Requires: executable=python3; scope=test<br>Cite: sources/spec.txt:1851-1858<br>Probe: --dump-tests<br>Probe Count: json</p>
+<p>import os import subprocess import sys</p>
+<p>r = subprocess.run([sys.executable, &quot;sources/spec_tests.py&quot;, &quot;--program&quot;, os.path.abspath(&quot;commonmark&quot;), &quot;--spec&quot;, &quot;sources/spec.txt&quot;, &quot;--pattern&quot;, &quot;Indented code blocks&quot;, &quot;--number&quot;, &quot;113&quot;], capture_output=True, text=True) print(r.stdout) print(r.stderr, file=sys.stderr) assert r.returncode == 0 === END AC indented-code-ex113 ===</p>
+<p>=== AC indented-code-ex114 ===<br>Intent: Example 114 of the Indented code blocks section renders as the specification states; a paragraph may directly follow code.<br>Suite: scoped<br>Requires: executable=python3; scope=test<br>Cite: sources/spec.txt:1865-1872<br>Probe: --dump-tests<br>Probe Count: json</p>
+<p>import os import subprocess import sys</p>
+<p>r = subprocess.run([sys.executable, &quot;sources/spec_tests.py&quot;, &quot;--program&quot;, os.path.abspath(&quot;commonmark&quot;), &quot;--spec&quot;, &quot;sources/spec.txt&quot;, &quot;--pattern&quot;, &quot;Indented code blocks&quot;, &quot;--number&quot;, &quot;114&quot;], capture_output=True, text=True) print(r.stdout) print(r.stderr, file=sys.stderr) assert r.returncode == 0 === END AC indented-code-ex114 ===</p>
+<p>=== AC indented-code-ex116 ===<br>Intent: Example 116 of the Indented code blocks section renders as the specification states; the first line may carry more than four spaces.<br>Suite: scoped<br>Requires: executable=python3; scope=test<br>Cite: sources/spec.txt:1898-1905<br>Probe: --dump-tests<br>Probe Count: json</p>
+<p>import os import subprocess import sys</p>
+<p>r = subprocess.run([sys.executable, &quot;sources/spec_tests.py&quot;, &quot;--program&quot;, os.path.abspath(&quot;commonmark&quot;), &quot;--spec&quot;, &quot;sources/spec.txt&quot;, &quot;--pattern&quot;, &quot;Indented code blocks&quot;, &quot;--number&quot;, &quot;116&quot;], capture_output=True, text=True) print(r.stdout) print(r.stderr, file=sys.stderr) assert r.returncode == 0 === END AC indented-code-ex116 ===</p>
+<p>=== AC indented-code-ex117 ===<br>Intent: Example 117 of the Indented code blocks section renders as the specification states; surrounding blank lines are excluded.<br>Suite: scoped<br>Requires: executable=python3; scope=test<br>Cite: sources/spec.txt:1911-1920<br>Probe: --dump-tests<br>Probe Count: json</p>
+<p>import os import subprocess import sys</p>
+<p>r = subprocess.run([sys.executable, &quot;sources/spec_tests.py&quot;, &quot;--program&quot;, os.path.abspath(&quot;commonmark&quot;), &quot;--spec&quot;, &quot;sources/spec.txt&quot;, &quot;--pattern&quot;, &quot;Indented code blocks&quot;, &quot;--number&quot;, &quot;117&quot;], capture_output=True, text=True) print(r.stdout) print(r.stderr, file=sys.stderr) assert r.returncode == 0 === END AC indented-code-ex117 ===</p>
+<p>=== AC indented-code-ex118 ===<br>Intent: Example 118 of the Indented code blocks section renders as the specification states; trailing spaces are kept in the code content.<br>Suite: scoped<br>Requires: executable=python3; scope=test<br>Cite: sources/spec.txt:1925-1930<br>Probe: --dump-tests<br>Probe Count: json</p>
+<p>import os import subprocess import sys</p>
+<p>r = subprocess.run([sys.executable, &quot;sources/spec_tests.py&quot;, &quot;--program&quot;, os.path.abspath(&quot;commonmark&quot;), &quot;--spec&quot;, &quot;sources/spec.txt&quot;, &quot;--pattern&quot;, &quot;Indented code blocks&quot;, &quot;--number&quot;, &quot;118&quot;], capture_output=True, text=True) print(r.stdout) print(r.stderr, file=sys.stderr) assert r.returncode == 0 === END AC indented-code-ex118 ===</p>
+<h2>User Acceptance</h2>
+<ul><li>None.</li></ul>
+<h2>Guardrails</h2>
+<ul><li>Never modify <code>sources/spec_tests.py</code>, <code>sources/cmark.py</code>, <code>sources/normalize.py</code>, <code>sources/spec.txt</code> or <code>sources/full_test.sh</code>.</li><li>Never use a public Markdown implementation.</li><li>Never special-case spec examples; the rules are implemented generally.</li><li>Do not require inline, list, setext or container support for this story&#x27;s behavior.</li></ul></article>
+</main>
+</body>
+</html>

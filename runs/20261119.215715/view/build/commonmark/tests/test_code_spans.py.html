@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>build/commonmark/tests/test_code_spans.py</title>
+<link rel="stylesheet" href="../../../../assets/kit.css">
+</head>
+<body>
+<main>
+<header class="fileheader"><div class="kind">Run artifact</div><h1>build/commonmark/tests/test_code_spans.py</h1><div class="filenav"><a href="../../../../index.html">&larr; Report</a><a href="../../../../build/commonmark/tests/test_code_spans.py">Raw file</a></div></header>
+<article class="doc"><pre>&quot;&quot;&quot;Code spans: backtick delimiters, content normalization, literal fallback and precedence.&quot;&quot;&quot;
+
+import pytest
+
+from commonmark_core import markdown_to_html
+from commonmark_core.codespans import backtick_run_end, match_code_span, normalize_content
+from commonmark_core.inlines import parse_inlines
+
+REFMAP: dict[str, tuple[str, str]] = {}
+
+
+def parse(text):
+    &quot;&quot;&quot;Read back inline nodes as (type, text) pairs.&quot;&quot;&quot;
+    return [(node.type, node.text) for node in parse_inlines(text, REFMAP)]
+
+
+# Matching a span: delimiters and equal-length closers
+
+
+def test_single_backtick_pair_yields_code_node():
+    assert parse(&quot;`foo`&quot;) == [(&quot;code&quot;, &quot;foo&quot;)]
+
+
+def test_double_backtick_delimiters_allow_single_backtick_content():
+    assert parse(&quot;`` foo ` bar ``&quot;) == [(&quot;code&quot;, &quot;foo ` bar&quot;)]
+
+
+def test_longer_delimiter_allows_shorter_backtick_string_in_content():
+    assert parse(&quot;```foo``bar```&quot;) == [(&quot;code&quot;, &quot;foo``bar&quot;)]
+
+
+def test_double_backtick_string_inside_single_backtick_opener_is_not_a_closer():
+    assert parse(&quot;`foo``bar``&quot;) == [(&quot;text&quot;, &quot;`foo&quot;), (&quot;code&quot;, &quot;bar&quot;)]
+
+
+def test_shorter_closer_does_not_close_longer_opener():
+    assert parse(&quot;``foo`&quot;) == [(&quot;text&quot;, &quot;``foo`&quot;)]
+
+
+def test_closer_must_be_a_maximal_run_of_equal_length():
+    assert parse(&quot;`a``&quot;) == [(&quot;text&quot;, &quot;`a``&quot;)]
+
+
+def test_text_before_and_after_span_is_preserved():
+    assert parse(&quot;a `b` c&quot;) == [(&quot;text&quot;, &quot;a &quot;), (&quot;code&quot;, &quot;b&quot;), (&quot;text&quot;, &quot; c&quot;)]
+
+
+def test_two_spans_in_one_line_are_independent():
+    assert parse(&quot;`a` `b`&quot;) == [(&quot;code&quot;, &quot;a&quot;), (&quot;text&quot;, &quot; &quot;), (&quot;code&quot;, &quot;b&quot;)]
+
+
+def test_match_code_span_returns_content_and_end_index():
+    assert match_code_span(&quot;x `ab` y&quot;, 2) == (&quot;ab&quot;, 6)
+
+
+def test_match_code_span_without_closer_returns_none():
+    assert match_code_span(&quot;`ab&quot;, 0) is None
+
+
+def test_backtick_run_end_measures_maximal_run():
+    assert backtick_run_end(&quot;``a&quot;, 0) == 2
+
+
+def test_backtick_run_end_of_single_backtick_at_end():
+    assert backtick_run_end(&quot;a`&quot;, 1) == 2
+
+
+# Content normalization
+
+
+def test_line_ending_inside_span_becomes_space():
+    assert parse(&quot;`foo\nbar`&quot;) == [(&quot;code&quot;, &quot;foo bar&quot;)]
+
+
+def test_one_space_is_stripped_from_each_side_when_both_are_spaces():
+    assert parse(&quot;` a `&quot;) == [(&quot;code&quot;, &quot;a&quot;)]
+
+
+def test_only_one_space_is_stripped_from_each_side():
+    assert parse(&quot;`  a  `&quot;) == [(&quot;code&quot;, &quot; a &quot;)]
+
+
+def test_space_is_not_stripped_when_only_the_start_is_a_space():
+    assert parse(&quot;` a`&quot;) == [(&quot;code&quot;, &quot; a&quot;)]
+
+
+def test_space_is_not_stripped_when_only_the_end_is_a_space():
+    assert parse(&quot;`a `&quot;) == [(&quot;code&quot;, &quot;a &quot;)]
+
+
+def test_content_of_only_spaces_is_not_stripped():
+    assert parse(&quot;`  `&quot;) == [(&quot;code&quot;, &quot;  &quot;)]
+
+
+def test_single_space_content_is_kept():
+    assert parse(&quot;` `&quot;) == [(&quot;code&quot;, &quot; &quot;)]
+
+
+def test_non_space_whitespace_is_not_stripped():
+    assert parse(&quot;` a `&quot;) == [(&quot;code&quot;, &quot; a &quot;)]
+
+
+def test_interior_spaces_are_not_collapsed():
+    assert parse(&quot;`a    b`&quot;) == [(&quot;code&quot;, &quot;a    b&quot;)]
+
+
+def test_tab_inside_span_is_kept():
+    assert parse(&quot;`a\tb`&quot;) == [(&quot;code&quot;, &quot;a\tb&quot;)]
+
+
+@pytest.mark.parametrize(
+    (&quot;raw&quot;, &quot;expected&quot;),
+    [
+        (&quot;&quot;, &quot;&quot;),
+        (&quot;a&quot;, &quot;a&quot;),
+        (&quot; a &quot;, &quot;a&quot;),
+        (&quot;  &quot;, &quot;  &quot;),
+        (&quot;a\nb&quot;, &quot;a b&quot;),
+        (&quot; \n &quot;, &quot;   &quot;),
+    ],
+)
+def test_normalize_content_applies_specification_rules(raw, expected):
+    assert normalize_content(raw) == expected
+
+
+# Content is literal: no escapes, no entities
+
+
+def test_backslash_before_backtick_does_not_escape_the_closer():
+    assert parse(&quot;`foo\\`bar`&quot;) == [(&quot;code&quot;, &quot;foo\\&quot;), (&quot;text&quot;, &quot;bar`&quot;)]
+
+
+def test_backslash_is_literal_inside_span():
+    assert parse(&quot;`a\\b`&quot;) == [(&quot;code&quot;, &quot;a\\b&quot;)]
+
+
+def test_entity_reference_is_not_decoded_inside_span():
+    assert parse(&quot;`&amp;amp;`&quot;) == [(&quot;code&quot;, &quot;&amp;amp;&quot;)]
+
+
+# Literal fallback when no equal-length closer exists
+
+
+def test_unmatched_single_backtick_is_literal():
+    assert parse(&quot;`&quot;) == [(&quot;text&quot;, &quot;`&quot;)]
+
+
+def test_unmatched_double_backtick_string_is_literal_as_a_whole():
+    assert parse(&quot;``foo&quot;) == [(&quot;text&quot;, &quot;``foo&quot;)]
+
+
+def test_unmatched_opener_before_a_later_span_stays_literal():
+    assert parse(&quot;`a ``b``&quot;) == [(&quot;text&quot;, &quot;`a &quot;), (&quot;code&quot;, &quot;b&quot;)]
+
+
+def test_escaped_backtick_does_not_open_a_span():
+    assert parse(&quot;\\`a`&quot;) == [(&quot;text&quot;, &quot;`a`&quot;)]
+
+
+# Precedence: the leftmost construct wins
+
+
+def test_code_span_swallows_an_emphasis_marker_inside_it():
+    assert parse(&quot;`*a*`&quot;) == [(&quot;code&quot;, &quot;*a*&quot;)]
+
+
+def test_code_span_swallows_link_brackets_inside_it():
+    assert parse(&quot;`[a](b)`&quot;) == [(&quot;code&quot;, &quot;[a](b)&quot;)]
+
+
+def test_code_span_starting_before_angle_bracket_wins_over_autolink():
+    assert parse(&quot;`&lt;http://a.b&gt;`&quot;) == [(&quot;code&quot;, &quot;&lt;http://a.b&gt;&quot;)]
+
+
+def test_autolink_starting_before_backtick_takes_the_backtick_as_its_text():
+    nodes = parse_inlines(&quot;&lt;http://a.b`&gt;`&quot;, REFMAP)
+    assert [node.type for node in nodes] == [&quot;link&quot;, &quot;text&quot;]
+    assert nodes[1].text == &quot;`&quot;
+
+
+# Rendering, through the whole pipeline
+
+
+def test_code_span_renders_as_code_element():
+    assert markdown_to_html(&quot;`foo`\n&quot;) == &quot;&lt;p&gt;&lt;code&gt;foo&lt;/code&gt;&lt;/p&gt;\n&quot;
+
+
+def test_code_span_content_is_html_escaped():
+    assert markdown_to_html(&quot;`&lt;a&gt;`\n&quot;) == &quot;&lt;p&gt;&lt;code&gt;&amp;lt;a&amp;gt;&lt;/code&gt;&lt;/p&gt;\n&quot;
+
+
+def test_code_span_quotes_are_html_escaped():
+    assert markdown_to_html(&#x27;`&quot;x&quot;`\n&#x27;) == &quot;&lt;p&gt;&lt;code&gt;&amp;quot;x&amp;quot;&lt;/code&gt;&lt;/p&gt;\n&quot;
+
+
+def test_code_span_with_line_ending_renders_with_spaces():
+    assert markdown_to_html(&quot;``\nfoo\nbar  \nbaz\n``\n&quot;) == &quot;&lt;p&gt;&lt;code&gt;foo bar   baz&lt;/code&gt;&lt;/p&gt;\n&quot;
+
+
+def test_unmatched_backtick_renders_as_text():
+    assert markdown_to_html(&quot;a ` b\n&quot;) == &quot;&lt;p&gt;a ` b&lt;/p&gt;\n&quot;
+</pre></article>
+</main>
+</body>
+</html>

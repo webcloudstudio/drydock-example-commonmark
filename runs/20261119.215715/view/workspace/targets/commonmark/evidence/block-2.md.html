@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>workspace/targets/commonmark/evidence/block-2.md</title>
+<link rel="stylesheet" href="../../../../../assets/kit.css">
+</head>
+<body>
+<main>
+<header class="fileheader"><div class="kind">Run artifact</div><h1>workspace/targets/commonmark/evidence/block-2.md</h1><div class="filenav"><a href="../../../../../index.html">&larr; Report</a><a href="../../../../../workspace/targets/commonmark/evidence/block-2.md">Raw file</a></div></header>
+<article class="doc"><h1>Evidence: Block 2 · Service (block-2)</h1>
+<ul><li>block type: block</li><li>date: 2026-11-19</li><li>resulting state: closed/verified</li><li>story points (combined assembled cost): 6456</li><li>execution id: 20261119.222533.513Z-602e9e94</li></ul>
+<h2>Stories built</h2>
+<ul><li>Provide the executable <code>commonmark</code> that reads UTF-8 Markdown on stdin and writes HTML on stdout, with input normalization and a README. (cli-001) [story]</li></ul>
+<h2>Acceptance tooling authorization</h2>
+<ul><li>FEATURE-Cli.md#54bf8128-4592-537e-80d0-4706d327951f: executable=python3; scope=test; authorization=existing Target environment</li><li>FEATURE-Cli.md#1cae01b8-acf9-5e50-b457-efeb00087b93: executable=python3; scope=test; authorization=existing Target environment</li><li>FEATURE-Cli.md#ba66e83a-4de5-5f33-b235-67a6f9be232c: executable=python3; scope=test; authorization=existing Target environment</li><li>FEATURE-Cli.md#2ccfe8c9-8d73-55c6-b971-be2a1816d497: executable=python3; scope=test; authorization=existing Target environment</li><li>FEATURE-Cli.md#34092ccf-8500-51a8-a516-7d0d9dbc3578: executable=python3; scope=test; authorization=existing Target environment</li></ul>
+<h2>Stacked context</h2>
+<ul><li>stack: python_compact.md (SP 1245)</li><li>compass: COMPASS.md (SP 905)</li><li>implements: FEATURE-Cli.md (SP 1799)</li><li>context: ARCHITECTURE_compact.md (SP 599)</li><li>stack: common_compact.md (SP 1653)</li></ul>
+<h2>Build directory changes</h2>
+<ul><li>tests/test_cli.py</li></ul>
+<h2>Pre-build acceptance observation</h2>
+<ul><li>GREEN (prepassed): 54bf8128-4592-537e-80d0-4706d327951f (FEATURE-Cli.md)</li></ul>
+<p>intent: Every U+0000 in the input becomes U+FFFD and no other character changes. return code: 0</p>
+<ul><li>GREEN (prepassed): 1cae01b8-acf9-5e50-b457-efeb00087b93 (FEATURE-Cli.md)</li></ul>
+<p>intent: LF, CR, and CRLF each end a line, and the lines come back without their endings. return code: 0</p>
+<ul><li>GREEN (prepassed): ba66e83a-4de5-5f33-b235-67a6f9be232c (FEATURE-Cli.md)</li></ul>
+<p>intent: Empty standard input produces empty standard output and exit status 0. return code: 0 stdout: b&#x27;&#x27; stderr: b&#x27;&#x27;</p>
+<ul><li>GREEN (prepassed): 2ccfe8c9-8d73-55c6-b971-be2a1816d497 (FEATURE-Cli.md)</li></ul>
+<p>intent: Valid UTF-8 input including a non-ASCII character is accepted and yields UTF-8 output with exit status 0. return code: 0 stdout: b&#x27;&#x27; stderr: b&#x27;&#x27;</p>
+<ul><li>GREEN (prepassed): 34092ccf-8500-51a8-a516-7d0d9dbc3578 (FEATURE-Cli.md)</li></ul>
+<p>intent: Input containing a NUL byte is processed successfully with exit status 0. return code: 0 stdout: b&#x27;&#x27; stderr: b&#x27;&#x27;</p>
+<h2>Post-build programmatic acceptance</h2>
+<ul><li>PASS: 54bf8128-4592-537e-80d0-4706d327951f (FEATURE-Cli.md)</li></ul>
+<p>intent: Every U+0000 in the input becomes U+FFFD and no other character changes. target interpreter: /home/barlo/projects/drydock/uat/CommonMark/runs/20261119.215715/build/.drydock-candidates/924c1fd4-fcce-4819-9836-2e375d50876d/1c516e56-630e-4381-89fc-80b7e58f1ff4/application/.venv/bin/python provisioning: not required return code: 0</p>
+<ul><li>PASS: 1cae01b8-acf9-5e50-b457-efeb00087b93 (FEATURE-Cli.md)</li></ul>
+<p>intent: LF, CR, and CRLF each end a line, and the lines come back without their endings. target interpreter: /home/barlo/projects/drydock/uat/CommonMark/runs/20261119.215715/build/.drydock-candidates/924c1fd4-fcce-4819-9836-2e375d50876d/1c516e56-630e-4381-89fc-80b7e58f1ff4/application/.venv/bin/python provisioning: not required return code: 0</p>
+<ul><li>PASS: ba66e83a-4de5-5f33-b235-67a6f9be232c (FEATURE-Cli.md)</li></ul>
+<p>intent: Empty standard input produces empty standard output and exit status 0. target interpreter: /home/barlo/projects/drydock/uat/CommonMark/runs/20261119.215715/build/.drydock-candidates/924c1fd4-fcce-4819-9836-2e375d50876d/1c516e56-630e-4381-89fc-80b7e58f1ff4/application/.venv/bin/python provisioning: not required return code: 0 stdout: b&#x27;&#x27; stderr: b&#x27;&#x27;</p>
+<ul><li>PASS: 2ccfe8c9-8d73-55c6-b971-be2a1816d497 (FEATURE-Cli.md)</li></ul>
+<p>intent: Valid UTF-8 input including a non-ASCII character is accepted and yields UTF-8 output with exit status 0. target interpreter: /home/barlo/projects/drydock/uat/CommonMark/runs/20261119.215715/build/.drydock-candidates/924c1fd4-fcce-4819-9836-2e375d50876d/1c516e56-630e-4381-89fc-80b7e58f1ff4/application/.venv/bin/python provisioning: not required return code: 0 stdout: b&#x27;&#x27; stderr: b&#x27;&#x27;</p>
+<ul><li>PASS: 34092ccf-8500-51a8-a516-7d0d9dbc3578 (FEATURE-Cli.md)</li></ul>
+<p>intent: Input containing a NUL byte is processed successfully with exit status 0. target interpreter: /home/barlo/projects/drydock/uat/CommonMark/runs/20261119.215715/build/.drydock-candidates/924c1fd4-fcce-4819-9836-2e375d50876d/1c516e56-630e-4381-89fc-80b7e58f1ff4/application/.venv/bin/python provisioning: not required return code: 0 stdout: b&#x27;&#x27; stderr: b&#x27;&#x27;</p>
+<h2>Build summary</h2>
+<p>I&#x27;ll start by inspecting the build directory and the staged sources.The application already has <code>commonmark</code>, <code>commonmark_core/</code>, and <code>tests/</code> from block 1. I&#x27;ll read the existing files before changing anything.Block 1 already left most of the block-2 surface in place: the launcher, <code>__main__.convert/main</code>, <code>normalize_input</code>/<code>split_lines</code>, and a README. Next I&#x27;ll check whether the existing tests pass and whether the declared acceptance checks hold.The 64 project tests pass. The conformance runner reports 654 failures, which is expected: the parser is still pass-through and block 2 declares no suite gate. Now I&#x27;ll run the five declared acceptance criteria. I&#x27;m extracting them from the spec into a scratch directory outside the application.The awk split used the wrong field, so all criteria landed in one file. I&#x27;ll fix the field index and rerun.All five declared criteria pass. Existing tests don&#x27;t yet exercise <code>convert()</code> or <code>main()</code> directly, nor the launcher&#x27;s no-<code>.venv</code> path, nor the empty-stderr contract. I&#x27;ll add a test module for those public entry points and the launcher behaviors.Now I&#x27;ll run the full project suite, including the new module.All 81 tests pass and the five criteria still pass. I&#x27;ll confirm the only change in the application is the new test file.Block 2 is verified. The CLI code was already in place from block 1, so this step added the test module that covers its public entry points.</p>
+<p>Checks I ran:</p>
+<ul><li><code>pytest -q</code> in <code>.venv</code>: 81 passed (64 existing, 17 new in <code>tests/test_cli.py</code>).</li><li>The five declared criteria (<code>cli-nul-replacement</code>, <code>cli-line-endings</code>, <code>cli-empty-input</code>, <code>cli-utf8-input-exit-zero</code>, <code>cli-nul-input-exit-zero</code>): all exit 0. I extracted them from <code>FEATURE-Cli.md</code> and ran them from the application root.</li><li><code>sh sources/full_test.sh</code>: 654 failed, 1 passed. This is expected, since <code>parse_blocks</code> and <code>render_html</code> are still pass-through stubs. Block 2 declares no suite gate, so I did not treat this as a block failure.</li></ul>
+<p>RESULT: SUCCESS</p>
+<p>FILES CHANGED:</p>
+<ul><li>tests/test_cli.py</li></ul>
+<p>SUMMARY: The <code>commonmark</code> launcher, <code>commonmark_core.__main__</code> (<code>convert</code>, <code>main</code>), <code>preprocess</code> (<code>normalize_input</code>, <code>split_lines</code>) and <code>README.md</code> already existed and matched the FEATURE-Cli spec, so I left them unchanged. The new <code>tests/test_cli.py</code> covers <code>convert</code> and <code>main</code> directly (empty, UTF-8, invalid UTF-8, NUL, and reading all of stdin). It also covers launcher behavior: empty stderr on success, CRLF input, ignored extra arguments, and running from a copy with no <code>.venv</code>. Each test reads back the return value, written bytes, or exit status.</p>
+<p>Choices I made:</p>
+<ul><li>I wrote the new tests against the public functions and launcher, not against internal helpers.</li><li>The <code>.venv</code>-less launcher test copies the launcher and package into a temp directory rather than moving the real <code>.venv</code>.</li></ul>
+<p>No git add or commit was run; the only change is the untracked test file.</p></article>
+</main>
+</body>
+</html>

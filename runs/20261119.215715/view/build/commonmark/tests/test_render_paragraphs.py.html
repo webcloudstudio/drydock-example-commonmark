@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>build/commonmark/tests/test_render_paragraphs.py</title>
+<link rel="stylesheet" href="../../../../assets/kit.css">
+</head>
+<body>
+<main>
+<header class="fileheader"><div class="kind">Run artifact</div><h1>build/commonmark/tests/test_render_paragraphs.py</h1><div class="filenav"><a href="../../../../index.html">&larr; Report</a><a href="../../../../build/commonmark/tests/test_render_paragraphs.py">Raw file</a></div></header>
+<article class="doc"><pre>&quot;&quot;&quot;Paragraph rendering: ``&lt;p&gt;`` with escaped text, through ``markdown_to_html``.&quot;&quot;&quot;
+
+from commonmark_core import markdown_to_html
+from commonmark_core.blocks import parse_blocks
+from commonmark_core.render import render_html
+
+
+def test_single_paragraph_renders_p_element_with_newline():
+    assert markdown_to_html(&quot;hello\n&quot;) == &quot;&lt;p&gt;hello&lt;/p&gt;\n&quot;
+
+
+def test_two_paragraphs_render_in_order():
+    assert markdown_to_html(&quot;aaa\n\nbbb\n&quot;) == &quot;&lt;p&gt;aaa&lt;/p&gt;\n&lt;p&gt;bbb&lt;/p&gt;\n&quot;
+
+
+def test_multi_line_paragraph_keeps_newline_between_lines():
+    assert markdown_to_html(&quot;aaa\nbbb\n&quot;) == &quot;&lt;p&gt;aaa\nbbb&lt;/p&gt;\n&quot;
+
+
+def test_paragraph_text_is_html_escaped():
+    assert markdown_to_html(&quot;a &lt; b &amp; c &gt; d\n&quot;) == &quot;&lt;p&gt;a &amp;lt; b &amp;amp; c &amp;gt; d&lt;/p&gt;\n&quot;
+
+
+def test_double_quote_is_escaped_as_quot():
+    assert markdown_to_html(&#x27;say &quot;hi&quot;\n&#x27;) == &quot;&lt;p&gt;say &amp;quot;hi&amp;quot;&lt;/p&gt;\n&quot;
+
+
+def test_single_quote_is_not_escaped():
+    assert markdown_to_html(&quot;it&#x27;s\n&quot;) == &quot;&lt;p&gt;it&#x27;s&lt;/p&gt;\n&quot;
+
+
+def test_empty_input_renders_nothing():
+    assert markdown_to_html(&quot;&quot;) == &quot;&quot;
+
+
+def test_blank_only_input_renders_nothing():
+    assert markdown_to_html(&quot;\n \n\t\n&quot;) == &quot;&quot;
+
+
+def test_crlf_input_renders_same_as_lf():
+    assert markdown_to_html(&quot;a\r\nb\r\n&quot;) == markdown_to_html(&quot;a\nb\n&quot;)
+
+
+def test_leading_spaces_are_not_rendered():
+    assert markdown_to_html(&quot;   aaa\n bbb\n&quot;) == &quot;&lt;p&gt;aaa\nbbb&lt;/p&gt;\n&quot;
+
+
+def test_trailing_spaces_on_final_line_are_not_rendered():
+    assert markdown_to_html(&quot;ccc   \n&quot;) == &quot;&lt;p&gt;ccc&lt;/p&gt;\n&quot;
+
+
+def test_backslash_escape_of_punctuation_yields_the_character():
+    assert markdown_to_html(&quot;a\\*b\n&quot;) == &quot;&lt;p&gt;a*b&lt;/p&gt;\n&quot;
+
+
+def test_render_html_of_parsed_paragraphs_matches_pipeline():
+    document = parse_blocks([&quot;aaa&quot;, &quot;&quot;, &quot;bbb&quot;])
+    assert render_html(document) == &quot;&lt;p&gt;aaa&lt;/p&gt;\n&lt;p&gt;bbb&lt;/p&gt;\n&quot;
+
+
+def test_render_html_is_idempotent_on_same_document():
+    document = parse_blocks([&quot;aaa&quot;])
+    assert render_html(document) == render_html(document)
+</pre></article>
+</main>
+</body>
+</html>

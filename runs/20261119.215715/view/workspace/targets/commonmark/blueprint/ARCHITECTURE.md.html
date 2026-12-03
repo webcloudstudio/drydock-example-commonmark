@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>workspace/targets/commonmark/blueprint/ARCHITECTURE.md</title>
+<link rel="stylesheet" href="../../../../../assets/kit.css">
+</head>
+<body>
+<main>
+<header class="fileheader"><div class="kind">Run artifact</div><h1>workspace/targets/commonmark/blueprint/ARCHITECTURE.md</h1><div class="filenav"><a href="../../../../../index.html">&larr; Report</a><a href="../../../../../workspace/targets/commonmark/blueprint/ARCHITECTURE.md">Raw file</a></div></header>
+<article class="doc"><hr>
+<p>drydock_blueprint_id: 196f0e9b-9163-4700-84cf-0b7d59103d07 drydock_core_id: 196f0e9b-9163-4700-84cf-0b7d59103d07</p>
+<hr>
+<h1>ARCHITECTURE: commonmark</h1>
+<div class="scroll"><table><thead><tr><th>Field</th><th>Value</th></tr></thead><tbody><tr><td>Version</td><td>20261119 V1</td></tr><tr><td>Description</td><td>Two-phase CommonMark 0.31.2 parser delivered as a Python package behind a <code>commonmark</code> launcher.</td></tr></tbody></table></div>
+<h2>Purpose</h2>
+<p><code>commonmark</code> reads UTF-8 Markdown on standard input and writes HTML on standard output. It is built from the supplied specification only, with no public Markdown implementation, and follows the spec appendix: phase 1 resolves block structure, phase 2 parses inlines.</p>
+<h2>Foundation Contract</h2>
+<ul><li>source_root: <code>./</code> (application root)</li><li>package: <code>commonmark_core</code></li><li>test_command: <code>pytest -q</code> (tests under <code>tests/</code>)</li><li>environment: <code>.venv</code> created by <code>uv venv</code>; dependencies in <code>pyproject.toml</code> with committed <code>uv.lock</code></li><li>runtime dependencies: none (Python standard library only)</li><li>entry point: <code>python3 -m commonmark_core</code>, reached through the root launcher <code>commonmark</code></li><li>the scoring assets in <code>sources/</code> are read-only and never modified</li></ul>
+<h2>Project Layout</h2>
+<pre><code>commonmark                 POSIX shell launcher (executable, application root)
+README.md                  stdin/stdout interface description
+pyproject.toml, uv.lock
+commonmark_core/
+  __init__.py              markdown_to_html(text: str) -&gt; str
+  __main__.py              main(): stdin bytes -&gt; stdout bytes
+  preprocess.py            normalize_input(text), split_lines(text)
+  blocks.py                parse_blocks(lines) -&gt; Document (phase 1)
+  inlines.py               parse_inlines(text, refmap) -&gt; inline nodes (phase 2)
+  render.py                render_html(document) -&gt; str
+  textutil.py              escape_html(s), encode_url(s)
+tests/                     project pytest suite
+sources/                   staged read-only conformance assets</code></pre>
+<h2>Pipeline</h2>
+<ol><li><code>__main__.main</code> reads all of stdin as bytes, decodes UTF-8 (undecodable bytes become U+FFFD so the exit status stays 0), and calls <code>markdown_to_html</code>.</li><li><code>preprocess.normalize_input</code> replaces U+0000 with U+FFFD; <code>preprocess.split_lines</code> splits on LF, CR not followed by LF, or CRLF. No empty trailing line is produced for a final line ending.</li><li>Phase 1, <code>blocks.parse_blocks(lines)</code>: process lines sequentially against a tree of open blocks. For each line:<ol><li>walk open blocks from the document down the last-child chain; each block checks whether the line continues it (block quote needs <code>&gt;</code>, list item needs indentation, paragraph needs a non-blank line). Unmatched blocks are not closed yet because the line may be a lazy continuation;</li><li>after continuation markers are consumed, look for new block starts; when one is found, close the unmatched blocks, then create the new block under the last matched container;</li><li>add the remaining text to the deepest open block (paragraph, code, heading, HTML).</li></ol></li></ol>
+<p>Setext headings form when a paragraph line is followed by an underline. Link reference definitions are detected when a paragraph closes; the accumulated lines are parsed for leading definitions into the reference map and any remainder stays a paragraph. The result is a <code>Document</code> block carrying <code>children</code> and <code>refmap</code>.</p>
+<ol><li>Phase 2, <code>inlines.parse_inlines</code>: walk the tree and parse paragraph and heading raw text into inline nodes using the reference map, using the spec&#x27;s delimiter stack, look-for-link-or-image and process-emphasis algorithms.</li><li><code>render.render_html</code> serializes the tree to HTML.</li></ol>
+<h2>Block Tree Contract</h2>
+<p><code>Block</code> nodes expose <code>type</code> (string such as <code>document</code>, <code>paragraph</code>, <code>heading</code>, <code>thematic_break</code>, <code>block_quote</code>, <code>list</code>, <code>list_item</code>, <code>code_block</code>, <code>html_block</code>), <code>children</code> (list of <code>Block</code>), <code>parent</code>, <code>is_open</code>, <code>raw_text</code> (for leaf blocks that hold text), and type-specific attributes (heading <code>level</code>, list <code>tight</code>, and so on). <code>Document</code> additionally holds <code>refmap</code>. Later stories add block starts and continuation checks to the engine without restructuring its loop.</p>
+<h2>Rendering Conventions</h2>
+<ul><li>Block elements are each followed by a newline; <code>&lt;hr /&gt;</code>, <code>&lt;br /&gt;</code> and <code>&lt;img ... /&gt;</code> use the self-closing form.</li><li>A soft line break renders as a newline; a hard line break renders as <code>&lt;br /&gt;</code> plus a newline.</li><li>Text is escaped for <code>&amp;</code>, <code>&lt;</code>, <code>&gt;</code> and <code>&quot;</code>.</li><li>URLs are percent-encoded for characters outside the safe set, including non-ASCII and backslash, while existing <code>%XX</code> escapes are left alone.</li><li>Output is compared after normalization by <code>sources/normalize.py</code>, so insignificant whitespace between block tags is not load-bearing.</li></ul>
+<h2>Module Ownership</h2>
+<div class="scroll"><table><thead><tr><th>Boundary</th><th>Owning module</th><th>Allowed low-level access</th></tr></thead><tbody><tr><td>Input normalization and line splitting</td><td><code>commonmark_core.preprocess</code></td><td>string operations only</td></tr><tr><td>Block structure and reference map</td><td><code>commonmark_core.blocks</code></td><td><code>preprocess</code> output, <code>textutil</code></td></tr><tr><td>Inline parsing</td><td><code>commonmark_core.inlines</code></td><td><code>blocks</code> tree text, <code>textutil</code>, <code>html.entities</code></td></tr><tr><td>HTML serialization</td><td><code>commonmark_core.render</code></td><td><code>textutil</code></td></tr><tr><td>Escaping and URL encoding</td><td><code>commonmark_core.textutil</code></td><td><code>html</code>, <code>urllib.parse</code></td></tr><tr><td>Process I/O (stdin, stdout, exit status)</td><td><code>commonmark_core.__main__</code></td><td><code>sys.stdin.buffer</code>, <code>sys.stdout.buffer</code></td></tr><tr><td>Persistence</td><td>none</td><td>no database</td></tr><tr><td>Configuration</td><td>none</td><td>no configuration or environment keys</td></tr><tr><td>File store</td><td>none</td><td>no files are read or written at runtime</td></tr><tr><td>External services</td><td>none</td><td>no network access</td></tr></tbody></table></div>
+<h2>Technical Decisions</h2>
+<ul><li>Python standard library only; the HTML5 entity table comes from <code>html.entities.html5</code>.</li><li>Until its owning story lands, each module exposes its entry function as a minimal pass-through that imports cleanly.</li><li>The root <code>commonmark</code> launcher resolves its own directory, activates <code>.venv</code> when present, and runs <code>python3 -m commonmark_core</code>.</li><li>Project tests are written beside the code; story acceptance covers only the slices a story owns.</li></ul>
+<h2>Programmatic Acceptance</h2>
+<p>=== AC foundation-module-contracts ===<br>Intent: Every package module imports cleanly and exposes its documented entry function, and the package-level converter maps empty input to empty output.<br>Requires: executable=python3; scope=test</p>
+<p>import importlib import os import sys</p>
+<p>sys.path.insert(0, os.getcwd())</p>
+<p>contracts = { &quot;preprocess&quot;: [&quot;normalize_input&quot;, &quot;split_lines&quot;], &quot;blocks&quot;: [&quot;parse_blocks&quot;], &quot;inlines&quot;: [&quot;parse_inlines&quot;], &quot;render&quot;: [&quot;render_html&quot;], &quot;textutil&quot;: [&quot;escape_html&quot;, &quot;encode_url&quot;], } for module_name, functions in contracts.items(): module = importlib.import_module(&quot;commonmark_core.&quot; + module_name) for function in functions: assert callable(getattr(module, function)), (module_name, function)</p>
+<p>package = importlib.import_module(&quot;commonmark_core&quot;) assert callable(package.markdown_to_html) empty = &quot;&quot; assert package.markdown_to_html(empty) == empty === END AC foundation-module-contracts ===</p>
+<p>=== AC foundation-textutil-roundtrip ===<br>Intent: HTML escaping and URL encoding are reversible by the standard inverse operations, so no input character is lost and special characters do not survive raw.<br>Requires: executable=python3; scope=test</p>
+<p>import html import os import sys import urllib.parse</p>
+<p>sys.path.insert(0, os.getcwd()) from commonmark_core import textutil</p>
+<p>bs = chr(92) text = &quot;a&lt;b&gt;&amp;&quot; + chr(34) + &quot;c&quot; escaped = textutil.escape_html(text) assert &quot;&lt;&quot; not in escaped and &quot;&gt;&quot; not in escaped assert html.unescape(escaped) == text</p>
+<p>url = &quot;/a b&quot; + bs + &quot;c&quot; encoded = textutil.encode_url(url) assert &quot; &quot; not in encoded and bs not in encoded assert urllib.parse.unquote(encoded) == url === END AC foundation-textutil-roundtrip ===</p>
+<h2>User Acceptance</h2>
+<ul><li>None.</li></ul>
+<h2>Guardrails</h2>
+<ul><li>Never use, import, or vendor a public Markdown implementation.</li><li>No third-party runtime dependencies.</li><li>Never modify <code>sources/full_test.sh</code>, <code>sources/spec_tests.py</code>, <code>sources/cmark.py</code>, <code>sources/normalize.py</code>, or <code>sources/spec.txt</code>.</li><li>Never filter tests or special-case spec examples; behavior follows the specification&#x27;s rules and appendix algorithms.</li><li>The deliverable is the executable <code>commonmark</code> at the application root.</li></ul></article>
+</main>
+</body>
+</html>

@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>build/commonmark/commonmark_core/preprocess.py</title>
+<link rel="stylesheet" href="../../../../assets/kit.css">
+</head>
+<body>
+<main>
+<header class="fileheader"><div class="kind">Run artifact</div><h1>build/commonmark/commonmark_core/preprocess.py</h1><div class="filenav"><a href="../../../../index.html">&larr; Report</a><a href="../../../../build/commonmark/commonmark_core/preprocess.py">Raw file</a></div></header>
+<article class="doc"><pre>&quot;&quot;&quot;Input normalization and line splitting (string operations only).&quot;&quot;&quot;
+
+from __future__ import annotations
+
+NULL_CHAR = &quot;\x00&quot;
+REPLACEMENT_CHAR = &quot;�&quot;
+
+
+def normalize_input(text: str) -&gt; str:
+    &quot;&quot;&quot;Replace every U+0000 with U+FFFD.&quot;&quot;&quot;
+    return text.replace(NULL_CHAR, REPLACEMENT_CHAR)
+
+
+def split_lines(text: str) -&gt; list[str]:
+    &quot;&quot;&quot;Split on LF, CR not followed by LF, or CRLF.
+
+    Line terminators are removed. A final line ending does not produce an empty trailing line,
+    and the empty string yields no lines.
+    &quot;&quot;&quot;
+    lines: list[str] = []
+    current: list[str] = []
+    index = 0
+    length = len(text)
+    while index &lt; length:
+        char = text[index]
+        if char == &quot;\n&quot;:
+            lines.append(&quot;&quot;.join(current))
+            current = []
+        elif char == &quot;\r&quot;:
+            lines.append(&quot;&quot;.join(current))
+            current = []
+            if index + 1 &lt; length and text[index + 1] == &quot;\n&quot;:
+                index += 1
+        else:
+            current.append(char)
+        index += 1
+    if current:
+        lines.append(&quot;&quot;.join(current))
+    return lines
+</pre></article>
+</main>
+</body>
+</html>

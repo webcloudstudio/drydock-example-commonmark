@@ -1,0 +1,31 @@
+{
+  "events": [
+    {
+      "file": "criteria.jsonl",
+      "record": {
+        "blueprint_id": "6332a537-af30-4fd8-a359-bcb20e4cda58",
+        "build_operation_id": "1c516e56-630e-4381-89fc-80b7e58f1ff4",
+        "criterion_id": "e2e73dd9-2e02-5816-90df-44a9b7dda90b",
+        "environment_sha256": "da813f06729446992306ff79a107f0533a663b3838848a59d02bb445bf3c4503",
+        "event": "criterion",
+        "event_id": "99787232-c9d3-46b0-a4e7-7d89cad48ffe",
+        "kind": "verification",
+        "operation_id": "a03d10c4-2f78-4392-b359-ae76611164df",
+        "recorded_at": "2026-11-19T23:22:36.071+00:00",
+        "revision_sha256": "4eb976a40d73539284d04cae30de4435c5efeefe15300662a573f91ede8ab417",
+        "schema_version": 1,
+        "specification_revision": 1,
+        "status": "VALID"
+      }
+    }
+  ],
+  "expected_head": "f87cf409204b43e7f408f6867dcaa536937be6e2",
+  "kind": "build-criteria",
+  "message": "Record independent build criterion evidence",
+  "operation_id": "a03d10c4-2f78-4392-b359-ae76611164df",
+  "payload": {},
+  "phase": "complete",
+  "schema_version": 1,
+  "source_commit": "f87cf409204b43e7f408f6867dcaa536937be6e2",
+  "writes": {}
+}

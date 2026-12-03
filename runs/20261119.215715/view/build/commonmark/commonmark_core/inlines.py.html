@@ -1,0 +1,520 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>build/commonmark/commonmark_core/inlines.py</title>
+<link rel="stylesheet" href="../../../../assets/kit.css">
+</head>
+<body>
+<main>
+<header class="fileheader"><div class="kind">Run artifact</div><h1>build/commonmark/commonmark_core/inlines.py</h1><div class="filenav"><a href="../../../../index.html">&larr; Report</a><a href="../../../../build/commonmark/commonmark_core/inlines.py">Raw file</a></div></header>
+<article class="doc"><pre>&quot;&quot;&quot;Phase 2: inline parsing of paragraph and heading text.
+
+``parse_inlines`` receives the raw content of one leaf block (already stripped of leading and
+trailing spaces and tabs) and the reference map from phase 1. It scans left to right. A character
+class table names the trigger characters; each trigger has an optional handler, and a handler that
+does not consume input leaves its trigger as literal text. Runs of non-trigger characters become a
+single text node. Block structure is never revisited here.
+
+Handlers for backslash escapes, entity references and line endings are provided by this module.
+Later stories register handlers for the remaining triggers with :func:`register_handler`.
+&quot;&quot;&quot;
+
+from __future__ import annotations
+
+from collections.abc import Callable
+from dataclasses import dataclass, field
+from typing import Any
+
+from commonmark_core.autolinks import match_autolink
+from commonmark_core.codespans import backtick_run_end, match_code_span
+from commonmark_core.emphasis import Delimiter, DelimiterStack, delimiter_flags, process_emphasis
+from commonmark_core.entities import decode_entity_at
+from commonmark_core.escapes import ASCII_PUNCTUATION, BACKSLASH
+from commonmark_core.linkparse import InlineLinkTail, normalize_label, parse_inline_link, parse_label
+from commonmark_core.rawhtml import match_html_tag
+from commonmark_core.textutil import encode_url, escape_html
+
+# Characters that can begin an inline construct. Anything else is ordinary text.
+TRIGGERS = frozenset(&quot;\n\\`&amp;&lt;*_[]!&quot;)
+_LINE_FEED = &quot;\n&quot;
+_AMPERSAND = &quot;&amp;&quot;
+_SPACES = frozenset(&quot; \t&quot;)
+
+
+@dataclass(eq=False)
+class Inline:
+    &quot;&quot;&quot;An inline node: ``type`` names the node (``text``, ``softbreak``, ``emph``, ...).&quot;&quot;&quot;
+
+    type: str
+    text: str = &quot;&quot;
+    children: list[Inline] = field(default_factory=list)
+    attrs: dict[str, Any] = field(default_factory=dict)
+
+
+Node = Inline
+
+
+class InlineParser:
+    &quot;&quot;&quot;Scanner state for one leaf block: the subject, the position, the reference map and the nodes.&quot;&quot;&quot;
+
+    def __init__(self, subject: str, refmap: dict[str, tuple[str, str]]) -&gt; None:
+        self.subject = subject
+        self.pos = 0
+        self.refmap = refmap
+        self.nodes: list[Inline] = []
+        self.delimiters = DelimiterStack()
+
+    def char_at(self, index: int) -&gt; str | None:
+        &quot;&quot;&quot;The character at ``index``, or None past the end of the subject.&quot;&quot;&quot;
+        if 0 &lt;= index &lt; len(self.subject):
+            return self.subject[index]
+        return None
+
+    def add_text(self, text: str) -&gt; None:
+        &quot;&quot;&quot;Append text, merging it into a directly preceding text node.
+
+        Delimiter text nodes are never merged into: each run keeps its own node so the delimiter
+        stack can find it.
+        &quot;&quot;&quot;
+        if not text:
+            return
+        if self.nodes and self.nodes[-1].type == &quot;text&quot; and not self.nodes[-1].attrs.get(&quot;delimiter&quot;):
+            self.nodes[-1].text += text
+        else:
+            self.nodes.append(Inline(type=&quot;text&quot;, text=text))
+
+    def add_node(self, node: Inline) -&gt; None:
+        self.nodes.append(node)
+
+    def strip_trailing_spaces(self) -&gt; None:
+        &quot;&quot;&quot;Remove spaces and tabs at the end of the text directly before the current position.&quot;&quot;&quot;
+        if not self.nodes or self.nodes[-1].type != &quot;text&quot;:
+            return
+        last = self.nodes[-1]
+        last.text = last.text.rstrip(&quot; \t&quot;)
+        if not last.text:
+            self.nodes.pop()
+
+
+Handler = Callable[[InlineParser], bool]
+
+_handlers: dict[str, Handler] = {}
+
+
+def register_handler(char: str, fn: Handler) -&gt; None:
+    &quot;&quot;&quot;Register ``fn`` for trigger character ``char``.
+
+    ``fn`` receives the parser, positioned at ``char``. It returns True when it consumed input
+    (advancing ``parser.pos`` and appending nodes), or False to leave ``char`` as literal text.
+    &quot;&quot;&quot;
+    if len(char) != 1 or char not in TRIGGERS:
+        raise ValueError(f&quot;not an inline trigger character: {char!r}&quot;)
+    _handlers[char] = fn
+
+
+def parse_inlines(text: str, refmap: dict[str, tuple[str, str]]) -&gt; list[Inline]:
+    &quot;&quot;&quot;Parse the raw content of one paragraph or heading into inline nodes.&quot;&quot;&quot;
+    parser = InlineParser(text, refmap)
+    _scan(parser)
+    # End of the inline text: process emphasis over the whole stack; leftover delimiters stay text.
+    process_emphasis(parser.delimiters, parser.nodes, None, _emphasis_node)
+    return _merge_text(parser.nodes)
+
+
+def _emphasis_node(kind: str, children: list[Inline]) -&gt; Inline:
+    return Inline(type=kind, children=children)
+
+
+def _merge_text(nodes: list[Inline]) -&gt; list[Inline]:
+    &quot;&quot;&quot;Join adjacent text nodes, here and in the children of emphasis and link nodes.&quot;&quot;&quot;
+    merged: list[Inline] = []
+    for node in nodes:
+        node.attrs.pop(&quot;delimiter&quot;, None)
+        node.attrs.pop(&quot;bracket_pos&quot;, None)
+        if node.children:
+            node.children = _merge_text(node.children)
+        if node.type == &quot;text&quot; and merged and merged[-1].type == &quot;text&quot;:
+            merged[-1].text += node.text
+        else:
+            merged.append(node)
+    return merged
+
+
+def _delimiter_run(parser: InlineParser) -&gt; bool:
+    &quot;&quot;&quot;A run of ``*`` or ``_`` becomes a text node and a delimiter stack entry.&quot;&quot;&quot;
+    subject = parser.subject
+    start = parser.pos
+    char = subject[start]
+    end = start
+    while end &lt; len(subject) and subject[end] == char:
+        end += 1
+    before = subject[start - 1] if start &gt; 0 else None
+    after = subject[end] if end &lt; len(subject) else None
+    can_open, can_close = delimiter_flags(char, before, after)
+    node = Inline(type=&quot;text&quot;, text=subject[start:end], attrs={&quot;delimiter&quot;: True})
+    parser.add_node(node)
+    parser.delimiters.push(
+        Delimiter(
+            char=char,
+            node=node,
+            original=end - start,
+            count=end - start,
+            can_open=can_open,
+            can_close=can_close,
+        )
+    )
+    parser.pos = end
+    return True
+
+
+def _scan(parser: InlineParser) -&gt; None:
+    subject = parser.subject
+    while parser.pos &lt; len(subject):
+        char = subject[parser.pos]
+        if char not in TRIGGERS:
+            start = parser.pos
+            end = start
+            while end &lt; len(subject) and subject[end] not in TRIGGERS:
+                end += 1
+            parser.add_text(subject[start:end])
+            parser.pos = end
+            continue
+        handler = _handlers.get(char)
+        before = parser.pos
+        if handler is not None and handler(parser):
+            if parser.pos == before:
+                raise RuntimeError(f&quot;inline handler for {char!r} consumed no input&quot;)
+            continue
+        parser.add_text(char)
+        parser.pos += 1
+
+
+def _backslash(parser: InlineParser) -&gt; bool:
+    &quot;&quot;&quot;A backslash before ASCII punctuation yields that character; otherwise it is literal.&quot;&quot;&quot;
+    following = parser.char_at(parser.pos + 1)
+    if following is None or following not in ASCII_PUNCTUATION:
+        return False
+    parser.add_text(following)
+    parser.pos += 2
+    return True
+
+
+def _ampersand(parser: InlineParser) -&gt; bool:
+    &quot;&quot;&quot;A valid entity or numeric character reference yields its replacement text.&quot;&quot;&quot;
+    decoded = decode_entity_at(parser.subject, parser.pos)
+    if decoded is None:
+        return False
+    replacement, end = decoded
+    parser.add_text(replacement)
+    parser.pos = end
+    return True
+
+
+def _line_ending(parser: InlineParser) -&gt; bool:
+    &quot;&quot;&quot;A line ending is a hard break after a backslash or two or more spaces, else a soft break.
+
+    Spaces at the start of the next line are removed in every case. A hard break is never made
+    here at the end of a block: the block parser has already stripped it.
+    &quot;&quot;&quot;
+    subject = parser.subject
+    line_end = parser.pos
+    backslashes = 0
+    index = line_end - 1
+    while index &gt;= 0 and subject[index] == BACKSLASH:
+        backslashes += 1
+        index -= 1
+    spaces = 0
+    index = line_end - 1
+    while index &gt;= 0 and subject[index] == &quot; &quot;:
+        spaces += 1
+        index -= 1
+
+    if backslashes % 2 == 1:
+        # The final backslash is an unescaped one in the source; it does not appear in the output.
+        _remove_last_backslash(parser)
+        parser.add_node(Inline(type=&quot;hard_break&quot;))
+    else:
+        parser.strip_trailing_spaces()
+        if spaces &gt;= 2:
+            parser.add_node(Inline(type=&quot;hard_break&quot;))
+        else:
+            parser.add_node(Inline(type=&quot;softbreak&quot;, text=_LINE_FEED))
+
+    parser.pos += 1
+    while parser.char_at(parser.pos) in _SPACES:
+        parser.pos += 1
+    return True
+
+
+def _remove_last_backslash(parser: InlineParser) -&gt; None:
+    &quot;&quot;&quot;Drop the literal backslash that the scanner emitted just before this line ending.&quot;&quot;&quot;
+    last = parser.nodes[-1]
+    last.text = last.text[:-1]
+    if not last.text:
+        parser.nodes.pop()
+
+
+def _backtick(parser: InlineParser) -&gt; bool:
+    &quot;&quot;&quot;A backtick string opens a code span closed by an equal-length string; otherwise it is literal.&quot;&quot;&quot;
+    start = parser.pos
+    run_end = backtick_run_end(parser.subject, start)
+    matched = match_code_span(parser.subject, start)
+    if matched is None:
+        # No closer of equal length: the whole opening string is literal text.
+        parser.add_text(parser.subject[start:run_end])
+        parser.pos = run_end
+        return True
+    content, end = matched
+    parser.add_node(Inline(type=&quot;code&quot;, text=content))
+    parser.pos = end
+    return True
+
+
+def _angle(parser: InlineParser) -&gt; bool:
+    &quot;&quot;&quot;An autolink or a raw HTML construct starting at ``&lt;``; the leftmost construct wins.&quot;&quot;&quot;
+    start = parser.pos
+    autolink = match_autolink(parser.subject, start)
+    if autolink is not None:
+        label = Inline(type=&quot;text&quot;, text=autolink.label)
+        parser.add_node(
+            Inline(
+                type=&quot;link&quot;,
+                children=[label],
+                attrs={&quot;destination&quot;: autolink.destination, &quot;title&quot;: None},
+            )
+        )
+        parser.pos = autolink.end
+        return True
+    end = match_html_tag(parser.subject, start)
+    if end is not None:
+        parser.add_node(Inline(type=&quot;html&quot;, text=parser.subject[start:end]))
+        parser.pos = end
+        return True
+    return False
+
+
+def _open_bracket(parser: InlineParser) -&gt; bool:
+    &quot;&quot;&quot;A ``[`` is literal text and also an entry on the delimiter stack, marking a possible link.
+
+    The source index of the ``[`` is kept so a shortcut reference can read its raw label back.
+    &quot;&quot;&quot;
+    node = Inline(type=&quot;text&quot;, text=&quot;[&quot;, attrs={&quot;delimiter&quot;: True, &quot;bracket_pos&quot;: parser.pos})
+    parser.add_node(node)
+    parser.delimiters.push(
+        Delimiter(char=&quot;[&quot;, node=node, original=1, count=1, can_open=True, can_close=False)
+    )
+    parser.pos += 1
+    return True
+
+
+def _open_bang(parser: InlineParser) -&gt; bool:
+    &quot;&quot;&quot;A ``!`` directly before ``[`` opens an image; any other ``!`` is literal text.
+
+    The image opener is a ``[`` entry on the delimiter stack marked ``image``. Its ``bracket_pos``
+    is the index of the ``[``, so a shortcut image can read its raw label back.
+    &quot;&quot;&quot;
+    start = parser.pos
+    if parser.char_at(start + 1) != &quot;[&quot;:
+        return False
+    node = Inline(type=&quot;text&quot;, text=&quot;![&quot;, attrs={&quot;delimiter&quot;: True, &quot;bracket_pos&quot;: start + 1})
+    parser.add_node(node)
+    parser.delimiters.push(
+        Delimiter(
+            char=&quot;[&quot;,
+            node=node,
+            original=2,
+            count=2,
+            can_open=True,
+            can_close=False,
+            image=True,
+        )
+    )
+    parser.pos += 2
+    return True
+
+
+def _find_bracket_opener(stack: DelimiterStack) -&gt; Delimiter | None:
+    &quot;&quot;&quot;The nearest ``[`` or ``![`` entry, searching back from the top of the stack.
+
+    Emphasis delimiters are passed over; they are not bracket openers.
+    &quot;&quot;&quot;
+    entry = stack.top
+    while entry is not None:
+        if entry.char == &quot;[&quot;:
+            return entry
+        entry = entry.prev
+    return None
+
+
+def _close_bracket(parser: InlineParser) -&gt; bool:
+    &quot;&quot;&quot;The look-for-link-or-image procedure, run when a ``]`` is reached.&quot;&quot;&quot;
+    closer_pos = parser.pos
+    opener = _find_bracket_opener(parser.delimiters)
+    if opener is None:
+        return _literal_close_bracket(parser)
+    if not opener.active:
+        parser.delimiters.remove(opener)
+        return _literal_close_bracket(parser)
+
+    tail = parse_inline_link(parser.subject, closer_pos + 1)
+    if tail is None:
+        tail = _reference_tail(parser, opener, closer_pos)
+    if tail is None:
+        parser.delimiters.remove(opener)
+        return _literal_close_bracket(parser)
+
+    _build_link(parser, opener, tail)
+    parser.pos = tail.end
+    return True
+
+
+def _reference_tail(parser: InlineParser, opener: Delimiter, closer_pos: int) -&gt; InlineLinkTail | None:
+    &quot;&quot;&quot;Resolve the full, collapsed or shortcut reference form after ``]`` at ``closer_pos``.
+
+    A label immediately after ``]`` decides the form: a valid label makes a full reference, and
+    ``[]`` makes a collapsed one, which uses the link text as the label. The label must be defined
+    to form a link; when a label follows, the text is never tried as a shortcut. With no label
+    following, the text itself is the label of a shortcut reference.
+    &quot;&quot;&quot;
+    subject = parser.subject
+    after = closer_pos + 1
+    if subject.startswith(&quot;[]&quot;, after):
+        label = _text_label(parser, opener, closer_pos)
+        end = after + 2
+    else:
+        following = parse_label(subject, after)
+        if following is not None:
+            label, end = following
+        else:
+            label = _text_label(parser, opener, closer_pos)
+            end = after
+    if label is None:
+        return None
+    definition = parser.refmap.get(normalize_label(label))
+    if definition is None:
+        return None
+    destination, title = definition
+    return InlineLinkTail(destination=destination, title=title or None, end=end)
+
+
+def _text_label(parser: InlineParser, opener: Delimiter, closer_pos: int) -&gt; str | None:
+    &quot;&quot;&quot;The raw link text as a label, or None when the text is not a valid label on its own.&quot;&quot;&quot;
+    start = opener.node.attrs[&quot;bracket_pos&quot;]
+    parsed = parse_label(parser.subject, start)
+    if parsed is None or parsed[1] != closer_pos + 1:
+        return None
+    return parsed[0]
+
+
+def _literal_close_bracket(parser: InlineParser) -&gt; bool:
+    parser.add_text(&quot;]&quot;)
+    parser.pos += 1
+    return True
+
+
+def _build_link(parser: InlineParser, opener: Delimiter, tail: InlineLinkTail) -&gt; None:
+    &quot;&quot;&quot;Turn the inlines after ``opener`` into a link node, then deactivate earlier ``[`` openers.&quot;&quot;&quot;
+    process_emphasis(parser.delimiters, parser.nodes, opener, _emphasis_node)
+
+    opener_index = _node_index(parser.nodes, opener.node)
+    children = parser.nodes[opener_index + 1 :]
+    attrs: dict[str, Any] = {&quot;destination&quot;: encode_url(tail.destination), &quot;title&quot;: tail.title}
+    if opener.image:
+        node = Inline(type=&quot;image&quot;, children=children, attrs=attrs)
+        node.attrs[&quot;alt&quot;] = plain_text(children)
+    else:
+        node = Inline(type=&quot;link&quot;, children=children, attrs=attrs)
+    parser.nodes[opener_index:] = [node]
+    parser.delimiters.remove(opener)
+
+    if not opener.image:
+        # Links cannot contain other links: every earlier, non-image &quot;[&quot; opener becomes inactive.
+        # Images do not deactivate anything, so an image may sit inside a link&#x27;s bracket pair.
+        entry = opener.prev
+        while entry is not None:
+            if entry.char == &quot;[&quot; and not entry.image:
+                entry.active = False
+            entry = entry.prev
+
+
+def plain_text(nodes: list[Inline]) -&gt; str:
+    &quot;&quot;&quot;The plain-string content of ``nodes``, used for an image&#x27;s ``alt`` attribute.
+
+    Emphasis and link formatting are dropped and their text kept; nested images contribute their
+    alt text; code span content is kept; raw HTML is omitted. Line endings become newlines. The
+    result is unescaped: the renderer escapes it.
+    &quot;&quot;&quot;
+    parts: list[str] = []
+    for node in nodes:
+        if node.type == &quot;text&quot; or node.type == &quot;code&quot;:
+            parts.append(node.text)
+        elif node.type == &quot;image&quot;:
+            parts.append(node.attrs[&quot;alt&quot;])
+        elif node.type in (&quot;softbreak&quot;, &quot;hard_break&quot;):
+            parts.append(_LINE_FEED)
+        elif node.type == &quot;html&quot;:
+            continue
+        else:
+            parts.append(plain_text(node.children))
+    return &quot;&quot;.join(parts)
+
+
+def _node_index(nodes: list[Inline], target: Inline) -&gt; int:
+    for index, node in enumerate(nodes):
+        if node is target:
+            return index
+    raise ValueError(&quot;bracket opener node is not in the inline list&quot;)
+
+
+_handlers[BACKSLASH] = _backslash
+_handlers[_AMPERSAND] = _ampersand
+_handlers[_LINE_FEED] = _line_ending
+_handlers[&quot;`&quot;] = _backtick
+_handlers[&quot;&lt;&quot;] = _angle
+_handlers[&quot;*&quot;] = _delimiter_run
+_handlers[&quot;_&quot;] = _delimiter_run
+_handlers[&quot;[&quot;] = _open_bracket
+_handlers[&quot;]&quot;] = _close_bracket
+_handlers[&quot;!&quot;] = _open_bang
+
+
+def render_inlines(nodes: list[Inline]) -&gt; str:
+    &quot;&quot;&quot;Serialize inline nodes to HTML. Text is escaped; a soft break renders as a newline.&quot;&quot;&quot;
+    return &quot;&quot;.join(_render_node(node) for node in nodes)
+
+
+def _render_node(node: Inline) -&gt; str:
+    if node.type == &quot;text&quot;:
+        return escape_html(node.text)
+    if node.type == &quot;softbreak&quot;:
+        return _LINE_FEED
+    if node.type == &quot;hard_break&quot;:
+        return &quot;&lt;br /&gt;\n&quot;
+    if node.type == &quot;emph&quot;:
+        return f&quot;&lt;em&gt;{render_inlines(node.children)}&lt;/em&gt;&quot;
+    if node.type == &quot;strong&quot;:
+        return f&quot;&lt;strong&gt;{render_inlines(node.children)}&lt;/strong&gt;&quot;
+    if node.type == &quot;code&quot;:
+        return f&quot;&lt;code&gt;{escape_html(node.text)}&lt;/code&gt;&quot;
+    if node.type == &quot;html&quot;:
+        # Raw HTML is passed through verbatim, without escaping.
+        return node.text
+    if node.type == &quot;link&quot;:
+        href = escape_html(node.attrs[&quot;destination&quot;])
+        title = node.attrs.get(&quot;title&quot;)
+        title_attr = f&#x27; title=&quot;{escape_html(title)}&quot;&#x27; if title else &quot;&quot;
+        return f&#x27;&lt;a href=&quot;{href}&quot;{title_attr}&gt;{render_inlines(node.children)}&lt;/a&gt;&#x27;
+    if node.type == &quot;image&quot;:
+        src = escape_html(node.attrs[&quot;destination&quot;])
+        alt = escape_html(node.attrs[&quot;alt&quot;])
+        title = node.attrs.get(&quot;title&quot;)
+        title_attr = f&#x27; title=&quot;{escape_html(title)}&quot;&#x27; if title else &quot;&quot;
+        return f&#x27;&lt;img src=&quot;{src}&quot; alt=&quot;{alt}&quot;{title_attr} /&gt;&#x27;
+    # Node kinds from later stories render through their own branches.
+    return &quot;&quot;
+</pre></article>
+</main>
+</body>
+</html>

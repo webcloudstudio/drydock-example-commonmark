@@ -1,0 +1,817 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>build/commonmark/commonmark_core/blocks.py</title>
+<link rel="stylesheet" href="../../../../assets/kit.css">
+</head>
+<body>
+<main>
+<header class="fileheader"><div class="kind">Run artifact</div><h1>build/commonmark/commonmark_core/blocks.py</h1><div class="filenav"><a href="../../../../index.html">&larr; Report</a><a href="../../../../build/commonmark/commonmark_core/blocks.py">Raw file</a></div></header>
+<article class="doc"><pre>&quot;&quot;&quot;Phase 1: block structure and link reference map.
+
+Lines are processed sequentially against a stack of open containers. Each line goes through these
+steps, in order: continuation of an open multi-line leaf (fenced code, HTML block, indented code)
+when every open container matched, container continuation matching (block quotes and list items),
+new container and block starts, then remaining text. Block starts are the hook tuple
+``_BLOCK_STARTS``; each start is a pure probe that returns an action when it applies, so the parser
+closes unmatched containers only once a start or non-lazy content is known. List items are not in
+the hook tuple: they can reuse the open list, which the generic interrupt would close. A start that
+can interrupt a paragraph closes it first. Paragraph closing extracts link reference definitions
+into the document&#x27;s reference map.
+
+Lists sit on the container stack directly above their items. A list counts as matched whenever it
+is reached, so the matched depth includes it; a list with no matched item is &quot;dangling&quot; and is
+closed by the next line that is not a blank line or a new item of the same type.
+&quot;&quot;&quot;
+
+from __future__ import annotations
+
+import re
+from collections.abc import Callable
+from dataclasses import dataclass, field
+from typing import Any
+
+from commonmark_core.linkparse import (
+    normalize_label,
+    parse_reference_definitions,
+    process_text,
+)
+
+_WHITESPACE = &quot; \t&quot;
+_INDENT_COLUMNS = 4
+
+
+@dataclass(eq=False)
+class Block:
+    &quot;&quot;&quot;A node in the block tree.
+
+    ``type`` is one of ``document``, ``paragraph``, ``heading``, ``thematic_break``,
+    ``block_quote``, ``list``, ``list_item``, ``code_block`` or ``html_block``.
+    ``attrs`` carries type-specific attributes (for example heading ``level``). A ``list`` holds
+    ``ordered``, ``delimiter``, ``start`` (ordered lists only) and ``tight``. A ``list_item`` holds
+    ``indent``, the content offset in columns, and ``blank_start``, true when the marker line is
+    blank.
+    ``raw_text`` holds literal content: paragraph text, heading content, or for code and HTML
+    blocks the content lines, each followed by a newline.
+    &quot;&quot;&quot;
+
+    type: str
+    children: list[Block] = field(default_factory=list)
+    parent: Block | None = None
+    is_open: bool = True
+    raw_text: str | None = None
+    attrs: dict[str, Any] = field(default_factory=dict)
+
+
+@dataclass(eq=False)
+class Document(Block):
+    &quot;&quot;&quot;The root block; additionally holds the link reference map collected in phase 1.&quot;&quot;&quot;
+
+    type: str = &quot;document&quot;
+    refmap: dict[str, tuple[str, str]] = field(default_factory=dict)
+
+
+# Hook points. Each entry is called with (parser, line, column), where ``column`` is the absolute
+# column where ``line`` starts, and returns an action (a no-argument callable that applies the
+# block start) when the line starts that block, otherwise None. The probe must not change the
+# parser. Defined below the parser class, where they can refer to it.
+Action = Callable[[], None]
+BlockStart = Callable[[&quot;_Parser&quot;, str, int], &quot;Action | None&quot;]
+
+
+def parse_blocks(lines: list[str]) -&gt; Document:
+    &quot;&quot;&quot;Build the block tree for ``lines`` and return the closed document.&quot;&quot;&quot;
+    parser = _Parser()
+    for line in lines:
+        parser.feed(line)
+    return parser.finish()
+
+
+def is_thematic_break(line: str, base: int = 0) -&gt; bool:
+    &quot;&quot;&quot;True when ``line`` is a thematic break: three or more matching ``-``, ``_`` or ``*``.
+
+    ``base`` is the absolute column where ``line`` starts, so that a tab&#x27;s width is measured from
+    the right tab stop.
+    &quot;&quot;&quot;
+    if _indent_columns(line, base) &gt;= _INDENT_COLUMNS:
+        return False
+    return _THEMATIC_BREAK.fullmatch(line.lstrip(_WHITESPACE)) is not None
+
+
+def parse_atx_heading(line: str, base: int = 0) -&gt; tuple[int, str] | None:
+    &quot;&quot;&quot;Return ``(level, content)`` when ``line`` is an ATX heading, otherwise None.&quot;&quot;&quot;
+    if _indent_columns(line, base) &gt;= _INDENT_COLUMNS:
+        return None
+    body = line.lstrip(_WHITESPACE)
+    level = len(body) - len(body.lstrip(&quot;#&quot;))
+    if not 1 &lt;= level &lt;= 6:
+        return None
+    rest = body[level:]
+    if rest and rest[0] not in _WHITESPACE:
+        return None
+    return level, _heading_content(rest)
+
+
+def _heading_content(rest: str) -&gt; str:
+    &quot;&quot;&quot;Strip the optional closing sequence and surrounding spaces and tabs from heading text.&quot;&quot;&quot;
+    text = rest.rstrip(_WHITESPACE)
+    end = len(text)
+    start = end
+    while start &gt; 0 and text[start - 1] == &quot;#&quot;:
+        start -= 1
+    # A closing run counts only when it is the whole content or follows a space or tab; an
+    # escaped or glued &quot;#&quot; is content.
+    if start &lt; end and (start == 0 or text[start - 1] in _WHITESPACE):
+        return text[:start].strip(_WHITESPACE)
+    return text.strip(_WHITESPACE)
+
+
+def _setext_level(line: str, base: int = 0) -&gt; int | None:
+    &quot;&quot;&quot;Return 1 or 2 when ``line`` is a setext underline (``=`` or ``-`` run), otherwise None.
+
+    Up to three columns of indentation are allowed, then the run, then only trailing spaces or
+    tabs. Internal spaces make the line something else.
+    &quot;&quot;&quot;
+    if _indent_columns(line, base) &gt;= _INDENT_COLUMNS:
+        return None
+    match = _SETEXT_UNDERLINE.fullmatch(line.lstrip(_WHITESPACE))
+    if match is None:
+        return None
+    return 1 if match.group(1)[0] == &quot;=&quot; else 2
+
+
+def _is_blank(line: str) -&gt; bool:
+    return line.strip(_WHITESPACE) == &quot;&quot;
+
+
+# Column arithmetic. Every helper takes ``base``, the absolute column where ``line`` starts, and
+# returns or measures columns relative to that start. A tab advances to the next multiple of four
+# in absolute columns, so its width depends on ``base`` once a container has consumed a partial
+# tab. Callers track the absolute column of each remainder string and pass it along.
+
+
+def _indent_columns(line: str, base: int = 0) -&gt; int:
+    &quot;&quot;&quot;Width of the leading spaces and tabs of ``line``, in columns from its start at ``base``.&quot;&quot;&quot;
+    column = base
+    for char in line:
+        if char == &quot; &quot;:
+            column += 1
+        elif char == &quot;\t&quot;:
+            column = (column // 4 + 1) * 4
+        else:
+            break
+    return column - base
+
+
+def _remove_columns(line: str, count: int, base: int = 0) -&gt; str:
+    &quot;&quot;&quot;Remove up to ``count`` columns of leading whitespace, starting at absolute column ``base``.
+
+    A tab that straddles the boundary is replaced by the spaces that remain after the boundary.
+    The tabs that follow keep their own widths, because the caller advances ``base`` by the
+    columns it removed.
+    &quot;&quot;&quot;
+    column = base
+    target = base + count
+    index = 0
+    while index &lt; len(line) and column &lt; target:
+        char = line[index]
+        if char == &quot; &quot;:
+            column += 1
+        elif char == &quot;\t&quot;:
+            next_column = (column // 4 + 1) * 4
+            if next_column &gt; target:
+                return &quot; &quot; * (next_column - target) + line[index + 1 :]
+            column = next_column
+        else:
+            break
+        index += 1
+    return line[index:]
+
+
+def _quote_marker(line: str, base: int = 0) -&gt; tuple[str, int] | None:
+    &quot;&quot;&quot;Return ``(rest, column)`` after a block quote marker, or None when ``line`` has no marker.
+
+    A marker is up to three columns of indentation, ``&gt;``, and one optional space. A tab after
+    ``&gt;`` is counted as columns to the next 4-column stop: one column is consumed as the optional
+    space and the rest of the tab stays as spaces of indentation. ``column`` is the absolute
+    column where ``rest`` starts.
+    &quot;&quot;&quot;
+    if _indent_columns(line, base) &gt;= _INDENT_COLUMNS:
+        return None
+    body = line.lstrip(_WHITESPACE)
+    if not body.startswith(&quot;&gt;&quot;):
+        return None
+    marker_column = base + _indent_columns(line, base)
+    after_marker = marker_column + 1
+    after = body[1:]
+    if after.startswith(&quot; &quot;):
+        return after[1:], after_marker + 1
+    if after.startswith(&quot;\t&quot;):
+        width = (after_marker // 4 + 1) * 4 - after_marker
+        return &quot; &quot; * (width - 1) + after[1:], after_marker + 1
+    return after, after_marker
+
+
+_THEMATIC_BREAK = re.compile(r&quot; {0,3}([-_*])(?:[ \t]*\1){2,}[ \t]*&quot;)
+_SETEXT_UNDERLINE = re.compile(r&quot;(=+|-+)[ \t]*&quot;)
+
+_FENCE_OPEN = re.compile(r&quot;(`{3,}|~{3,})(.*)&quot;)
+_FENCE_CLOSE = re.compile(r&quot;(`{3,}|~{3,})[ \t]*&quot;)
+
+_KIND6_TAGS = (
+    &quot;address&quot;, &quot;article&quot;, &quot;aside&quot;, &quot;base&quot;, &quot;basefont&quot;, &quot;blockquote&quot;, &quot;body&quot;, &quot;caption&quot;,
+    &quot;center&quot;, &quot;col&quot;, &quot;colgroup&quot;, &quot;dd&quot;, &quot;details&quot;, &quot;dialog&quot;, &quot;dir&quot;, &quot;div&quot;, &quot;dl&quot;, &quot;dt&quot;,
+    &quot;fieldset&quot;, &quot;figcaption&quot;, &quot;figure&quot;, &quot;footer&quot;, &quot;form&quot;, &quot;frame&quot;, &quot;frameset&quot;, &quot;h1&quot;, &quot;h2&quot;,
+    &quot;h3&quot;, &quot;h4&quot;, &quot;h5&quot;, &quot;h6&quot;, &quot;head&quot;, &quot;header&quot;, &quot;hr&quot;, &quot;html&quot;, &quot;iframe&quot;, &quot;legend&quot;, &quot;li&quot;, &quot;link&quot;,
+    &quot;main&quot;, &quot;menu&quot;, &quot;menuitem&quot;, &quot;nav&quot;, &quot;noframes&quot;, &quot;ol&quot;, &quot;optgroup&quot;, &quot;option&quot;, &quot;p&quot;, &quot;param&quot;,
+    &quot;search&quot;, &quot;section&quot;, &quot;summary&quot;, &quot;table&quot;, &quot;tbody&quot;, &quot;td&quot;, &quot;tfoot&quot;, &quot;th&quot;, &quot;thead&quot;, &quot;title&quot;,
+    &quot;tr&quot;, &quot;track&quot;, &quot;ul&quot;,
+)
+_RAW_TEXT_NAMES = frozenset({&quot;pre&quot;, &quot;script&quot;, &quot;style&quot;, &quot;textarea&quot;})
+_HTML_KIND1 = re.compile(r&quot;&lt;(?:pre|script|style|textarea)(?=[ \t&gt;]|$)&quot;, re.IGNORECASE)
+_HTML_KIND4 = re.compile(r&quot;&lt;![A-Za-z]&quot;)
+_HTML_KIND6 = re.compile(
+    r&quot;&lt;/?(?:&quot; + &quot;|&quot;.join(_KIND6_TAGS) + r&quot;)(?=[ \t]|/?&gt;|$)&quot;, re.IGNORECASE
+)
+_HTML_END1 = re.compile(r&quot;&lt;/(?:pre|script|style|textarea)&gt;&quot;, re.IGNORECASE)
+_ATTR_NAME = r&quot;[A-Za-z_:][A-Za-z0-9_.:-]*&quot;
+_ATTR_VALUE = &#x27;[^ \\t&quot;\&#x27;=&lt;&gt;`]+|\&#x27;[^\&#x27;]*\&#x27;|&quot;[^&quot;]*&quot;&#x27;
+_ATTRIBUTE = r&quot;[ \t]+&quot; + _ATTR_NAME + r&quot;(?:[ \t]*=[ \t]*(?:&quot; + _ATTR_VALUE + r&quot;))?&quot;
+_OPEN_TAG = r&quot;&lt;([A-Za-z][A-Za-z0-9-]*)(?:&quot; + _ATTRIBUTE + r&quot;)*[ \t]*/?&gt;&quot;
+_CLOSE_TAG = r&quot;&lt;/([A-Za-z][A-Za-z0-9-]*)[ \t]*&gt;&quot;
+_HTML_KIND7 = re.compile(&quot;(?:&quot; + _OPEN_TAG + &quot;|&quot; + _CLOSE_TAG + r&quot;)[ \t]*&quot;)
+
+# A list marker: one to nine ASCII digits followed by &quot;.&quot; or &quot;)&quot;. Bullets are &quot;-&quot;, &quot;+&quot; or &quot;*&quot;.
+_ORDERED_MARKER = re.compile(r&quot;([0-9]{1,9})([.)])&quot;)
+
+
+@dataclass(frozen=True)
+class _ListMarker:
+    &quot;&quot;&quot;A list item marker found at the start of a line, with its content offset.
+
+    ``indent`` is the content offset in columns from the start of the line: the marker&#x27;s own
+    indentation, plus the marker width, plus the spacing after it (1 when the spacing is five
+    columns or more, or when the line is blank after the marker). ``content`` is the text of the
+    item&#x27;s first line; it begins with an indented code block when five or more columns follow
+    the marker.
+    &quot;&quot;&quot;
+
+    ordered: bool
+    delimiter: str
+    start: int
+    indent: int
+    content: str
+    blank: bool
+
+
+def _parse_list_marker(line: str, base: int = 0) -&gt; _ListMarker | None:
+    &quot;&quot;&quot;Return the list item marker that begins ``line``, or None when there is none.
+
+    ``base`` is the absolute column where ``line`` starts. The returned ``indent`` and ``content``
+    are relative to that column.
+    &quot;&quot;&quot;
+    lead_columns = _indent_columns(line, base)
+    if lead_columns &gt;= _INDENT_COLUMNS:
+        return None
+    body = line.lstrip(_WHITESPACE)
+    lead = len(line) - len(body)
+    if body[:1] in (&quot;-&quot;, &quot;+&quot;, &quot;*&quot;) and body[1:2] in (&quot;&quot;, &quot; &quot;, &quot;\t&quot;):
+        ordered, delimiter, start, width = False, body[0], 1, 1
+    else:
+        match = _ORDERED_MARKER.match(body)
+        if match is None or body[match.end() : match.end() + 1] not in (&quot;&quot;, &quot; &quot;, &quot;\t&quot;):
+            return None
+        ordered, delimiter = True, match.group(2)
+        start, width = int(match.group(1)), match.end()
+    after = body[width:]
+    stripped = after.lstrip(_WHITESPACE)
+    if not stripped:
+        return _ListMarker(ordered, delimiter, start, lead_columns + width + 1, &quot;&quot;, True)
+    # Columns of spacing after the marker, with tabs advancing to the next 4-column stop.
+    marker_end = base + lead_columns + width
+    column = marker_end
+    for char in after[: len(after) - len(stripped)]:
+        column = column + 1 if char == &quot; &quot; else (column // 4 + 1) * 4
+    spacing = column - marker_end
+    relative_end = marker_end - base
+    if spacing &gt;= 5:
+        content = &quot; &quot; * (spacing - 1) + stripped
+        return _ListMarker(ordered, delimiter, start, relative_end + 1, content, False)
+    return _ListMarker(ordered, delimiter, start, relative_end + spacing, stripped, False)
+
+
+def _match_item(item: Block, rest: str, base: int) -&gt; tuple[str, int] | None:
+    &quot;&quot;&quot;Return ``(rest, column)`` after ``item``&#x27;s indentation, or None when it does not continue.
+
+    An item whose marker line is blank has no content yet. A blank line after such a marker ends
+    it, so its content may only begin on the next line, and only when that line is indented.
+    ``base`` is the absolute column where ``rest`` starts.
+    &quot;&quot;&quot;
+    if _is_blank(rest):
+        if not item.children and item.attrs[&quot;blank_start&quot;]:
+            return None
+        return rest, base
+    indent = item.attrs[&quot;indent&quot;]
+    if _indent_columns(rest, base) &lt; indent:
+        return None
+    return _remove_columns(rest, indent, base), base + indent
+
+
+def _same_list(list_block: Block, marker: _ListMarker) -&gt; bool:
+    &quot;&quot;&quot;True when ``marker`` continues ``list_block``: same bullet, or same ordered delimiter.&quot;&quot;&quot;
+    return (
+        list_block.attrs[&quot;ordered&quot;] == marker.ordered
+        and list_block.attrs[&quot;delimiter&quot;] == marker.delimiter
+    )
+
+
+class _Parser:
+    &quot;&quot;&quot;Sequential line processor holding the document, open containers and the open leaf.&quot;&quot;&quot;
+
+    def __init__(self) -&gt; None:
+        self.document = Document()
+        # Open containers, outermost first: block quotes, lists and list items. A list sits
+        # directly above its items; it may be dangling (no item) after a blank line.
+        self._stack: list[Block] = []
+        # Paragraph lines are kept as received until the paragraph closes, because the final
+        # trailing-whitespace rule applies to the whole paragraph.
+        self._open_paragraph: Block | None = None
+        self._paragraph_lines: list[str] = []
+        # Open multi-line leaf (fenced code, HTML block or indented code) and its content lines.
+        # Indented code holds blank lines back in ``_pending_blank`` until it knows they are interior.
+        self._open_leaf: Block | None = None
+        self._leaf_lines: list[str] = []
+        self._pending_blank: list[str] = []
+        # Containers whose most recent matched line was blank (used for list looseness), and
+        # list items whose definitions-only paragraph was removed, which still counts as content.
+        self._ends_blank: set[Block] = set()
+        self._emptied: set[Block] = set()
+
+    def feed(self, line: str) -&gt; None:
+        depth, rest, column = self._match_containers(line)
+        blank = _is_blank(rest)
+        matched = self._stack[:depth]
+        leaf = self._open_leaf
+        # A leaf lives in the deepest open container; it continues only when all of them matched.
+        if depth == len(self._stack) and self._continue_open_leaf(rest, column):
+            # Blank lines inside fenced code do not count towards looseness.
+            fenced = leaf is not None and leaf.type == &quot;code_block&quot; and leaf.attrs[&quot;fenced&quot;]
+            self._mark_blank(matched, blank and not fenced)
+            return
+        before = list(self._stack)
+        self._open_blocks(depth, rest, column)
+        if blank:
+            # A blank line inside a block quote does not count towards looseness; the quote is the
+            # deepest container it matched.
+            quoted = bool(matched) and matched[-1].type == &quot;block_quote&quot;
+            self._mark_blank(matched, not quoted)
+            # A blank line that leaves an empty item behind still separates it from a next item.
+            left_empty = [b for b in before[depth:] if b.type == &quot;list_item&quot; and not b.children]
+            self._mark_blank(left_empty, True)
+        else:
+            # Containers this line matched or opened no longer end with a blank line. Unmatched
+            # containers keep their state: the blank line before them still separates content.
+            opened = [block for block in self._stack if block not in before]
+            self._mark_blank(matched + opened, False)
+
+    def _mark_blank(self, blocks: list[Block], blank: bool) -&gt; None:
+        if blank:
+            self._ends_blank.update(blocks)
+        else:
+            self._ends_blank.difference_update(blocks)
+
+    def finish(self) -&gt; Document:
+        self._interrupt(0)
+        self.document.is_open = False
+        return self.document
+
+    def _open_blocks(self, depth: int, rest: str, column: int) -&gt; None:
+        &quot;&quot;&quot;Open the blocks that begin on ``rest`` when ``depth`` containers have matched.
+
+        ``column`` is the absolute column where ``rest`` starts.
+        &quot;&quot;&quot;
+        # Block quote starts interrupt paragraphs and can follow one another on the same line.
+        while (quoted := _quote_marker(rest, column)) is not None:
+            self._interrupt(depth)
+            self._open_quote()
+            depth += 1
+            rest, column = quoted
+        if _is_blank(rest):
+            self._blank(depth)
+            return
+        # A setext underline must continue the paragraph&#x27;s own container, so a lazy line never
+        # qualifies. It takes precedence over the thematic break and list item readings.
+        if depth == len(self._stack) and self._open_paragraph is not None:
+            level = _setext_level(rest, column)
+            if level is not None and self._underline_paragraph(level):
+                return
+        action = self._find_block_start(rest, column)
+        if action is not None:
+            self._interrupt(depth)
+            action()
+            return
+        if self._start_list_item(depth, rest, column):
+            return
+        if depth &lt; len(self._stack) and self._open_paragraph is not None:
+            # Lazy continuation: the unmatched containers stay open and the text continues the paragraph.
+            self._paragraph_lines.append(rest)
+            return
+        if depth &lt; len(self._stack) or self._ends_with_list():
+            self._interrupt(depth)
+        self._add_text(rest)
+
+    def _match_containers(self, line: str) -&gt; tuple[int, str, int]:
+        &quot;&quot;&quot;Match open containers from the outside in.
+
+        Return the matched count, the rest of the line, and the absolute column where the rest
+        starts.
+        &quot;&quot;&quot;
+        depth = 0
+        rest = line
+        column = 0
+        for entry in self._stack:
+            if entry.type == &quot;block_quote&quot;:
+                quoted = _quote_marker(rest, column)
+                if quoted is None:
+                    break
+                rest, column = quoted
+            elif entry.type == &quot;list_item&quot;:
+                matched = _match_item(entry, rest, column)
+                if matched is None:
+                    break
+                rest, column = matched
+            # A list consumes no text; it is matched whenever it is reached.
+            depth += 1
+        return depth, rest, column
+
+    def _find_block_start(self, line: str, column: int) -&gt; Action | None:
+        for block_start in _BLOCK_STARTS:
+            action = block_start(self, line, column)
+            if action is not None:
+                return action
+        return None
+
+    def _start_list_item(self, depth: int, rest: str, column: int) -&gt; bool:
+        &quot;&quot;&quot;Open a list item when ``rest`` begins one; return False when it does not.&quot;&quot;&quot;
+        marker = _parse_list_marker(rest, column)
+        if marker is None:
+            return False
+        # An item interrupts a paragraph only when all containers matched, it is not empty, and
+        # it is a bullet or an ordered list starting at 1.
+        if depth == len(self._stack) and self._open_paragraph is not None:
+            if marker.blank or (marker.ordered and marker.start != 1):
+                return False
+        self._open_item(depth, marker, column)
+        return True
+
+    def _open_item(self, depth: int, marker: _ListMarker, column: int) -&gt; None:
+        self._close_leaf()
+        self._close_paragraph()
+        self._pop_containers(depth)
+        if self._ends_with_list() and _same_list(self._stack[-1], marker):
+            list_block = self._stack[-1]
+            # A blank line after the previous item separates it from this one: the list is loose.
+            if list_block.children and list_block.children[-1] in self._ends_blank:
+                list_block.attrs[&quot;tight&quot;] = False
+        else:
+            if self._ends_with_list():
+                self._pop_containers(len(self._stack) - 1)
+            list_block = self._append_block(self._container(), &quot;list&quot;)
+            list_block.attrs.update(
+                {&quot;ordered&quot;: marker.ordered, &quot;delimiter&quot;: marker.delimiter, &quot;tight&quot;: True}
+            )
+            if marker.ordered:
+                list_block.attrs[&quot;start&quot;] = marker.start
+            self._stack.append(list_block)
+        item = self._append_block(list_block, &quot;list_item&quot;)
+        item.attrs.update({&quot;indent&quot;: marker.indent, &quot;blank_start&quot;: marker.blank})
+        self._stack.append(item)
+        # The item&#x27;s first line is parsed as the start of its content, which begins at the item&#x27;s
+        # content column.
+        self._open_blocks(len(self._stack), marker.content, column + marker.indent)
+
+    def _container(self) -&gt; Block:
+        return self._stack[-1] if self._stack else self.document
+
+    def _ends_with_list(self) -&gt; bool:
+        return bool(self._stack) and self._stack[-1].type == &quot;list&quot;
+
+    def _pop_containers(self, depth: int) -&gt; None:
+        while len(self._stack) &gt; depth:
+            self._stack.pop().is_open = False
+
+    def _open_quote(self) -&gt; None:
+        self._stack.append(self._append_block(self._container(), &quot;block_quote&quot;))
+
+    def _interrupt(self, depth: int) -&gt; None:
+        &quot;&quot;&quot;Close the open leaf and paragraph, and every open container from ``depth`` on.
+
+        A list left at the new top of the stack has no matched item, so it closes as well.
+        &quot;&quot;&quot;
+        self._close_leaf()
+        self._close_paragraph()
+        self._pop_containers(depth)
+        if self._ends_with_list():
+            self._pop_containers(len(self._stack) - 1)
+
+    def _blank(self, depth: int) -&gt; None:
+        &quot;&quot;&quot;Close the open leaf and paragraph and the unmatched items for a blank line.
+
+        A list whose item was closed by the blank line stays open, so a following item of the
+        same type continues it.
+        &quot;&quot;&quot;
+        self._close_leaf()
+        self._close_paragraph()
+        self._pop_containers(depth)
+
+    def _add_text(self, line: str) -&gt; None:
+        if _is_blank(line):
+            # A blank line closes the open paragraph and is otherwise ignored.
+            self._close_paragraph()
+            return
+        if self._open_paragraph is None:
+            self._open_paragraph = self._append_block(self._container(), &quot;paragraph&quot;)
+        self._paragraph_lines.append(line)
+
+    def _append_block(self, container: Block, block_type: str) -&gt; Block:
+        # A blank line after the item&#x27;s previous child separates two of its block children.
+        if (
+            container.type == &quot;list_item&quot;
+            and container in self._ends_blank
+            and (container.children or container in self._emptied)
+        ):
+            container.parent.attrs[&quot;tight&quot;] = False
+        block = Block(type=block_type, parent=container)
+        container.children.append(block)
+        return block
+
+    def _begin_leaf(self, block_type: str, attrs: dict[str, Any]) -&gt; Block:
+        &quot;&quot;&quot;Open a multi-line leaf block; the caller has already closed any open paragraph.&quot;&quot;&quot;
+        block = self._append_block(self._container(), block_type)
+        block.attrs.update(attrs)
+        self._open_leaf = block
+        self._leaf_lines = []
+        self._pending_blank = []
+        return block
+
+    def _continue_open_leaf(self, line: str, column: int) -&gt; bool:
+        &quot;&quot;&quot;Route ``line`` into the open leaf. Returns False when the leaf closed without taking it.&quot;&quot;&quot;
+        leaf = self._open_leaf
+        if leaf is None:
+            return False
+        if leaf.type == &quot;html_block&quot;:
+            return self._continue_html(leaf, line)
+        if leaf.attrs[&quot;fenced&quot;]:
+            return self._continue_fenced(leaf, line, column)
+        return self._continue_indented(line, column)
+
+    def _continue_fenced(self, leaf: Block, line: str, column: int) -&gt; bool:
+        if _is_closing_fence(line, leaf.attrs[&quot;fence_char&quot;], leaf.attrs[&quot;fence_length&quot;], column):
+            self._close_leaf()
+            return True
+        self._leaf_lines.append(_remove_columns(line, leaf.attrs[&quot;fence_indent&quot;], column))
+        return True
+
+    def _continue_indented(self, line: str, column: int) -&gt; bool:
+        if _is_blank(line):
+            self._pending_blank.append(_remove_columns(line, _INDENT_COLUMNS, column))
+            return True
+        if _indent_columns(line, column) &gt;= _INDENT_COLUMNS:
+            self._leaf_lines.extend(self._pending_blank)
+            self._pending_blank = []
+            self._leaf_lines.append(_remove_columns(line, _INDENT_COLUMNS, column))
+            return True
+        # A line with less indentation ends the block; held-back blank lines are not part of it.
+        self._close_leaf()
+        return False
+
+    def _continue_html(self, leaf: Block, line: str) -&gt; bool:
+        kind = leaf.attrs[&quot;kind&quot;]
+        if kind &gt;= 6 and _is_blank(line):
+            self._close_leaf()
+            return True
+        self._leaf_lines.append(line)
+        if kind &lt;= 5 and _html_end_matches(kind, line):
+            self._close_leaf()
+        return True
+
+    def _close_leaf(self) -&gt; None:
+        leaf = self._open_leaf
+        if leaf is None:
+            return
+        leaf.raw_text = &quot;&quot;.join(f&quot;{line}\n&quot; for line in self._leaf_lines)
+        leaf.is_open = False
+        self._open_leaf = None
+        self._leaf_lines = []
+        self._pending_blank = []
+
+    def _paragraph_text(self) -&gt; str:
+        &quot;&quot;&quot;The open paragraph&#x27;s text. Leading spaces and tabs are removed from each line; the
+        final spaces and tabs of the paragraph are removed. Interior trailing spaces stay for hard
+        line breaks.&quot;&quot;&quot;
+        joined = &quot;\n&quot;.join(line.lstrip(_WHITESPACE) for line in self._paragraph_lines)
+        return joined.rstrip(_WHITESPACE)
+
+    def _store_definitions(self, definitions: list[Any]) -&gt; None:
+        for definition in definitions:
+            # The first definition for a label wins.
+            self.document.refmap.setdefault(
+                normalize_label(definition.label),
+                (definition.destination, definition.title or &quot;&quot;),
+            )
+
+    def _underline_paragraph(self, level: int) -&gt; bool:
+        &quot;&quot;&quot;Turn the open paragraph into a heading of ``level`` when it has content after its
+        link reference definitions. Returns False, leaving the paragraph open, when nothing
+        remains: the underline is then ordinary text or a thematic break.&quot;&quot;&quot;
+        paragraph = self._open_paragraph
+        if paragraph is None:
+            return False
+        definitions, content = parse_reference_definitions(self._paragraph_text())
+        if not content:
+            return False
+        self._store_definitions(definitions)
+        paragraph.type = &quot;heading&quot;
+        paragraph.attrs[&quot;level&quot;] = level
+        paragraph.raw_text = content
+        paragraph.is_open = False
+        self._open_paragraph = None
+        self._paragraph_lines = []
+        return True
+
+    def _close_paragraph(self) -&gt; None:
+        paragraph = self._open_paragraph
+        if paragraph is None:
+            return
+        definitions, rest = parse_reference_definitions(self._paragraph_text())
+        self._store_definitions(definitions)
+        paragraph.is_open = False
+        self._open_paragraph = None
+        self._paragraph_lines = []
+        if rest:
+            paragraph.raw_text = rest
+        else:
+            # A paragraph made only of definitions produces no block. Its container still counts
+            # as having content, so a blank line after it loosens a list.
+            self._emptied.add(paragraph.parent)
+            paragraph.parent.children.remove(paragraph)
+
+
+def _start_indented_code(parser: _Parser, line: str, column: int) -&gt; Action | None:
+    # Indented code cannot interrupt a paragraph; an indented line then continues it.
+    if parser._open_paragraph is not None:
+        return None
+    if _indent_columns(line, column) &lt; _INDENT_COLUMNS or _is_blank(line):
+        return None
+
+    def start() -&gt; None:
+        parser._begin_leaf(&quot;code_block&quot;, {&quot;fenced&quot;: False, &quot;language&quot;: None})
+        parser._leaf_lines.append(_remove_columns(line, _INDENT_COLUMNS, column))
+
+    return start
+
+
+def _start_thematic_break(parser: _Parser, line: str, column: int) -&gt; Action | None:
+    if not is_thematic_break(line, column):
+        return None
+
+    def start() -&gt; None:
+        block = parser._append_block(parser._container(), &quot;thematic_break&quot;)
+        block.is_open = False
+
+    return start
+
+
+def _start_atx_heading(parser: _Parser, line: str, column: int) -&gt; Action | None:
+    heading = parse_atx_heading(line, column)
+    if heading is None:
+        return None
+    level, content = heading
+
+    def start() -&gt; None:
+        block = parser._append_block(parser._container(), &quot;heading&quot;)
+        block.attrs[&quot;level&quot;] = level
+        block.raw_text = content
+        block.is_open = False
+
+    return start
+
+
+def _parse_fence_open(line: str, base: int = 0) -&gt; tuple[int, str, str] | None:
+    &quot;&quot;&quot;Return ``(indent, fence, info)`` for an opening code fence, otherwise None.
+
+    ``indent`` is the fence&#x27;s indentation in columns.
+    &quot;&quot;&quot;
+    indent = _indent_columns(line, base)
+    if indent &gt;= _INDENT_COLUMNS:
+        return None
+    match = _FENCE_OPEN.match(line.lstrip(_WHITESPACE))
+    if match is None:
+        return None
+    fence, info = match.group(1), match.group(2)
+    if fence[0] == &quot;`&quot; and &quot;`&quot; in info:
+        return None
+    return indent, fence, info.strip(_WHITESPACE)
+
+
+def _is_closing_fence(line: str, fence_char: str, min_length: int, base: int = 0) -&gt; bool:
+    if _indent_columns(line, base) &gt;= _INDENT_COLUMNS:
+        return False
+    match = _FENCE_CLOSE.fullmatch(line.lstrip(_WHITESPACE))
+    if match is None:
+        return False
+    run = match.group(1)
+    return run[0] == fence_char and len(run) &gt;= min_length
+
+
+def _start_fenced_code(parser: _Parser, line: str, column: int) -&gt; Action | None:
+    opening = _parse_fence_open(line, column)
+    if opening is None:
+        return None
+    indent, fence, info = opening
+    words = process_text(info).split()
+
+    def start() -&gt; None:
+        parser._begin_leaf(
+            &quot;code_block&quot;,
+            {
+                &quot;fenced&quot;: True,
+                &quot;fence_char&quot;: fence[0],
+                &quot;fence_length&quot;: len(fence),
+                &quot;fence_indent&quot;: indent,
+                &quot;language&quot;: words[0] if words else None,
+            },
+        )
+
+    return start
+
+
+def _html_start_kind(line: str, base: int = 0) -&gt; int | None:
+    &quot;&quot;&quot;Return the HTML block kind (1 to 7) that ``line`` starts, or None.&quot;&quot;&quot;
+    if _indent_columns(line, base) &gt;= _INDENT_COLUMNS:
+        return None
+    body = line.lstrip(_WHITESPACE)
+    if _HTML_KIND1.match(body):
+        return 1
+    if body.startswith(&quot;&lt;!--&quot;):
+        return 2
+    if body.startswith(&quot;&lt;?&quot;):
+        return 3
+    # Kind 5 is tested before kind 4, which would otherwise also match &quot;&lt;![CDATA[&quot;.
+    if body.startswith(&quot;&lt;![CDATA[&quot;):
+        return 5
+    if _HTML_KIND4.match(body):
+        return 4
+    if _HTML_KIND6.match(body):
+        return 6
+    match = _HTML_KIND7.fullmatch(body)
+    if match is not None:
+        name = (match.group(1) or match.group(2)).lower()
+        if name not in _RAW_TEXT_NAMES:
+            return 7
+    return None
+
+
+def _html_end_matches(kind: int, line: str) -&gt; bool:
+    &quot;&quot;&quot;End condition for kinds 1 to 5, tested on a single line.&quot;&quot;&quot;
+    if kind == 1:
+        return _HTML_END1.search(line) is not None
+    if kind == 2:
+        return &quot;--&gt;&quot; in line
+    if kind == 3:
+        return &quot;?&gt;&quot; in line
+    if kind == 4:
+        return &quot;&gt;&quot; in line
+    return &quot;]]&gt;&quot; in line
+
+
+def _start_html_block(parser: _Parser, line: str, column: int) -&gt; Action | None:
+    kind = _html_start_kind(line, column)
+    if kind is None:
+        return None
+    # Kind 7 cannot interrupt a paragraph; kinds 1 to 6 can.
+    if kind == 7 and parser._open_paragraph is not None:
+        return None
+
+    def start() -&gt; None:
+        parser._begin_leaf(&quot;html_block&quot;, {&quot;kind&quot;: kind})
+        parser._leaf_lines.append(line)
+        if kind &lt;= 5 and _html_end_matches(kind, line):
+            parser._close_leaf()
+
+    return start
+
+
+_BLOCK_STARTS: tuple[BlockStart, ...] = (
+    _start_indented_code,
+    _start_thematic_break,
+    _start_atx_heading,
+    _start_fenced_code,
+    _start_html_block,
+)
+</pre></article>
+</main>
+</body>
+</html>

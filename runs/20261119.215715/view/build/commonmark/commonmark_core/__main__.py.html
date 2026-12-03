@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>build/commonmark/commonmark_core/__main__.py</title>
+<link rel="stylesheet" href="../../../../assets/kit.css">
+</head>
+<body>
+<main>
+<header class="fileheader"><div class="kind">Run artifact</div><h1>build/commonmark/commonmark_core/__main__.py</h1><div class="filenav"><a href="../../../../index.html">&larr; Report</a><a href="../../../../build/commonmark/commonmark_core/__main__.py">Raw file</a></div></header>
+<article class="doc"><pre>&quot;&quot;&quot;Process entry point: UTF-8 Markdown on stdin, HTML on stdout.
+
+Undecodable input bytes become U+FFFD so that the process exits with status 0.
+&quot;&quot;&quot;
+
+from __future__ import annotations
+
+import sys
+
+from commonmark_core import markdown_to_html
+
+
+def convert(data: bytes) -&gt; bytes:
+    &quot;&quot;&quot;Decode UTF-8 bytes (replacing invalid sequences), convert, and encode the HTML as UTF-8.&quot;&quot;&quot;
+    text = data.decode(&quot;utf-8&quot;, errors=&quot;replace&quot;)
+    return markdown_to_html(text).encode(&quot;utf-8&quot;)
+
+
+def main() -&gt; int:
+    &quot;&quot;&quot;Read all of stdin, write the converted HTML to stdout, and return the exit status.&quot;&quot;&quot;
+    data = sys.stdin.buffer.read()
+    sys.stdout.buffer.write(convert(data))
+    sys.stdout.buffer.flush()
+    return 0
+
+
+if __name__ == &quot;__main__&quot;:
+    sys.exit(main())
+</pre></article>
+</main>
+</body>
+</html>

@@ -1,0 +1,18 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>workspace/targets/commonmark/blueprint/ARCHITECTURE_compact.md</title>
+<link rel="stylesheet" href="../../../../../assets/kit.css">
+</head>
+<body>
+<main>
+<header class="fileheader"><div class="kind">Run artifact</div><h1>workspace/targets/commonmark/blueprint/ARCHITECTURE_compact.md</h1><div class="filenav"><a href="../../../../../index.html">&larr; Report</a><a href="../../../../../workspace/targets/commonmark/blueprint/ARCHITECTURE_compact.md">Raw file</a></div></header>
+<article class="doc"><p>&lt;!-- Compacted from ARCHITECTURE.md sha256=f97253ec294c409d0fbe0b25a659863bd8c1576ad1d87ff136bb7300aed6b120 on 2026-11-19 by drydock build agent --&gt;</p>
+<p>Project: uv application (<code>package = false</code>), Python &gt;=3.11, standard library only at runtime; dev dependency <code>pytest</code>; <code>pyproject.toml</code> + <code>uv.lock</code>; <code>.venv</code> via <code>uv venv</code>; <code>test_command: pytest -q</code> (tests/, pythonpath &quot;.&quot;).<br>Entry: root executable <code>./commonmark</code> (POSIX sh; cds to its dir, prepends <code>.venv/bin</code> when present, <code>exec python3 -m commonmark_core</code>). Package <code>commonmark_core</code>:</p>
+<ul><li><code>markdown_to_html(text: str) -&gt; str</code> (pipeline: <code>split_lines(normalize_input(text))</code> -&gt; <code>parse_blocks</code> -&gt; <code>render_html</code>)</li><li><code>__main__.main() -&gt; int</code>, <code>convert(bytes) -&gt; bytes</code> (UTF-8 decode with errors=&quot;replace&quot;; output UTF-8)</li><li><code>preprocess.normalize_input(str) -&gt; str</code> (U+0000 -&gt; U+FFFD); <code>preprocess.split_lines(str) -&gt; list[str]</code> (LF, CR, CRLF; no trailing empty line)</li><li><code>blocks.Block(type, children, parent, is_open, raw_text, attrs)</code>; <code>blocks.Document(Block)</code> adds <code>refmap: dict[str, tuple[str, str]]</code>; <code>blocks.parse_blocks(lines: list[str]) -&gt; Document</code> (pass-through)</li><li><code>inlines.Inline(type, text, children, attrs)</code>; <code>inlines.parse_inlines(text: str, refmap) -&gt; list[Inline]</code> (pass-through)</li><li><code>render.render_html(Document) -&gt; str</code> (pass-through, returns &quot;&quot;)</li><li><code>textutil.escape_html(str) -&gt; str</code> escapes &amp; &lt; &gt; &quot; only; <code>textutil.encode_url(str) -&gt; str</code> percent-encodes outside safe set, keeps valid %XX, encodes lone %.</li></ul>
+<p>Obligations: no third-party runtime deps; no public Markdown implementation; <code>sources/</code> read-only.</p></article>
+</main>
+</body>
+</html>

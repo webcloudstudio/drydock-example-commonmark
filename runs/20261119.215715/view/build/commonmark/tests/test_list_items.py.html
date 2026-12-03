@@ -1,0 +1,370 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>build/commonmark/tests/test_list_items.py</title>
+<link rel="stylesheet" href="../../../../assets/kit.css">
+</head>
+<body>
+<main>
+<header class="fileheader"><div class="kind">Run artifact</div><h1>build/commonmark/tests/test_list_items.py</h1><div class="filenav"><a href="../../../../index.html">&larr; Report</a><a href="../../../../build/commonmark/tests/test_list_items.py">Raw file</a></div></header>
+<article class="doc"><pre>&quot;&quot;&quot;List items: markers, start numbers, content indentation, blank-line starts and lazy continuation.
+
+Each test acts on ``markdown_to_html`` or ``parse_blocks``, then reads the result back: the HTML
+string, or the block tree (child types, parent links, open flags and attributes).
+&quot;&quot;&quot;
+
+import pytest
+
+from commonmark_core import markdown_to_html
+from commonmark_core.blocks import parse_blocks
+
+
+def top_level_lists(lines):
+    &quot;&quot;&quot;Return the top-level list blocks of ``lines``, in document order.&quot;&quot;&quot;
+    return [child for child in parse_blocks(lines).children if child.type == &quot;list&quot;]
+
+
+@pytest.mark.parametrize(&quot;marker&quot;, [&quot;-&quot;, &quot;+&quot;, &quot;*&quot;])
+def test_bullet_markers_make_unordered_list(marker):
+    assert markdown_to_html(f&quot;{marker} a\n&quot;) == &quot;&lt;ul&gt;\n&lt;li&gt;a&lt;/li&gt;\n&lt;/ul&gt;\n&quot;
+
+
+@pytest.mark.parametrize(&quot;marker&quot;, [&quot;1.&quot;, &quot;1)&quot;])
+def test_ordered_markers_make_ordered_list(marker):
+    assert markdown_to_html(f&quot;{marker} a\n&quot;) == &quot;&lt;ol&gt;\n&lt;li&gt;a&lt;/li&gt;\n&lt;/ol&gt;\n&quot;
+
+
+@pytest.mark.parametrize(
+    (&quot;markdown&quot;, &quot;expected&quot;),
+    [
+        (&quot;1. a\n&quot;, &quot;&lt;ol&gt;\n&lt;li&gt;a&lt;/li&gt;\n&lt;/ol&gt;\n&quot;),
+        (&quot;2. a\n&quot;, &#x27;&lt;ol start=&quot;2&quot;&gt;\n&lt;li&gt;a&lt;/li&gt;\n&lt;/ol&gt;\n&#x27;),
+        (&quot;0. a\n&quot;, &#x27;&lt;ol start=&quot;0&quot;&gt;\n&lt;li&gt;a&lt;/li&gt;\n&lt;/ol&gt;\n&#x27;),
+        (&quot;007. a\n&quot;, &#x27;&lt;ol start=&quot;7&quot;&gt;\n&lt;li&gt;a&lt;/li&gt;\n&lt;/ol&gt;\n&#x27;),
+        (&quot;123456789. a\n&quot;, &#x27;&lt;ol start=&quot;123456789&quot;&gt;\n&lt;li&gt;a&lt;/li&gt;\n&lt;/ol&gt;\n&#x27;),
+    ],
+)
+def test_start_number_is_rendered_unless_it_is_one(markdown, expected):
+    assert markdown_to_html(markdown) == expected
+
+
+def test_ten_digit_number_is_not_a_list_marker():
+    assert markdown_to_html(&quot;1234567890. a\n&quot;) == &quot;&lt;p&gt;1234567890. a&lt;/p&gt;\n&quot;
+
+
+@pytest.mark.parametrize(&quot;text&quot;, [&quot;-one&quot;, &quot;2.two&quot;, &quot;-1. a&quot;])
+def test_marker_without_following_space_is_paragraph_text(text):
+    assert markdown_to_html(f&quot;{text}\n&quot;) == f&quot;&lt;p&gt;{text}&lt;/p&gt;\n&quot;
+
+
+@pytest.mark.parametrize(&quot;indent&quot;, [&quot; &quot;, &quot;  &quot;, &quot;   &quot;])
+def test_marker_indented_up_to_three_spaces_is_a_list(indent):
+    assert markdown_to_html(f&quot;{indent}- a\n&quot;) == &quot;&lt;ul&gt;\n&lt;li&gt;a&lt;/li&gt;\n&lt;/ul&gt;\n&quot;
+
+
+def test_marker_indented_four_spaces_is_indented_code():
+    assert markdown_to_html(&quot;    - a\n&quot;) == &quot;&lt;pre&gt;&lt;code&gt;- a\n&lt;/code&gt;&lt;/pre&gt;\n&quot;
+
+
+def test_same_bullet_character_joins_one_list():
+    lists = top_level_lists([&quot;- a&quot;, &quot;- b&quot;])
+    assert len(lists) == 1
+    assert [item.type for item in lists[0].children] == [&quot;list_item&quot;, &quot;list_item&quot;]
+
+
+def test_bullet_character_change_starts_new_list():
+    assert markdown_to_html(&quot;- a\n+ b\n&quot;) == (
+        &quot;&lt;ul&gt;\n&lt;li&gt;a&lt;/li&gt;\n&lt;/ul&gt;\n&lt;ul&gt;\n&lt;li&gt;b&lt;/li&gt;\n&lt;/ul&gt;\n&quot;
+    )
+
+
+def test_ordered_delimiter_change_starts_new_list():
+    assert markdown_to_html(&quot;1. a\n1) b\n&quot;) == (
+        &quot;&lt;ol&gt;\n&lt;li&gt;a&lt;/li&gt;\n&lt;/ol&gt;\n&lt;ol&gt;\n&lt;li&gt;b&lt;/li&gt;\n&lt;/ol&gt;\n&quot;
+    )
+
+
+def test_bullet_list_followed_by_ordered_item_starts_new_list():
+    assert markdown_to_html(&quot;- a\n1. b\n&quot;) == (
+        &quot;&lt;ul&gt;\n&lt;li&gt;a&lt;/li&gt;\n&lt;/ul&gt;\n&lt;ol&gt;\n&lt;li&gt;b&lt;/li&gt;\n&lt;/ol&gt;\n&quot;
+    )
+
+
+@pytest.mark.parametrize(
+    &quot;markdown&quot;,
+    [&quot;- a\n  - b\n&quot;, &quot;- a\n   - b\n&quot;, &quot;1. a\n   - b\n&quot;],
+    ids=[&quot;two-spaces&quot;, &quot;three-spaces&quot;, &quot;ordered-marker-width&quot;],
+)
+def test_item_indented_to_content_column_takes_nested_list(markdown):
+    lists = top_level_lists(markdown.splitlines())
+    item = lists[0].children[0]
+    assert [child.type for child in item.children] == [&quot;paragraph&quot;, &quot;list&quot;]
+
+
+def test_less_indented_item_is_sibling_not_nested():
+    assert markdown_to_html(&quot;- a\n - b\n&quot;) == &quot;&lt;ul&gt;\n&lt;li&gt;a&lt;/li&gt;\n&lt;li&gt;b&lt;/li&gt;\n&lt;/ul&gt;\n&quot;
+
+
+def test_nested_list_renders_inside_tight_item():
+    assert markdown_to_html(&quot;- a\n  - b\n&quot;) == (
+        &quot;&lt;ul&gt;\n&lt;li&gt;a\n&lt;ul&gt;\n&lt;li&gt;b&lt;/li&gt;\n&lt;/ul&gt;\n&lt;/li&gt;\n&lt;/ul&gt;\n&quot;
+    )
+
+
+def test_two_spaces_too_few_for_ordered_item_gives_sibling_list():
+    assert markdown_to_html(&quot;1. a\n  - b\n&quot;) == (
+        &quot;&lt;ol&gt;\n&lt;li&gt;a&lt;/li&gt;\n&lt;/ol&gt;\n&lt;ul&gt;\n&lt;li&gt;b&lt;/li&gt;\n&lt;/ul&gt;\n&quot;
+    )
+
+
+def test_three_levels_of_nesting():
+    assert markdown_to_html(&quot;- a\n  - b\n    - c\n&quot;) == (
+        &quot;&lt;ul&gt;\n&lt;li&gt;a\n&lt;ul&gt;\n&lt;li&gt;b\n&lt;ul&gt;\n&lt;li&gt;c&lt;/li&gt;\n&lt;/ul&gt;\n&lt;/li&gt;\n&lt;/ul&gt;\n&lt;/li&gt;\n&lt;/ul&gt;\n&quot;
+    )
+
+
+def test_one_space_after_marker_sets_content_offset_to_two():
+    assert markdown_to_html(&quot;- a\n  b\n&quot;) == &quot;&lt;ul&gt;\n&lt;li&gt;a\nb&lt;/li&gt;\n&lt;/ul&gt;\n&quot;
+
+
+def test_four_spaces_after_marker_is_content_not_code():
+    assert markdown_to_html(&quot;-    a\n&quot;) == &quot;&lt;ul&gt;\n&lt;li&gt;a&lt;/li&gt;\n&lt;/ul&gt;\n&quot;
+
+
+def test_five_spaces_after_marker_begins_indented_code():
+    assert markdown_to_html(&quot;-     code\n&quot;) == (
+        &quot;&lt;ul&gt;\n&lt;li&gt;\n&lt;pre&gt;&lt;code&gt;code\n&lt;/code&gt;&lt;/pre&gt;\n&lt;/li&gt;\n&lt;/ul&gt;\n&quot;
+    )
+
+
+def test_tab_after_marker_sets_content_column():
+    assert markdown_to_html(&quot;-\tfoo\n&quot;) == &quot;&lt;ul&gt;\n&lt;li&gt;foo&lt;/li&gt;\n&lt;/ul&gt;\n&quot;
+
+
+@pytest.mark.parametrize(&quot;markdown&quot;, [&quot;-\n  foo\n&quot;, &quot;-   \n  foo\n&quot;])
+def test_item_starting_blank_takes_content_from_next_indented_line(markdown):
+    assert markdown_to_html(markdown) == &quot;&lt;ul&gt;\n&lt;li&gt;foo&lt;/li&gt;\n&lt;/ul&gt;\n&quot;
+
+
+@pytest.mark.parametrize(&quot;markdown&quot;, [&quot;-\n\n  foo\n&quot;, &quot;-\n\n\n  foo\n&quot;])
+def test_blank_line_after_blank_marker_ends_empty_item(markdown):
+    assert markdown_to_html(markdown) == &quot;&lt;ul&gt;\n&lt;li&gt;&lt;/li&gt;\n&lt;/ul&gt;\n&lt;p&gt;foo&lt;/p&gt;\n&quot;
+
+
+def test_empty_bullet_item_renders_empty_li():
+    assert markdown_to_html(&quot;-\n&quot;) == &quot;&lt;ul&gt;\n&lt;li&gt;&lt;/li&gt;\n&lt;/ul&gt;\n&quot;
+
+
+def test_empty_ordered_item_renders_empty_li():
+    assert markdown_to_html(&quot;1.\n&quot;) == &quot;&lt;ol&gt;\n&lt;li&gt;&lt;/li&gt;\n&lt;/ol&gt;\n&quot;
+
+
+def test_empty_item_between_two_items():
+    assert markdown_to_html(&quot;- foo\n-\n- bar\n&quot;) == (
+        &quot;&lt;ul&gt;\n&lt;li&gt;foo&lt;/li&gt;\n&lt;li&gt;&lt;/li&gt;\n&lt;li&gt;bar&lt;/li&gt;\n&lt;/ul&gt;\n&quot;
+    )
+
+
+def test_blank_line_after_empty_item_keeps_list_open_for_next_item():
+    # The blank line separates the empty item from the next one, so the list is loose (spec
+    # example 317 has the same shape).
+    assert markdown_to_html(&quot;-\n\n- b\n&quot;) == &quot;&lt;ul&gt;\n&lt;li&gt;&lt;/li&gt;\n&lt;li&gt;\n&lt;p&gt;b&lt;/p&gt;\n&lt;/li&gt;\n&lt;/ul&gt;\n&quot;
+
+
+def test_blank_line_after_empty_item_keeps_list_open_for_second_blank():
+    assert markdown_to_html(&quot;-\n\n\n- b\n&quot;) == &quot;&lt;ul&gt;\n&lt;li&gt;&lt;/li&gt;\n&lt;li&gt;\n&lt;p&gt;b&lt;/p&gt;\n&lt;/li&gt;\n&lt;/ul&gt;\n&quot;
+
+
+def test_heading_after_blank_start_item_closes_the_list():
+    assert markdown_to_html(&quot;-\n\n# h\n&quot;) == &quot;&lt;ul&gt;\n&lt;li&gt;&lt;/li&gt;\n&lt;/ul&gt;\n&lt;h1&gt;h&lt;/h1&gt;\n&quot;
+
+
+def test_nested_list_may_start_on_line_after_blank_marker():
+    assert markdown_to_html(&quot;-\n  - a\n&quot;) == (
+        &quot;&lt;ul&gt;\n&lt;li&gt;\n&lt;ul&gt;\n&lt;li&gt;a&lt;/li&gt;\n&lt;/ul&gt;\n&lt;/li&gt;\n&lt;/ul&gt;\n&quot;
+    )
+
+
+def test_blank_line_between_paragraph_and_item_closes_the_list():
+    assert markdown_to_html(&quot;- a\n\nb\n&quot;) == &quot;&lt;ul&gt;\n&lt;li&gt;a&lt;/li&gt;\n&lt;/ul&gt;\n&lt;p&gt;b&lt;/p&gt;\n&quot;
+
+
+def test_thematic_break_takes_precedence_over_list_item():
+    assert markdown_to_html(&quot;* * *\n&quot;) == &quot;&lt;hr /&gt;\n&quot;
+
+
+def test_dash_space_dash_space_dash_is_thematic_break_not_item():
+    assert markdown_to_html(&quot;- - -\n&quot;) == &quot;&lt;hr /&gt;\n&quot;
+
+
+def test_thematic_break_after_item_closes_the_list():
+    assert markdown_to_html(&quot;- foo\n***\n&quot;) == (
+        &quot;&lt;ul&gt;\n&lt;li&gt;foo&lt;/li&gt;\n&lt;/ul&gt;\n&lt;hr /&gt;\n&quot;
+    )
+
+
+def test_bullet_item_interrupts_paragraph():
+    assert markdown_to_html(&quot;foo\n- bar\n&quot;) == &quot;&lt;p&gt;foo&lt;/p&gt;\n&lt;ul&gt;\n&lt;li&gt;bar&lt;/li&gt;\n&lt;/ul&gt;\n&quot;
+
+
+def test_ordered_item_starting_at_one_interrupts_paragraph():
+    assert markdown_to_html(&quot;foo\n1. bar\n&quot;) == &quot;&lt;p&gt;foo&lt;/p&gt;\n&lt;ol&gt;\n&lt;li&gt;bar&lt;/li&gt;\n&lt;/ol&gt;\n&quot;
+
+
+def test_ordered_item_not_starting_at_one_continues_paragraph():
+    assert markdown_to_html(&quot;foo\n2. bar\n&quot;) == &quot;&lt;p&gt;foo\n2. bar&lt;/p&gt;\n&quot;
+
+
+def test_empty_item_does_not_interrupt_paragraph():
+    assert markdown_to_html(&quot;foo\n*\n&quot;) == &quot;&lt;p&gt;foo\n*&lt;/p&gt;\n&quot;
+
+
+def test_empty_ordered_item_does_not_interrupt_paragraph():
+    assert markdown_to_html(&quot;foo\n1.\n&quot;) == &quot;&lt;p&gt;foo\n1.&lt;/p&gt;\n&quot;
+
+
+def test_lazy_line_continues_item_paragraph():
+    assert markdown_to_html(&quot;- foo\nbar\n&quot;) == &quot;&lt;ul&gt;\n&lt;li&gt;foo\nbar&lt;/li&gt;\n&lt;/ul&gt;\n&quot;
+
+
+def test_lazy_line_continues_deepest_nested_paragraph():
+    assert markdown_to_html(&quot;- a\n  - b\nc\n&quot;) == (
+        &quot;&lt;ul&gt;\n&lt;li&gt;a\n&lt;ul&gt;\n&lt;li&gt;b\nc&lt;/li&gt;\n&lt;/ul&gt;\n&lt;/li&gt;\n&lt;/ul&gt;\n&quot;
+    )
+
+
+def test_lazy_line_continues_paragraph_inside_quote_and_list():
+    assert markdown_to_html(&quot;&gt; - a\nb\n&quot;) == (
+        &quot;&lt;blockquote&gt;\n&lt;ul&gt;\n&lt;li&gt;a\nb&lt;/li&gt;\n&lt;/ul&gt;\n&lt;/blockquote&gt;\n&quot;
+    )
+
+
+def test_lazy_line_does_not_extend_fenced_code_in_item():
+    assert markdown_to_html(&quot;- ```\nfoo\n&quot;) == (
+        &quot;&lt;ul&gt;\n&lt;li&gt;\n&lt;pre&gt;&lt;code&gt;&lt;/code&gt;&lt;/pre&gt;\n&lt;/li&gt;\n&lt;/ul&gt;\n&lt;p&gt;foo&lt;/p&gt;\n&quot;
+    )
+
+
+def test_item_with_heading_content():
+    assert markdown_to_html(&quot;- # H\n&quot;) == &quot;&lt;ul&gt;\n&lt;li&gt;\n&lt;h1&gt;H&lt;/h1&gt;\n&lt;/li&gt;\n&lt;/ul&gt;\n&quot;
+
+
+def test_item_with_block_quote_content():
+    assert markdown_to_html(&quot;- &gt; a\n&quot;) == (
+        &quot;&lt;ul&gt;\n&lt;li&gt;\n&lt;blockquote&gt;\n&lt;p&gt;a&lt;/p&gt;\n&lt;/blockquote&gt;\n&lt;/li&gt;\n&lt;/ul&gt;\n&quot;
+    )
+
+
+def test_item_with_fenced_code_content():
+    assert markdown_to_html(&quot;1. ```\n   foo\n   ```\n&quot;) == (
+        &quot;&lt;ol&gt;\n&lt;li&gt;\n&lt;pre&gt;&lt;code&gt;foo\n&lt;/code&gt;&lt;/pre&gt;\n&lt;/li&gt;\n&lt;/ol&gt;\n&quot;
+    )
+
+
+def test_fenced_code_after_paragraph_in_item_starts_on_new_line():
+    assert markdown_to_html(&quot;- a\n  ```\n  b\n  ```\n&quot;) == (
+        &quot;&lt;ul&gt;\n&lt;li&gt;a\n&lt;pre&gt;&lt;code&gt;b\n&lt;/code&gt;&lt;/pre&gt;\n&lt;/li&gt;\n&lt;/ul&gt;\n&quot;
+    )
+
+
+def test_quote_after_paragraph_in_item_closes_the_paragraph():
+    assert markdown_to_html(&quot;- a\n  &gt; b\n&quot;) == (
+        &quot;&lt;ul&gt;\n&lt;li&gt;a\n&lt;blockquote&gt;\n&lt;p&gt;b&lt;/p&gt;\n&lt;/blockquote&gt;\n&lt;/li&gt;\n&lt;/ul&gt;\n&quot;
+    )
+
+
+def test_block_quote_containing_list_keeps_both_structures():
+    assert markdown_to_html(&quot;&gt; - a\n&gt; - b\n&quot;) == (
+        &quot;&lt;blockquote&gt;\n&lt;ul&gt;\n&lt;li&gt;a&lt;/li&gt;\n&lt;li&gt;b&lt;/li&gt;\n&lt;/ul&gt;\n&lt;/blockquote&gt;\n&quot;
+    )
+
+
+def test_list_item_block_tree_has_list_as_parent():
+    lists = top_level_lists([&quot;- a&quot;, &quot;- b&quot;])
+    items = lists[0].children
+    assert all(item.parent is lists[0] for item in items)
+    assert lists[0].parent.type == &quot;document&quot;
+
+
+def test_ordered_list_records_start_number():
+    lists = top_level_lists([&quot;3. a&quot;])
+    assert lists[0].attrs[&quot;ordered&quot;] is True
+    assert lists[0].attrs[&quot;start&quot;] == 3
+
+
+def test_bullet_list_has_no_start_number():
+    lists = top_level_lists([&quot;- a&quot;])
+    assert lists[0].attrs[&quot;ordered&quot;] is False
+    assert &quot;start&quot; not in lists[0].attrs
+
+
+def test_list_and_items_are_closed_after_parsing():
+    lists = top_level_lists([&quot;- a&quot;, &quot;- b&quot;])
+    assert lists[0].is_open is False
+    assert [item.is_open for item in lists[0].children] == [False, False]
+
+
+def test_list_closed_by_paragraph_has_document_parent():
+    document = parse_blocks([&quot;- a&quot;, &quot;&quot;, &quot;b&quot;])
+    assert [child.type for child in document.children] == [&quot;list&quot;, &quot;paragraph&quot;]
+    assert document.children[0].children[0].parent is document.children[0]
+
+
+def test_dangling_list_is_closed_by_following_paragraph():
+    document = parse_blocks([&quot;-&quot;, &quot;&quot;, &quot;x&quot;])
+    assert [child.type for child in document.children] == [&quot;list&quot;, &quot;paragraph&quot;]
+    assert len(document.children[0].children) == 1
+
+
+def test_empty_item_has_no_children():
+    lists = top_level_lists([&quot;-&quot;])
+    assert lists[0].children[0].children == []
+
+
+def test_parsing_same_list_twice_gives_same_html():
+    text = &quot;- a\n  - b\nc\n- d\n&quot;
+    assert markdown_to_html(text) == markdown_to_html(text)
+
+
+# The declared acceptance examples: the list-item examples of the supplied CommonMark 0.31.2
+# specification, with the specification&#x27;s HTML. Each is also checked by its acceptance check.
+DECLARED_EXAMPLES = [
+    (257, &#x27;- one\n\n two\n&#x27;, &#x27;&lt;ul&gt;\n&lt;li&gt;one&lt;/li&gt;\n&lt;/ul&gt;\n&lt;p&gt;two&lt;/p&gt;\n&#x27;),
+    (259, &#x27; -    one\n\n     two\n&#x27;, &#x27;&lt;ul&gt;\n&lt;li&gt;one&lt;/li&gt;\n&lt;/ul&gt;\n&lt;pre&gt;&lt;code&gt; two\n&lt;/code&gt;&lt;/pre&gt;\n&#x27;),
+    (262, &#x27;&gt;&gt;- one\n&gt;&gt;\n  &gt;  &gt; two\n&#x27;, &#x27;&lt;blockquote&gt;\n&lt;blockquote&gt;\n&lt;ul&gt;\n&lt;li&gt;one&lt;/li&gt;\n&lt;/ul&gt;\n&lt;p&gt;two&lt;/p&gt;\n&lt;/blockquote&gt;\n&lt;/blockquote&gt;\n&#x27;),
+    (267, &#x27;123456789. ok\n&#x27;, &#x27;&lt;ol start=&quot;123456789&quot;&gt;\n&lt;li&gt;ok&lt;/li&gt;\n&lt;/ol&gt;\n&#x27;),
+    (269, &#x27;0. ok\n&#x27;, &#x27;&lt;ol start=&quot;0&quot;&gt;\n&lt;li&gt;ok&lt;/li&gt;\n&lt;/ol&gt;\n&#x27;),
+    (270, &#x27;003. ok\n&#x27;, &#x27;&lt;ol start=&quot;3&quot;&gt;\n&lt;li&gt;ok&lt;/li&gt;\n&lt;/ol&gt;\n&#x27;),
+    (278, &#x27;-    foo\n\n  bar\n&#x27;, &#x27;&lt;ul&gt;\n&lt;li&gt;foo&lt;/li&gt;\n&lt;/ul&gt;\n&lt;p&gt;bar&lt;/p&gt;\n&#x27;),
+    (280, &#x27;-\n  foo\n-\n  ```\n  bar\n  ```\n-\n      baz\n&#x27;, &#x27;&lt;ul&gt;\n&lt;li&gt;foo&lt;/li&gt;\n&lt;li&gt;\n&lt;pre&gt;&lt;code&gt;bar\n&lt;/code&gt;&lt;/pre&gt;\n&lt;/li&gt;\n&lt;li&gt;\n&lt;pre&gt;&lt;code&gt;baz\n&lt;/code&gt;&lt;/pre&gt;\n&lt;/li&gt;\n&lt;/ul&gt;\n&#x27;),
+    (281, &#x27;-   \n  foo\n&#x27;, &#x27;&lt;ul&gt;\n&lt;li&gt;foo&lt;/li&gt;\n&lt;/ul&gt;\n&#x27;),
+    (282, &#x27;-\n\n  foo\n&#x27;, &#x27;&lt;ul&gt;\n&lt;li&gt;&lt;/li&gt;\n&lt;/ul&gt;\n&lt;p&gt;foo&lt;/p&gt;\n&#x27;),
+    (283, &#x27;- foo\n-\n- bar\n&#x27;, &#x27;&lt;ul&gt;\n&lt;li&gt;foo&lt;/li&gt;\n&lt;li&gt;&lt;/li&gt;\n&lt;li&gt;bar&lt;/li&gt;\n&lt;/ul&gt;\n&#x27;),
+    (284, &#x27;- foo\n-   \n- bar\n&#x27;, &#x27;&lt;ul&gt;\n&lt;li&gt;foo&lt;/li&gt;\n&lt;li&gt;&lt;/li&gt;\n&lt;li&gt;bar&lt;/li&gt;\n&lt;/ul&gt;\n&#x27;),
+    (285, &#x27;1. foo\n2.\n3. bar\n&#x27;, &#x27;&lt;ol&gt;\n&lt;li&gt;foo&lt;/li&gt;\n&lt;li&gt;&lt;/li&gt;\n&lt;li&gt;bar&lt;/li&gt;\n&lt;/ol&gt;\n&#x27;),
+    (286, &#x27;*\n&#x27;, &#x27;&lt;ul&gt;\n&lt;li&gt;&lt;/li&gt;\n&lt;/ul&gt;\n&#x27;),
+    (293, &#x27;  1.  A paragraph\n    with two lines.\n&#x27;, &#x27;&lt;ol&gt;\n&lt;li&gt;A paragraph\nwith two lines.&lt;/li&gt;\n&lt;/ol&gt;\n&#x27;),
+    (294, &#x27;&gt; 1. &gt; Blockquote\ncontinued here.\n&#x27;, &#x27;&lt;blockquote&gt;\n&lt;ol&gt;\n&lt;li&gt;\n&lt;blockquote&gt;\n&lt;p&gt;Blockquote\ncontinued here.&lt;/p&gt;\n&lt;/blockquote&gt;\n&lt;/li&gt;\n&lt;/ol&gt;\n&lt;/blockquote&gt;\n&#x27;),
+    (295, &#x27;&gt; 1. &gt; Blockquote\n&gt; continued here.\n&#x27;, &#x27;&lt;blockquote&gt;\n&lt;ol&gt;\n&lt;li&gt;\n&lt;blockquote&gt;\n&lt;p&gt;Blockquote\ncontinued here.&lt;/p&gt;\n&lt;/blockquote&gt;\n&lt;/li&gt;\n&lt;/ol&gt;\n&lt;/blockquote&gt;\n&#x27;),
+    (296, &#x27;- foo\n  - bar\n    - baz\n      - boo\n&#x27;, &#x27;&lt;ul&gt;\n&lt;li&gt;foo\n&lt;ul&gt;\n&lt;li&gt;bar\n&lt;ul&gt;\n&lt;li&gt;baz\n&lt;ul&gt;\n&lt;li&gt;boo&lt;/li&gt;\n&lt;/ul&gt;\n&lt;/li&gt;\n&lt;/ul&gt;\n&lt;/li&gt;\n&lt;/ul&gt;\n&lt;/li&gt;\n&lt;/ul&gt;\n&#x27;),
+    (297, &#x27;- foo\n - bar\n  - baz\n   - boo\n&#x27;, &#x27;&lt;ul&gt;\n&lt;li&gt;foo&lt;/li&gt;\n&lt;li&gt;bar&lt;/li&gt;\n&lt;li&gt;baz&lt;/li&gt;\n&lt;li&gt;boo&lt;/li&gt;\n&lt;/ul&gt;\n&#x27;),
+    (298, &#x27;10) foo\n    - bar\n&#x27;, &#x27;&lt;ol start=&quot;10&quot;&gt;\n&lt;li&gt;foo\n&lt;ul&gt;\n&lt;li&gt;bar&lt;/li&gt;\n&lt;/ul&gt;\n&lt;/li&gt;\n&lt;/ol&gt;\n&#x27;),
+    (299, &#x27;10) foo\n   - bar\n&#x27;, &#x27;&lt;ol start=&quot;10&quot;&gt;\n&lt;li&gt;foo&lt;/li&gt;\n&lt;/ol&gt;\n&lt;ul&gt;\n&lt;li&gt;bar&lt;/li&gt;\n&lt;/ul&gt;\n&#x27;),
+    (300, &#x27;- - foo\n&#x27;, &#x27;&lt;ul&gt;\n&lt;li&gt;\n&lt;ul&gt;\n&lt;li&gt;foo&lt;/li&gt;\n&lt;/ul&gt;\n&lt;/li&gt;\n&lt;/ul&gt;\n&#x27;),
+    (301, &#x27;1. - 2. foo\n&#x27;, &#x27;&lt;ol&gt;\n&lt;li&gt;\n&lt;ul&gt;\n&lt;li&gt;\n&lt;ol start=&quot;2&quot;&gt;\n&lt;li&gt;foo&lt;/li&gt;\n&lt;/ol&gt;\n&lt;/li&gt;\n&lt;/ul&gt;\n&lt;/li&gt;\n&lt;/ol&gt;\n&#x27;),
+]
+
+
+@pytest.mark.parametrize(
+    (&quot;number&quot;, &quot;markdown&quot;, &quot;html&quot;),
+    DECLARED_EXAMPLES,
+    ids=[f&quot;example-{number}&quot; for number, _, _ in DECLARED_EXAMPLES],
+)
+def test_declared_example_renders_specification_html(number, markdown, html):
+    assert markdown_to_html(markdown) == html
+</pre></article>
+</main>
+</body>
+</html>

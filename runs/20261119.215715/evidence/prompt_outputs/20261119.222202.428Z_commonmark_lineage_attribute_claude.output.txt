@@ -1,0 +1,43 @@
+<requirement name="collapse-html-whitespace" stories="">
+Multiple inner whitespaces are collapsed to a single space (except in pre tags):
+</requirement>
+<requirement name="strip-block-whitespace" stories="">
+Whitespace surrounding block-level tags is removed.
+</requirement>
+<requirement name="open-self-closing-tags" stories="">
+Self-closing tags are converted to open tags.
+</requirement>
+<requirement name="sort-html-attributes" stories="">
+Attributes are sorted and lowercased.
+</requirement>
+<requirement name="convert-html-references" stories="">
+References are converted to unicode, except that '<', '>', '&', and '"' are rendered using entities.
+</requirement>
+<unattached story="foundation"/>
+<unattached story="cli-001"/>
+<unattached story="leaf-paragraphs"/>
+<unattached story="inl-002"/>
+<unattached story="inl-003"/>
+<unattached story="leaf-thematic"/>
+<unattached story="leaf-indented-code"/>
+<unattached story="leaf-linkref"/>
+<unattached story="leaf-atx"/>
+<unattached story="leaf-fenced"/>
+<unattached story="leaf-html-blocks"/>
+<unattached story="cont-blockquote"/>
+<unattached story="cont-list-items"/>
+<unattached story="cont-lists"/>
+<unattached story="leaf-setext"/>
+<unattached story="cont-tabs"/>
+<unattached story="inl-001"/>
+<unattached story="inl-004"/>
+<unattached story="inl-009"/>
+<unattached story="inl-010"/>
+<unattached story="inl-005"/>
+<unattached story="inl-011"/>
+<unattached story="inl-006"/>
+<unattached story="inl-007"/>
+<unattached story="inl-008"/>
+<unattached story="integration-block-sections"/>
+<unattached story="integration-inline-sections"/>
+<unattached story="verify-001"/>

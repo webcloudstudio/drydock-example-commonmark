@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>workspace/targets/commonmark/blueprint/FEATURE-Entities.md</title>
+<link rel="stylesheet" href="../../../../../assets/kit.css">
+</head>
+<body>
+<main>
+<header class="fileheader"><div class="kind">Run artifact</div><h1>workspace/targets/commonmark/blueprint/FEATURE-Entities.md</h1><div class="filenav"><a href="../../../../../index.html">&larr; Report</a><a href="../../../../../workspace/targets/commonmark/blueprint/FEATURE-Entities.md">Raw file</a></div></header>
+<article class="doc"><hr>
+<p>drydock_blueprint_id: 2d94e79b-9823-4623-adfe-8ea0f87d7dda drydock_core_id: 2d94e79b-9823-4623-adfe-8ea0f87d7dda</p>
+<hr>
+<h1>FEATURE: Entities</h1>
+<div class="scroll"><table><thead><tr><th>Field</th><th>Value</th></tr></thead><tbody><tr><td>Version</td><td>20261119 V1</td></tr><tr><td>Description</td><td>Named, decimal and hexadecimal character reference decoding using the standard library HTML5 entity table.</td></tr><tr><td>Depends On</td><td>FEATURE-Cli.md</td></tr><tr><td>Provides</td><td>entity_decoding</td></tr><tr><td>Phase</td><td>1</td></tr></tbody></table></div>
+<h2>Purpose</h2>
+<p>Provide <code>commonmark_core.entities</code>. The helpers are tested directly here because rendering the full <code>Entity and numeric character references</code> section needs the inline parser. A later integration story runs those examples through the executable.</p>
+<h2>Interface</h2>
+<ul><li><code>entities.decode_entity_at(text: str, pos: int) -&gt; tuple[str, int] | None</code>. If a valid reference starts at <code>text[pos]</code>, it returns <code>(replacement, end_index)</code>, where <code>end_index</code> is the index just past the semicolon. Otherwise it returns <code>None</code>.</li><li><code>entities.unescape_entities(s: str) -&gt; str</code>: replaces every valid reference in <code>s</code>, for destinations, titles and info strings.</li></ul>
+<h2>Behavior</h2>
+<ul><li>Named references are <code>&amp;</code> + name + <code>;</code>, where <code>name;</code> is a key of Python&#x27;s <code>html.entities.html5</code>. This includes entities that map to multiple code points. No Markdown library is used.</li><li>References without a trailing semicolon, unknown names, and malformed forms stay literal.</li><li>Decimal references are <code>&amp;#</code> plus 1-7 digits. Hexadecimal references are <code>&amp;#x</code> or <code>&amp;#X</code> plus 1-6 hex digits.</li><li>Zero, surrogates (U+D800-U+DFFF), and values above U+10FFFF become U+FFFD.</li><li>References are not recognised in code spans or code blocks. They never create structure.</li></ul>
+<h2>Programmatic Acceptance</h2>
+<p>=== AC entities-named-all ===<br>Intent: Every semicolon-terminated HTML5 entity name, including multi-code-point ones, decodes to its table value with the correct end index.</p>
+<p>from html.entities import html5 from commonmark_core import entities</p>
+<p>count = 0 for key, value in html5.items(): if not key.endswith(&quot;;&quot;): continue src = &quot;&amp;&quot; + key text = &quot;ab&quot; + src + &quot;cd&quot; end = 2 + len(src) assert entities.decode_entity_at(text, 2) == (value, end), key count += 1 print(count, &quot;entities checked&quot;) assert count &gt; 2000 === END AC entities-named-all ===</p>
+<p>=== AC entities-named-no-semicolon ===<br>Intent: Names without a trailing semicolon, and names not in the table, are not decoded.</p>
+<p>from html.entities import html5 from commonmark_core import entities</p>
+<p>for key in html5: if key.endswith(&quot;;&quot;): continue text = &quot;&amp;&quot; + key + &quot; &quot; assert entities.decode_entity_at(text, 0) is None, key assert entities.decode_entity_at(&quot;&amp;MadeUpEntity;&quot;, 0) is None assert entities.decode_entity_at(&quot;&amp;ThisIsNotDefined;&quot;, 0) is None assert entities.decode_entity_at(&quot;&amp;;&quot;, 0) is None === END AC entities-named-no-semicolon ===</p>
+<p>=== AC entities-numeric-valid ===<br>Intent: Decimal and hexadecimal references with valid code points decode to the matching character, including uppercase X.</p>
+<p>from commonmark_core import entities</p>
+<p>for cp in (35, 1234, 992, 65, 1114111): src = &quot;&amp;#&quot; + str(cp) + &quot;;&quot; assert entities.decode_entity_at(src, 0) == (chr(cp), len(src)), cp for cp in (34, 3334, 3243): for marker in (&quot;&amp;#x&quot;, &quot;&amp;#X&quot;): for digits in (format(cp, &quot;x&quot;), format(cp, &quot;X&quot;)): src = marker + digits + &quot;;&quot; assert entities.decode_entity_at(src, 0) == (chr(cp), len(src)), src === END AC entities-numeric-valid ===</p>
+<p>=== AC entities-numeric-invalid ===<br>Intent: Zero, surrogate and out-of-range code points become U+FFFD, while over-long or empty digit strings stay literal.</p>
+<p>from commonmark_core import entities</p>
+<p>replacement = chr(0xFFFD) for cp in (0, 0xD800, 0xDFFF, 0x110000, 9999999): src = &quot;&amp;#&quot; + str(cp) + &quot;;&quot; assert entities.decode_entity_at(src, 0) == (replacement, len(src)), cp hexsrc = &quot;&amp;#x110000;&quot; assert entities.decode_entity_at(hexsrc, 0) == (replacement, len(hexsrc)) for bad in (&quot;&amp;#87654321;&quot;, &quot;&amp;#;&quot;, &quot;&amp;#x;&quot;, &quot;&amp;#x1234567;&quot;, &quot;&amp;#abcdef0;&quot;, &quot;&amp;x;&quot;, &quot;&amp;#35&quot;): assert entities.decode_entity_at(bad, 0) is None, bad === END AC entities-numeric-invalid ===</p>
+<p>=== AC entities-unescape-string ===<br>Intent: The string-level helper replaces valid references and leaves invalid ones untouched.</p>
+<p>from html.entities import html5 from commonmark_core import entities</p>
+<p>sep = &quot; &quot; names = (&quot;ouml;&quot;, &quot;amp;&quot;, &quot;ngE;&quot;) src = sep.join(&quot;&amp;&quot; + n for n in names) expected = sep.join(html5[n] for n in names) assert entities.unescape_entities(src) == expected invalid = &quot;&amp;copy &amp;MadeUpEntity; &amp;#; plain&quot; assert entities.unescape_entities(invalid) == invalid === END AC entities-unescape-string ===</p>
+<h2>User Acceptance</h2>
+<ul><li>None.</li></ul>
+<h2>Guardrails</h2>
+<ul><li>No public Markdown implementation is used.</li><li>The entity table comes from the Python standard library only. No network access.</li><li>The <code>Entity and numeric character references</code> section examples that need inline parsing are gated by the inline integration story. No case is dropped.</li><li>Staged assets under <code>sources/</code> are never modified.</li></ul></article>
+</main>
+</body>
+</html>

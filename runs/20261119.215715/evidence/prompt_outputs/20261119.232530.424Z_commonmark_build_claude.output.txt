@@ -1,0 +1,33 @@
+Baseline is green (1075 unit tests), and the Images spec section fails 19 of 22 examples as expected. Now I'll add the image opener, the image node, and its rendering to `inlines.py`.Next, register the `!` trigger and add the image rendering branch.Now I'll run the Images spec section and the existing unit suite.All 22 Images examples pass and the 1075 unit tests stay green. Next I'll check the Links examples the story cites (519, 522, 533) and the sections most likely to regress.Every related section passes. Now I'll add a test module beside the existing ones, covering the image forms, escaping, alt flattening, and the delimiter-stack edge cases.I left a weak assertion (`or True`) and a redundant test in that file. Fixing both before running it.One failure, and it's my expectation, not the code: the text is `a `, then `x`, so `alt="a x"` is correct. Correcting the test.Images are implemented. All 22 `Images` spec examples pass, and the unit suite is at 1114 passing (1075 before, plus 39 new image tests).
+
+**What changed**
+- `commonmark_core/inlines.py`:
+  - A `!` directly before `[` pushes an image opener on the delimiter stack. Any other `!` stays literal.
+  - The existing look-for-link procedure now builds an `image` node for image openers. Inline, full, collapsed and shortcut forms all go through it.
+  - Images don't deactivate earlier `[` openers, so a link can contain an image and an image can contain a link.
+  - `alt` is computed as plain text: emphasis and link markup are dropped, nested image alt is flattened in, code span content is kept.
+  - Rendering is `<img src alt title />`, with `src`, `alt` and `title` HTML-escaped and `title` omitted when empty or absent.
+- `tests/test_images.py`: new tests for each form, alt flattening, escaping, bang literals, and bracket interactions. They check return values and parsed node attributes.
+
+**Checks run**
+- `sources/spec_tests.py --pattern '^Images$'`: 22 passed, 0 failed. This covers the numbered examples in the AC list (574–595).
+- Links (90 passed, including 519, 522, 533), Backslash escapes, Emphasis, Code spans, Autolinks and Raw HTML sections: all pass, so no regressions there.
+- `.venv/bin/python -m pytest -q`: 1114 passed.
+- I did not run `sources/full_test.sh`, since this story is scoped. No `sources/` files were modified.
+
+**Choices I made**
+- Raw HTML inside an image description is dropped from `alt`, per the story's "plain-string content only" guardrail.
+- Softbreaks and hard breaks inside a description become `\n` in `alt`. The spec doesn't pin this down.
+
+<blueprint-decisions>
+[{"spec":"FEATURE-Images.md","severity":"Low","subject":"Line endings inside image alt text","decision":"Softbreak and hard break nodes in an image description are rendered as a newline in alt. The spec does not say how line endings appear in alt. I chose newline to match the plain-text rendering used by the reference implementations. Is that acceptable?"}]
+</blueprint-decisions>
+
+RESULT: SUCCESS
+
+FILES CHANGED:
+- commonmark_core/inlines.py
+- tests/test_images.py
+
+SUMMARY:
+Implemented image syntax (inline, full, collapsed and shortcut forms) by adding a `!` opener on the delimiter stack, building `image` nodes through the existing look-for-link procedure, computing plain-text alt, and rendering `<img src alt title />` with HTML escaping. Verified with the Images spec section (22/22), related Links and inline sections (all passing), and the unit suite (1114 passed). Full conformance suite was not run because the story is scoped.

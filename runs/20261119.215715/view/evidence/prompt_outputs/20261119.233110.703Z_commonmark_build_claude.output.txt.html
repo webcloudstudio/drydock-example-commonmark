@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>evidence/prompt_outputs/20261119.233110.703Z_commonmark_build_claude.output.txt</title>
+<link rel="stylesheet" href="../../../assets/kit.css">
+</head>
+<body>
+<main>
+<header class="fileheader"><div class="kind">Run artifact</div><h1>evidence/prompt_outputs/20261119.233110.703Z_commonmark_build_claude.output.txt</h1><div class="filenav"><a href="../../../index.html">&larr; Report</a><a href="../../../evidence/prompt_outputs/20261119.233110.703Z_commonmark_build_claude.output.txt">Raw file</a></div></header>
+<article class="doc"><pre>I&#x27;ll start by checking the build directory&#x27;s current state and the staged sources.The core pipeline is in place. Next I&#x27;ll run each inline section through the staged runner to see where things stand before changing anything.Every inline section already passes through the runner. Next I&#x27;ll check the all-entities requirement and the existing test suite.All 14 inline selectors pass, all 2125 HTML5 entities decode correctly, and the existing suite is green at 1141 tests. The block has no integration test file for its own criteria yet, so I&#x27;ll check the escaping behavior the spec calls for, then write one.Escaping is correct, and the output is clean. The block&#x27;s acceptance checks have no test file yet, so I&#x27;ll write one that mirrors the existing block-section integration test. It covers each section with its own parametrized case, plus a dump check that the selectors own examples and a stricter entity check that reads the output back and verifies escaping.Block 16 is built and verified: the inline-level sections of the corpus pass under scoped runs, and the entity check passes for all 2125 HTML5 names. I didn&#x27;t need to change any product code, because the existing inline implementation already satisfied these sections. The one new file is the integration test that gates them.
+
+**What I checked**
+- Each of the 14 scoped selectors (the 13 inline sections in the story plus Setext headings from the acceptance criteria) passes completely. Example counts: Precedence 1, Inlines 1, Backslash escapes 13, Entity refs 17, Code spans 22, Emphasis 132, Links 90, Images 22, Autolinks 19, Raw HTML 21, Hard breaks 15, Soft breaks 2, Textual content 3, Setext 27.
+- All 2125 `html5` entries ending in `;` render as one paragraph each, and each decodes back to the table value. `&amp;`, `&lt;`, `&gt;` and `&quot;` stay escaped in the output.
+- Full `pytest -q`: 1178 passed, including the 37 new tests.
+- Full conformance run (`sh sources/full_test.sh`): `655 passed, 0 failed, 0 errored, 0 skipped`. I piped that run through `tail`, so the `rc=0` I printed is tail&#x27;s exit code, not the script&#x27;s. The runner&#x27;s tally line matches the clean-run check the script looks for.
+
+**Files changed**
+- `tests/test_inline_sections_integration.py` (new, untracked): this is the test file for the block&#x27;s acceptance criteria. It runs each selector through the runner and checks the exit status. A dump check confirms each selector owns examples, and a negative case confirms a non-matching selector owns none. It also checks that every named entity renders as its decoded character, and that the markup entities stay escaped.
+
+**Choices I made**
+- I wrote the entity checks against the launcher through stdin and stdout, then read the paragraphs back. I did not call the in-process function.
+- I left `sources/` and everything else untouched. I did not commit, per the build instructions.
+
+Nothing is blocked, and no acceptance criterion needs flagging as broken.</pre></article>
+</main>
+</body>
+</html>

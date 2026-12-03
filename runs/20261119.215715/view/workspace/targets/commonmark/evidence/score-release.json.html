@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>workspace/targets/commonmark/evidence/score-release.json</title>
+<link rel="stylesheet" href="../../../../../assets/kit.css">
+</head>
+<body>
+<main>
+<header class="fileheader"><div class="kind">Run artifact</div><h1>workspace/targets/commonmark/evidence/score-release.json</h1><div class="filenav"><a href="../../../../../index.html">&larr; Report</a><a href="../../../../../workspace/targets/commonmark/evidence/score-release.json">Raw file</a></div></header>
+<article class="doc"><pre>{
+  &quot;schema_version&quot;: 5,
+  &quot;recorded_at&quot;: &quot;2026-11-19T23:44:20+00:00&quot;,
+  &quot;target&quot;: &quot;commonmark&quot;,
+  &quot;verdict&quot;: &quot;PASSED&quot;,
+  &quot;verdict_line&quot;: &quot;commonmark: PASSED \u2014 1 of 1&quot;,
+  &quot;statement&quot;: &quot;commonmark: PASSED \u2014 1 of 1\n\n  st-001  MET       governed_gate full: outcome PASS, argv [sh, sources/full_test.sh], return_code 0, timed_out false; governed_gate stdout: \&quot;655 passed, 0 failed, 0 errored, 0 skipped\&quot;; code identity 515309651d79a67d2d12d64d6cf57a7a0cd22e92, dirty false (tree is clean against the identity the gate ran on)&quot;,
+  &quot;complete&quot;: true,
+  &quot;governed_gate&quot;: {
+    &quot;name&quot;: &quot;full&quot;,
+    &quot;outcome&quot;: &quot;PASS&quot;,
+    &quot;argv&quot;: [
+      &quot;sh&quot;,
+      &quot;sources/full_test.sh&quot;
+    ],
+    &quot;return_code&quot;: 0,
+    &quot;duration_ms&quot;: 16453,
+    &quot;detail&quot;: &quot;&quot;,
+    &quot;timed_out&quot;: false,
+    &quot;build_identity&quot;: &quot;98c21d5e355a5ed8&quot;,
+    &quot;stdout&quot;: &quot;655 passed, 0 failed, 0 errored, 0 skipped\n&quot;,
+    &quot;stderr&quot;: &quot;&quot;
+  },
+  &quot;criteria&quot;: [
+    {
+      &quot;criterion_id&quot;: &quot;st-001&quot;,
+      &quot;verdict&quot;: &quot;MET&quot;,
+      &quot;rationale&quot;: &quot;The governed full gate ran `sh sources/full_test.sh` against the tree and returned 0 with 655 passed, 0 failed, 0 errored, and 0 skipped.&quot;,
+      &quot;evidence&quot;: [
+        &quot;governed_gate full: outcome PASS, argv [sh, sources/full_test.sh], return_code 0, timed_out false&quot;,
+        &quot;governed_gate stdout: \&quot;655 passed, 0 failed, 0 errored, 0 skipped\&quot;&quot;,
+        &quot;code identity 515309651d79a67d2d12d64d6cf57a7a0cd22e92, dirty false (tree is clean against the identity the gate ran on)&quot;
+      ]
+    }
+  ],
+  &quot;guardrail_ids&quot;: [],
+  &quot;observations&quot;: [],
+  &quot;blockers&quot;: [],
+  &quot;attestations&quot;: [],
+  &quot;kit_faults&quot;: [],
+  &quot;warnings&quot;: [],
+  &quot;improvements&quot;: [
+    &quot;Add observable criteria for the parts of the CommonMark deliverable the conformance suite does not cover, such as a CLI or library entry point that renders a given Markdown string to the expected HTML, each with a command or probe a grader can run.&quot;,
+    &quot;Add a criterion that the full gate was run against the release tree itself, so the pass is tied to the artifact being shipped and not only to the code identity recorded in the facts.&quot;
+  ],
+  &quot;identities&quot;: {
+    &quot;code&quot;: &quot;515309651d79a67d2d12d64d6cf57a7a0cd22e92&quot;,
+    &quot;sea_trials&quot;: &quot;0bec2486b8d5c48ca1077f9320bc1686045d3e380a44a4bcc777ea6d77ab9d2a&quot;,
+    &quot;blueprint&quot;: {
+      &quot;ARCHITECTURE.md&quot;: &quot;f97253ec294c409d0fbe0b25a659863bd8c1576ad1d87ff136bb7300aed6b120&quot;,
+      &quot;ARCHITECTURE_compact.md&quot;: &quot;547de27edae5304164b6898a754258a56710c38372b6375e62210a1381e15135&quot;,
+      &quot;FEATURE-AtxHeadings.md&quot;: &quot;af5e6079e415e89662e188a201819020744d771bdf1bd39e1d30ee281aea5e44&quot;,
+      &quot;FEATURE-Autolinks.md&quot;: &quot;125522e8c37781a43640780053908cfa29637d00a1ef99496ba32572f699b389&quot;,
+      &quot;FEATURE-BackslashEscapes.md&quot;: &quot;7f385fe405b98ccd01cead27b9080c359598be0b54ad8647e9d9d7e532af3bec&quot;,
+      &quot;FEATURE-BlockQuotes.md&quot;: &quot;5073a9a8207b7b37960385a94b83a81d49d3e88bc55162a30d40c79782ba578c&quot;,
+      &quot;FEATURE-BlockSectionsIntegration.md&quot;: &quot;49aa4fef332a004daa71649e1297050105ba4655e82a8035cc1a8d2c245aff92&quot;,
+      &quot;FEATURE-Cli.md&quot;: &quot;38000b7c5c086b76fd6dcd82f0bf241d4ab95219821d2ca7942e8b63388384c6&quot;,
+      &quot;FEATURE-CodeSpans.md&quot;: &quot;d92223c357c286d529446e48f829024af63f2d80000e06ace18e35dc8f061c37&quot;,
+      &quot;FEATURE-Emphasis.md&quot;: &quot;6d2bd82a339186f09d7bd34b28151618dd1dc59605fb287f46367c2121171010&quot;,
+      &quot;FEATURE-Entities.md&quot;: &quot;533b6d892af5180cd59f7bcf452700ff1f4167a8fe3569041dcd7175a3b6e574&quot;,
+      &quot;FEATURE-FencedCode.md&quot;: &quot;c4bc315377c7660001180c1d9645f2ff1a12bcf52b9bffda077369bde4faf9a5&quot;,
+      &quot;FEATURE-HardBreaks.md&quot;: &quot;fea4e4282cafd4fb83e1a018487e8bbfc5c48849b892edfcb2a9fb090562ac4a&quot;,
+      &quot;FEATURE-HtmlBlocks.md&quot;: &quot;00f54f49f67d46d2257e41c999c95ee8a3c34e7f64ec766307ecc979efbfb76f&quot;,
+      &quot;FEATURE-Images.md&quot;: &quot;6cb6720f40446d41bb35ad5c03dde7716f1909d0197c699043eefbe7e2264653&quot;,
+      &quot;FEATURE-IndentedCode.md&quot;: &quot;f352c52f7bd3857b20eba011ec5bc10fc5e4c66431876d003a5588cae5d43e8f&quot;,
+      &quot;FEATURE-InlineLinks.md&quot;: &quot;197bf8697b60794a5280bdfec36b7e03aaf3ffc7d05844cbe759af7d5aba2528&quot;,
+      &quot;FEATURE-InlineSectionsIntegration.md&quot;: &quot;9277c86701c8085ce9282889c938389133d4f88814b8c9affe872da9faafbf70&quot;,
+      &quot;FEATURE-InlineText.md&quot;: &quot;7a65dcf6be09247b316424252e29f3b83ab061ee33d669342e398065c4ee0154&quot;,
+      &quot;FEATURE-LinkReferenceDefinitions.md&quot;: &quot;5013be3b34f56a95b417ee2b7e4b4106c5bd09280308de9cfa5c88192097c123&quot;,
+      &quot;FEATURE-ListItems.md&quot;: &quot;a6c91afb83a3fa470dcf0888857d427df91d9f6706f9acef340257fd5a9e675a&quot;,
+      &quot;FEATURE-Lists.md&quot;: &quot;e7466bea29a20bb777dd0fc6d02a97315304ae09fcc5471cb8f5796db046020d&quot;,
+      &quot;FEATURE-Paragraphs.md&quot;: &quot;066a144288d747ea3684f95b67042b7e33fcc1c8f9c83360d29a4cdc0c3be562&quot;,
+      &quot;FEATURE-RawHtml.md&quot;: &quot;78a15dde29de869632b4416b0bcf7362ed2afdf589353d54e0bf7003ff3b2697&quot;,
+      &quot;FEATURE-ReferenceLinks.md&quot;: &quot;b4f2e8ab7b70e74051989fd5d2bf772b781af138016bdb24b739beba84d596e3&quot;,
+      &quot;FEATURE-SetextHeadings.md&quot;: &quot;dfea577c38d839b57b4e33fdea4bf7c80177a7453ac8eb0d75a5077d2dbdc1ea&quot;,
+      &quot;FEATURE-Tabs.md&quot;: &quot;1fca1e19c4fb3e23af3733ced0e609a9963d47f912ae76928db8ecadd3e86dfb&quot;,
+      &quot;FEATURE-ThematicBreaks.md&quot;: &quot;fac9faa33ab7670346c28d650a9c07c730e925b2c30de8fd80c85abfde935f68&quot;,
+      &quot;VERIFICATION.md&quot;: &quot;0f36068977f8d73035e010626330a0a13beef459f2f97447e4057cf06a314038&quot;
+    }
+  },
+  &quot;execution_id&quot;: &quot;20261119.234415.288Z-127cab21&quot;
+}
+</pre></article>
+</main>
+</body>
+</html>

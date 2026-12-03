@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>evidence/prompts/20261119.222150.691Z_commonmark_lineage_attribute_claude.prompt.md</title>
+<link rel="stylesheet" href="../../../assets/kit.css">
+</head>
+<body>
+<main>
+<header class="fileheader"><div class="kind">Run artifact</div><h1>evidence/prompts/20261119.222150.691Z_commonmark_lineage_attribute_claude.prompt.md</h1><div class="filenav"><a href="../../../index.html">&larr; Report</a><a href="../../../evidence/prompts/20261119.222150.691Z_commonmark_lineage_attribute_claude.prompt.md">Raw file</a></div></header>
+<article class="doc"><h1>Attribute Stories to Source Requirements</h1>
+<p>You are the lineage attribution agent. You are given one imported source file and the complete list of stories that already exist for this Target. Identify the distinct requirements the source states, and for each one name the stories that implement it.</p>
+<p>This is a matching task against a closed set. Every story you may name is listed in <code>&lt;stories&gt;</code>. You are not decomposing work, proposing new stories, or judging whether the existing stories are correct.</p>
+<h2>Method</h2>
+<ol><li>Read the source and identify each distinct requirement it states. A requirement is a thing the</li></ol>
+<p>system must do, at whatever granularity the author wrote it. One sentence may state one requirement that several stories implement — for example &quot;add a table and show it on screen&quot; is one requirement implemented by a schema story, a route story, and a view story. Do not split a requirement to make the mapping tidier, and do not merge two requirements that a reader would act on separately.</p>
+<ol><li>Give each requirement a short kebab-case name that describes it. The name is an identifier, not</li></ol>
+<p>a summary: <code>mark-book-read</code>, not <code>the-reader-can-mark-a-book-as-read</code>.</p>
+<ol><li>For each requirement, list every story that implements any part of it. A story may implement</li></ol>
+<p>more than one requirement; a requirement may need more than one story.</p>
+<ol><li>List any story that implements no requirement in the source as <code>&lt;unattached&gt;</code>. This is expected</li></ol>
+<p>and correct for foundational work — application scaffolding, configuration, shared UI framing, test harnesses — that the author never asked for by name. Do not force such a story onto an unrelated requirement.</p>
+<h2>Rules</h2>
+<ul><li>Copy story ids byte-for-byte from <code>&lt;stories&gt;</code>, preserving underscores, hyphens, and case; never invent or normalize one.</li><li>Every story appears in one or more requirement <code>stories</code> attributes, or once as <code>&lt;unattached&gt;</code>, never both.</li><li>Quote the requirement text verbatim from the source in the tag body. Do not paraphrase it.</li><li>Emit nothing but the tags below. No preamble, no commentary, no explanation.</li></ul>
+<h2>Output</h2>
+<pre><code>&lt;requirement name=&quot;add-remove-books&quot; stories=&quot;add-book,remove-book,database&quot;&gt;
+The reader can add a book with a title and author, view the books in the order added, and remove a book.
+&lt;/requirement&gt;
+&lt;requirement name=&quot;reject-empty-fields&quot; stories=&quot;validate-book&quot;&gt;
+An empty title or author is rejected with a clear error message.
+&lt;/requirement&gt;
+&lt;unattached story=&quot;architecture&quot;/&gt;
+&lt;unattached story=&quot;ui-general&quot;/&gt;</code></pre>
+<h1>Attribution job</h1>
+<p>&lt;source name=&quot;full_test.sh&quot;&gt; #!/bin/sh</p>
+<h1>full_test.sh — scoring entry point. Do not filter, skip, or reinterpret.</h1>
+<p>#</p>
+<h1><code>drydock uat</code> runs <code>sh sources/full_test.sh</code> from the completed application root and takes its</h1>
+<h1>exit code and output as the score. The interface check is separate from the conformance run so</h1>
+<h1>that a missing or non-executable program and a genuine conformance failure are distinguishable</h1>
+<h1>in the evidence. The program path is the harness&#x27;s only knowledge of the implementation</h1>
+<h1>language; the harness itself is language-neutral.</h1>
+<p>#</p>
+<h1>The suite runs unfiltered: no --pattern, no --number, no selector of any kind. spec_tests.py</h1>
+<h1>exits with failed + errored, so exit 0 means the complete CommonMark 0.31.2 suite passed.</h1>
+<p>set -eu</p>
+<p>if [ ! -x ./commonmark ]; then echo &quot;error: no executable ./commonmark at the application root.&quot; &gt;&amp;2 echo &quot;The deliverable is an executable named commonmark that reads UTF-8 Markdown on stdin&quot; &gt;&amp;2 echo &quot;and writes HTML to stdout.&quot; &gt;&amp;2 exit 1 fi</p>
+<h1>spec_tests.py imports cmark and normalize as siblings, so the staged directory has to be on the</h1>
+<h1>import path. The program is passed absolute because the runner spawns it from its own cwd.</h1>
+<p>PYTHONPATH=&quot;$PWD/sources${PYTHONPATH:+:$PYTHONPATH}&quot; export PYTHONPATH</p>
+<p>set +e output=$(python3 sources/spec_tests.py --program &quot;$PWD/commonmark&quot; --spec sources/spec.txt 2&gt;&amp;1) status=$? set -e</p>
+<p>printf &#x27;%s\n&#x27; &quot;$output&quot;</p>
+<h1>The runner exits with failed + errored, which a shell truncates modulo 256: exactly 256 or 512</h1>
+<h1>failures would exit 0 and read as a pass. The harness therefore confirms the tally rather than</h1>
+<h1>trusting the status alone, and reports a clean run only when both agree. This is the scoring</h1>
+<h1>instrument reading its own instrument; the acceptance check above it still asserts nothing but</h1>
+<h1>this script&#x27;s exit code.</h1>
+<p>if [ &quot;$status&quot; -ne 0 ]; then exit 1 fi if ! printf &#x27;%s\n&#x27; &quot;$output&quot; | grep -q &#x27;0 failed, 0 errored, 0 skipped&#x27;; then echo &quot;error: conformance runner exited 0 but did not report a clean unfiltered suite.&quot; &gt;&amp;2 exit 1 fi &lt;/source&gt;</p>
+<p>&lt;stories&gt; &lt;story id=&quot;foundation&quot; implements=&quot;ARCHITECTURE.md&quot;&gt;Scaffold the Python project, environment, launcher layout and the commonmark_core package skeleton with its module contracts.&lt;/story&gt; &lt;story id=&quot;cli-001&quot; implements=&quot;FEATURE-Cli.md&quot;&gt;Provide the executable <code>commonmark</code> that reads UTF-8 Markdown on stdin and writes HTML on stdout, with input normalization and a README.&lt;/story&gt; &lt;story id=&quot;leaf-paragraphs&quot; implements=&quot;FEATURE-Paragraphs.md&quot;&gt;Block parser core: paragraphs, blank lines, and the HTML paragraph rendering path.&lt;/story&gt; &lt;story id=&quot;inl-002&quot; implements=&quot;FEATURE-BackslashEscapes.md&quot;&gt;Backslash escapes.&lt;/story&gt; &lt;story id=&quot;inl-003&quot; implements=&quot;FEATURE-Entities.md&quot;&gt;Entity and numeric character references with the full HTML5 entity set.&lt;/story&gt; &lt;story id=&quot;leaf-thematic&quot; implements=&quot;FEATURE-ThematicBreaks.md&quot;&gt;Thematic breaks.&lt;/story&gt; &lt;story id=&quot;leaf-indented-code&quot; implements=&quot;FEATURE-IndentedCode.md&quot;&gt;Indented code blocks.&lt;/story&gt; &lt;story id=&quot;leaf-linkref&quot; implements=&quot;FEATURE-LinkReferenceDefinitions.md&quot;&gt;Link reference definitions and the reference map, with shared label/destination/title parsing.&lt;/story&gt; &lt;story id=&quot;leaf-atx&quot; implements=&quot;FEATURE-AtxHeadings.md&quot;&gt;ATX headings.&lt;/story&gt; &lt;story id=&quot;leaf-fenced&quot; implements=&quot;FEATURE-FencedCode.md&quot;&gt;Fenced code blocks.&lt;/story&gt; &lt;story id=&quot;leaf-html-blocks&quot; implements=&quot;FEATURE-HtmlBlocks.md&quot;&gt;HTML blocks, all seven start/end condition kinds.&lt;/story&gt; &lt;story id=&quot;cont-blockquote&quot; implements=&quot;FEATURE-BlockQuotes.md&quot;&gt;Block quotes with lazy continuation.&lt;/story&gt; &lt;story id=&quot;cont-list-items&quot; implements=&quot;FEATURE-ListItems.md&quot;&gt;List items: indentation rules, blank-line starts, lazy continuation.&lt;/story&gt; &lt;story id=&quot;cont-lists&quot; implements=&quot;FEATURE-Lists.md&quot;&gt;Lists, list types, start numbers, and tight/loose rendering.&lt;/story&gt; &lt;story id=&quot;leaf-setext&quot; implements=&quot;FEATURE-SetextHeadings.md&quot;&gt;Setext headings.&lt;/story&gt; &lt;story id=&quot;cont-tabs&quot; implements=&quot;FEATURE-Tabs.md&quot;&gt;Tab handling in block structure.&lt;/story&gt; &lt;story id=&quot;inl-001&quot; implements=&quot;FEATURE-InlineText.md&quot;&gt;Inline parser framework: text, soft line breaks, and block-over-inline precedence.&lt;/story&gt; &lt;story id=&quot;inl-004&quot; implements=&quot;FEATURE-CodeSpans.md&quot;&gt;Code spans.&lt;/story&gt; &lt;story id=&quot;inl-009&quot; implements=&quot;FEATURE-Autolinks.md&quot;&gt;Autolinks.&lt;/story&gt; &lt;story id=&quot;inl-010&quot; implements=&quot;FEATURE-RawHtml.md&quot;&gt;Raw inline HTML.&lt;/story&gt; &lt;story id=&quot;inl-005&quot; implements=&quot;FEATURE-Emphasis.md&quot;&gt;Emphasis and strong emphasis using the delimiter-run algorithm.&lt;/story&gt; &lt;story id=&quot;inl-011&quot; implements=&quot;FEATURE-HardBreaks.md&quot;&gt;Hard line breaks.&lt;/story&gt; &lt;story id=&quot;inl-006&quot; implements=&quot;FEATURE-InlineLinks.md&quot;&gt;Inline links with destination and title parsing, and the look-for-link procedure.&lt;/story&gt; &lt;story id=&quot;inl-007&quot; implements=&quot;FEATURE-ReferenceLinks.md&quot;&gt;Reference links: full, collapsed, shortcut.&lt;/story&gt; &lt;story id=&quot;inl-008&quot; implements=&quot;FEATURE-Images.md&quot;&gt;Images.&lt;/story&gt; &lt;story id=&quot;integration-block-sections&quot; implements=&quot;FEATURE-BlockSectionsIntegration.md&quot;&gt;Gate the complete block-level sections of the corpus once inline parsing is available.&lt;/story&gt; &lt;story id=&quot;integration-inline-sections&quot; implements=&quot;FEATURE-InlineSectionsIntegration.md&quot;&gt;Gate the complete inline-level sections of the corpus.&lt;/story&gt; &lt;story id=&quot;verify-001&quot; implements=&quot;VERIFICATION.md&quot;&gt;Terminal verification: the complete supplied conformance suite passes.&lt;/story&gt; &lt;/stories&gt;</p></article>
+</main>
+</body>
+</html>

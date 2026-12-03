@@ -1,0 +1,26 @@
+Baseline is green (988 passed), and the Links spec subset currently fails 67 examples as expected. The `[` and `]` triggers have no handlers yet. I'll add the bracket opener and closer, the inline-link tail parser in `linkparse`, and an `active`/`image` flag on the delimiter entries.Now the inline scanner: the `[` opener, the `]` look-for-link procedure, and link node construction.Running the scoped Links examples, the declared acceptance checks, and the existing unit suite.All 12 declared checks pass, and Links went from 23 to 54 passing. Next I'll confirm the remaining failures are only reference or image forms and not inline-link cases this story should cover.The remaining 36 failures are image examples (519, 522) and reference-link forms (529 onward), which belong to the later Images and Reference Links stories. Now I'll add a unit test file for the new behavior, asserting on returned node structures and HTML.I wrote a few sloppy lines in that file: a dead conditional, a duplicated test, and one wrong end index (the spaces-and-tabs case is 13 characters, not 14). Fixing them before running.New tests pass (55) and the full unit suite is green at 1043. To check for regressions in other spec sections, I'll compare the full spec run against the committed HEAD in a scratch copy.The totals moved from 541 to 580 passing, but Links alone gained 31, so I'll diff the per-example results to rule out a hidden regression elsewhere.That attempt was tangled. I'll use one clean script that runs both launchers on every example and diffs the results.RESULT: SUCCESS
+
+FILES CHANGED:
+- commonmark_core/inlines.py
+- commonmark_core/linkparse.py
+- commonmark_core/emphasis.py
+- tests/test_inline_links.py
+
+SUMMARY:
+Inline links are implemented. `[` pushes a bracket opener onto the delimiter stack. `]` runs the look-for-link procedure: nearest `[` opener, literal `]` if none, literal `]` and removal if the opener is inactive, otherwise the inline tail is parsed. On success the inlines after the opener are wrapped in a link node after running process emphasis with the opener as `stack_bottom`, and earlier non-image `[` openers are deactivated so links never nest. On failure the opener is removed and `]` is emitted literally. Destinations are percent-encoded when stored, and `href`/`title` are HTML-escaped on render; an empty title is omitted.
+
+- `linkparse.parse_inline_link` parses the `( dest "title" )` tail. Whitespace is spaces, tabs and at most one line ending. An empty destination is allowed when `)` follows directly.
+- `emphasis.Delimiter` gained `active` and `image` fields with defaults, so existing emphasis behaviour is unchanged.
+
+Choices I made:
+- Reference forms are not attempted. A failed inline tail falls through to literal `]`, with a comment marking where the Reference Links story hooks in.
+- The `![` opener is modelled through the `image` flag so the shared procedure is complete, but the `!` trigger is not registered; that belongs to the Images story.
+
+Checks run:
+- Declared acceptance checks, `--pattern '^Links$' --number N` for 484, 490, 494, 497, 507, 512, 517, 520, 521, 523, 524, 527: all 12 pass.
+- Links section: 54 passed, 36 failed. The failures are image examples 519 and 522 and reference-link forms from 529 onward, which are out of scope for this block.
+- Full spec (655 examples), compared per example against the committed HEAD: 0 regressions, 39 newly passing (31 Links, 6 Emphasis, 1 Backslash escapes, 1 Entity references).
+- `pytest -q`: 1043 passed, including 55 new tests in `tests/test_inline_links.py`.
+- The full conformance suite (`sh sources/full_test.sh`) was not run to a pass, since it cannot pass until the later stories land.
+
+Nothing was committed.

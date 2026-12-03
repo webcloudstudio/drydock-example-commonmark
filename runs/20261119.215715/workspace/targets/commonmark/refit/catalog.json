@@ -1,0 +1,493 @@
+{
+  "blueprints": {
+    "196f0e9b-9163-4700-84cf-0b7d59103d07": {
+      "core_id": "196f0e9b-9163-4700-84cf-0b7d59103d07",
+      "lifecycle": "Active",
+      "path": "blueprint/ARCHITECTURE.md",
+      "readiness": "",
+      "revision": 1,
+      "role": "core",
+      "source_sha256": "5159ed3655e095f04a0fbee2e6fa06b586cc4d2bbbb585eebe4650e813e8b951"
+    },
+    "1c11dccd-8685-4536-907a-39cf18a779a1": {
+      "core_id": "1c11dccd-8685-4536-907a-39cf18a779a1",
+      "lifecycle": "Active",
+      "path": "blueprint/FEATURE-InlineSectionsIntegration.md",
+      "readiness": "",
+      "revision": 1,
+      "role": "core",
+      "source_sha256": "68368f7e2a24a40c030f6044b8c76fb50999412becc62f552d52c8222c6299dc"
+    },
+    "24fcb2f4-af40-4191-83a3-7770d448e312": {
+      "core_id": "24fcb2f4-af40-4191-83a3-7770d448e312",
+      "lifecycle": "Active",
+      "path": "blueprint/FEATURE-Autolinks.md",
+      "readiness": "",
+      "revision": 1,
+      "role": "core",
+      "source_sha256": "fb99f40468d286ed121f0a203d7f06748f14619fdab5edb24ad6494d32e2214d"
+    },
+    "28836cb5-73aa-49de-93bf-2206516c40a9": {
+      "core_id": "28836cb5-73aa-49de-93bf-2206516c40a9",
+      "lifecycle": "Active",
+      "path": "blueprint/FEATURE-Emphasis.md",
+      "readiness": "",
+      "revision": 1,
+      "role": "core",
+      "source_sha256": "d037f9e1c47592d4d002ab8eb45c334972c1d0e480d297002b2878837b73cdd6"
+    },
+    "2d94e79b-9823-4623-adfe-8ea0f87d7dda": {
+      "core_id": "2d94e79b-9823-4623-adfe-8ea0f87d7dda",
+      "lifecycle": "Active",
+      "path": "blueprint/FEATURE-Entities.md",
+      "readiness": "",
+      "revision": 1,
+      "role": "core",
+      "source_sha256": "3ccebfd638cc17ff8953efb5a60939ed8c0cf928d33ec821192f43019911dcdc"
+    },
+    "360b4516-c870-4b2a-9328-ffe8fa3ea869": {
+      "core_id": "360b4516-c870-4b2a-9328-ffe8fa3ea869",
+      "lifecycle": "Active",
+      "path": "blueprint/FEATURE-InlineLinks.md",
+      "readiness": "",
+      "revision": 1,
+      "role": "core",
+      "source_sha256": "10195d3741704243448d9ed281b51d2a6ce1428ce691b06b742a5b4924622ae8"
+    },
+    "399afcea-1de8-47aa-bff4-09d8d6cf5a7f": {
+      "core_id": "399afcea-1de8-47aa-bff4-09d8d6cf5a7f",
+      "lifecycle": "Active",
+      "path": "blueprint/FEATURE-ThematicBreaks.md",
+      "readiness": "",
+      "revision": 1,
+      "role": "core",
+      "source_sha256": "15342e791f3d72a75a28adb4b12b19dd2ad0f5781cd0ec021d086b0d57065252"
+    },
+    "491ca4e4-c74e-42ee-91ab-5bcf417117fd": {
+      "core_id": "491ca4e4-c74e-42ee-91ab-5bcf417117fd",
+      "lifecycle": "Active",
+      "path": "blueprint/FEATURE-Images.md",
+      "readiness": "",
+      "revision": 1,
+      "role": "core",
+      "source_sha256": "f2965472a6ef4fd800113019405ceb9fdd59f238210213da02cec2fd41deecd2"
+    },
+    "4e498a20-c161-45ef-9022-a3c164d49e2a": {
+      "core_id": "4e498a20-c161-45ef-9022-a3c164d49e2a",
+      "lifecycle": "Active",
+      "path": "blueprint/FEATURE-HardBreaks.md",
+      "readiness": "",
+      "revision": 1,
+      "role": "core",
+      "source_sha256": "f0f34c58508adf017ef569db4829f20446b0b3b0af52bcf4834eab4a91dbdecc"
+    },
+    "54a79dfd-564a-4600-beb7-eb58f1090be9": {
+      "core_id": "54a79dfd-564a-4600-beb7-eb58f1090be9",
+      "lifecycle": "Active",
+      "path": "blueprint/FEATURE-AtxHeadings.md",
+      "readiness": "",
+      "revision": 1,
+      "role": "core",
+      "source_sha256": "0fc73f354df3ee0c07cd279cfdcd2f5b27daf45e1846dc7a0d1bcba1c28b939e"
+    },
+    "57028d5a-f286-40d5-ba1e-f88096e708a7": {
+      "core_id": "57028d5a-f286-40d5-ba1e-f88096e708a7",
+      "lifecycle": "Active",
+      "path": "blueprint/FEATURE-Tabs.md",
+      "readiness": "",
+      "revision": 1,
+      "role": "core",
+      "source_sha256": "e6edc440d8901c1e0ba19418668c13c15170f86c793e54346aaea44effe72e2d"
+    },
+    "597aa91e-7424-4846-bb80-0d2faa2f1ae0": {
+      "core_id": "597aa91e-7424-4846-bb80-0d2faa2f1ae0",
+      "lifecycle": "Active",
+      "path": "blueprint/FEATURE-CodeSpans.md",
+      "readiness": "",
+      "revision": 1,
+      "role": "core",
+      "source_sha256": "000f5717d1170be64e068cb8a6c300ee38d6c3cd5bb9a5e65ecaf6cf186d5b8f"
+    },
+    "6332a537-af30-4fd8-a359-bcb20e4cda58": {
+      "core_id": "6332a537-af30-4fd8-a359-bcb20e4cda58",
+      "lifecycle": "Active",
+      "path": "blueprint/FEATURE-ReferenceLinks.md",
+      "readiness": "",
+      "revision": 1,
+      "role": "core",
+      "source_sha256": "61f4fbd822639d08254262cff5fcfd8951f95d845c6d63e3aaa624d5ed05917b"
+    },
+    "6495d3ff-dfd9-456e-8ea9-2c7a6ceba379": {
+      "core_id": "6495d3ff-dfd9-456e-8ea9-2c7a6ceba379",
+      "lifecycle": "Active",
+      "path": "blueprint/VERIFICATION.md",
+      "readiness": "",
+      "revision": 1,
+      "role": "core",
+      "source_sha256": "bfd64ff746f7a522e3fb1d09b7f4e37d33c26d8fe7b7b480b5cc5086ba6de98f"
+    },
+    "734f2eec-2c11-4b91-9a18-e5f2e53327f5": {
+      "core_id": "734f2eec-2c11-4b91-9a18-e5f2e53327f5",
+      "lifecycle": "Active",
+      "path": "blueprint/FEATURE-Cli.md",
+      "readiness": "",
+      "revision": 1,
+      "role": "core",
+      "source_sha256": "7e9c8831660dd2b6d74af6f51aa2d4d289b5e02f9b94d7b008de5864eab8decc"
+    },
+    "75d09723-751a-4f89-acb4-b8a9256110bf": {
+      "core_id": "75d09723-751a-4f89-acb4-b8a9256110bf",
+      "lifecycle": "Active",
+      "path": "blueprint/FEATURE-BlockSectionsIntegration.md",
+      "readiness": "",
+      "revision": 1,
+      "role": "core",
+      "source_sha256": "8c58862163f7c7407291aace4378030a2e8f977f70e816e796ec595a4ed0d7cc"
+    },
+    "769e5697-34cf-471d-926b-fd47ff1e6b80": {
+      "core_id": "769e5697-34cf-471d-926b-fd47ff1e6b80",
+      "lifecycle": "Active",
+      "path": "blueprint/FEATURE-Paragraphs.md",
+      "readiness": "",
+      "revision": 1,
+      "role": "core",
+      "source_sha256": "293a3ad81314933b32eac6d5651d22caca0f9c62e68c2c6b315c9fb9d78356c4"
+    },
+    "88c19bfc-e634-4114-a316-bea4b875c9df": {
+      "core_id": "88c19bfc-e634-4114-a316-bea4b875c9df",
+      "lifecycle": "Active",
+      "path": "blueprint/FEATURE-LinkReferenceDefinitions.md",
+      "readiness": "",
+      "revision": 1,
+      "role": "core",
+      "source_sha256": "d6770114aa6fd4ae22ce74f2512cea433dafd8269db0e9e7e5df64417fdaef47"
+    },
+    "9934431c-af2d-4e6e-9622-843f1c800955": {
+      "core_id": "9934431c-af2d-4e6e-9622-843f1c800955",
+      "lifecycle": "Active",
+      "path": "blueprint/FEATURE-RawHtml.md",
+      "readiness": "",
+      "revision": 1,
+      "role": "core",
+      "source_sha256": "8c858433e67932a12c45eff117d9855e0e0cbf728b844846b7e55b58e7a34816"
+    },
+    "aa4dd378-905b-4db7-8b5e-e4f5dd625dc2": {
+      "core_id": "aa4dd378-905b-4db7-8b5e-e4f5dd625dc2",
+      "lifecycle": "Active",
+      "path": "blueprint/FEATURE-BackslashEscapes.md",
+      "readiness": "",
+      "revision": 1,
+      "role": "core",
+      "source_sha256": "2ab30dd8334a1dd786e8c9ab2d536100b2f09e1a3094fe403e3cb3b6ad35fe5d"
+    },
+    "ae5cecc0-863a-4e0e-b61b-322b29567ba4": {
+      "core_id": "ae5cecc0-863a-4e0e-b61b-322b29567ba4",
+      "lifecycle": "Active",
+      "path": "blueprint/FEATURE-IndentedCode.md",
+      "readiness": "",
+      "revision": 1,
+      "role": "core",
+      "source_sha256": "b6277dc01711ac32d7ae5198b36504d6d60808a22a38b81bbc48e6ac525313ea"
+    },
+    "b0e28424-cce3-4a6d-89c9-fcc2eebe77c1": {
+      "core_id": "b0e28424-cce3-4a6d-89c9-fcc2eebe77c1",
+      "lifecycle": "Active",
+      "path": "blueprint/FEATURE-HtmlBlocks.md",
+      "readiness": "",
+      "revision": 1,
+      "role": "core",
+      "source_sha256": "b83c21c5d2d443f0928f465095ccdbcb13bd18239375559055dca023a4138253"
+    },
+    "bd9b9b3f-4b2a-45fe-aedf-c559bb4260de": {
+      "core_id": "bd9b9b3f-4b2a-45fe-aedf-c559bb4260de",
+      "lifecycle": "Active",
+      "path": "blueprint/FEATURE-BlockQuotes.md",
+      "readiness": "",
+      "revision": 1,
+      "role": "core",
+      "source_sha256": "eebcf326b4337508d001ae6f351a98248afbb5f7cb1a3e1c390ca2cadfed6470"
+    },
+    "ccd4ee22-d097-42fb-af06-7d6cf095ecf6": {
+      "core_id": "ccd4ee22-d097-42fb-af06-7d6cf095ecf6",
+      "lifecycle": "Active",
+      "path": "blueprint/FEATURE-InlineText.md",
+      "readiness": "",
+      "revision": 1,
+      "role": "core",
+      "source_sha256": "ed7f291b3c130ef5dcdadf574c35041aac45aeeae022f31873a77d82ec67809e"
+    },
+    "e00179d7-d6c4-46cd-905e-8e3ac742d719": {
+      "core_id": "e00179d7-d6c4-46cd-905e-8e3ac742d719",
+      "lifecycle": "Active",
+      "path": "blueprint/FEATURE-FencedCode.md",
+      "readiness": "",
+      "revision": 1,
+      "role": "core",
+      "source_sha256": "d5b9872de670c914b2970d75d6b216cac65061671def71ffe7e8b93d66859c4b"
+    },
+    "edbdf2c6-84f7-4ffb-9b62-193f5b33fed2": {
+      "core_id": "edbdf2c6-84f7-4ffb-9b62-193f5b33fed2",
+      "lifecycle": "Active",
+      "path": "blueprint/FEATURE-Lists.md",
+      "readiness": "",
+      "revision": 1,
+      "role": "core",
+      "source_sha256": "4edd03687d4fa3ed58107e8ea364f4b6aa5006f0c3313f383b61e64c8219650c"
+    },
+    "f077bf1a-51cc-4fbe-87cf-b1b62a6d2b35": {
+      "core_id": "f077bf1a-51cc-4fbe-87cf-b1b62a6d2b35",
+      "lifecycle": "Active",
+      "path": "blueprint/FEATURE-ListItems.md",
+      "readiness": "",
+      "revision": 1,
+      "role": "core",
+      "source_sha256": "700bc6fb7db99322caadd70640ec50604f36b65ef9d3a6bfc640a9863fc0fef1"
+    },
+    "fe4264c4-5de7-41f3-a840-d1ecacc4012a": {
+      "core_id": "fe4264c4-5de7-41f3-a840-d1ecacc4012a",
+      "lifecycle": "Active",
+      "path": "blueprint/FEATURE-SetextHeadings.md",
+      "readiness": "",
+      "revision": 1,
+      "role": "core",
+      "source_sha256": "2337f0ff443307d05bb907cb3a750cc354351a1b63758daba9c8966f2c473a6a"
+    }
+  },
+  "ownership": {
+    "196f0e9b-9163-4700-84cf-0b7d59103d07": {
+      "consumes": [],
+      "description": "Two-phase CommonMark 0.31.2 parser delivered as a Python package behind a `commonmark` launcher.",
+      "path": "blueprint/ARCHITECTURE.md",
+      "provides": [],
+      "revision": 1,
+      "routes": []
+    },
+    "1c11dccd-8685-4536-907a-39cf18a779a1": {
+      "consumes": [],
+      "description": "Gates every complete inline-level corpus section plus the setext section once all inline capabilities exist.",
+      "path": "blueprint/FEATURE-InlineSectionsIntegration.md",
+      "provides": [],
+      "revision": 1,
+      "routes": []
+    },
+    "24fcb2f4-af40-4191-83a3-7770d448e312": {
+      "consumes": [],
+      "description": "URI and email autolinks written between angle brackets.",
+      "path": "blueprint/FEATURE-Autolinks.md",
+      "provides": [],
+      "revision": 1,
+      "routes": []
+    },
+    "28836cb5-73aa-49de-93bf-2206516c40a9": {
+      "consumes": [],
+      "description": "Emphasis and strong emphasis via the spec appendix delimiter-stack algorithm.",
+      "path": "blueprint/FEATURE-Emphasis.md",
+      "provides": [],
+      "revision": 1,
+      "routes": []
+    },
+    "2d94e79b-9823-4623-adfe-8ea0f87d7dda": {
+      "consumes": [],
+      "description": "Named decimal and hexadecimal character reference decoding using the standard library HTML5 entity table.",
+      "path": "blueprint/FEATURE-Entities.md",
+      "provides": [
+        "entity_decoding"
+      ],
+      "revision": 1,
+      "routes": []
+    },
+    "360b4516-c870-4b2a-9328-ffe8fa3ea869": {
+      "consumes": [],
+      "description": "Inline links `[text](destination \"title\")` and the appendix look-for-link-or-image procedure that resolves `]`.",
+      "path": "blueprint/FEATURE-InlineLinks.md",
+      "provides": [],
+      "revision": 1,
+      "routes": []
+    },
+    "399afcea-1de8-47aa-bff4-09d8d6cf5a7f": {
+      "consumes": [],
+      "description": "Thematic break block start rendered as `<hr />`.",
+      "path": "blueprint/FEATURE-ThematicBreaks.md",
+      "provides": [],
+      "revision": 1,
+      "routes": []
+    },
+    "491ca4e4-c74e-42ee-91ab-5bcf417117fd": {
+      "consumes": [],
+      "description": "Image syntax `![alt](src \"title\")` and its reference forms rendered as `<img>` with plain-text alt.",
+      "path": "blueprint/FEATURE-Images.md",
+      "provides": [],
+      "revision": 1,
+      "routes": []
+    },
+    "4e498a20-c161-45ef-9022-a3c164d49e2a": {
+      "consumes": [],
+      "description": "Hard line breaks from two trailing spaces or a trailing backslash inside inline content.",
+      "path": "blueprint/FEATURE-HardBreaks.md",
+      "provides": [],
+      "revision": 1,
+      "routes": []
+    },
+    "54a79dfd-564a-4600-beb7-eb58f1090be9": {
+      "consumes": [],
+      "description": "ATX heading block start rendered as `<h1>` to `<h6>`.",
+      "path": "blueprint/FEATURE-AtxHeadings.md",
+      "provides": [],
+      "revision": 1,
+      "routes": []
+    },
+    "57028d5a-f286-40d5-ba1e-f88096e708a7": {
+      "consumes": [],
+      "description": "Tab stops of 4 columns wherever indentation defines block structure.",
+      "path": "blueprint/FEATURE-Tabs.md",
+      "provides": [
+        "tab_handling"
+      ],
+      "revision": 1,
+      "routes": []
+    },
+    "597aa91e-7424-4846-bb80-0d2faa2f1ae0": {
+      "consumes": [],
+      "description": "Inline code spans delimited by equal-length backtick strings with the spec's content normalization.",
+      "path": "blueprint/FEATURE-CodeSpans.md",
+      "provides": [],
+      "revision": 1,
+      "routes": []
+    },
+    "6332a537-af30-4fd8-a359-bcb20e4cda58": {
+      "consumes": [],
+      "description": "Full collapsed and shortcut reference links resolved against the link reference map.",
+      "path": "blueprint/FEATURE-ReferenceLinks.md",
+      "provides": [],
+      "revision": 1,
+      "routes": []
+    },
+    "6495d3ff-dfd9-456e-8ea9-2c7a6ceba379": {
+      "consumes": [],
+      "description": "Terminal release gate that runs the complete supplied CommonMark conformance suite.",
+      "path": "blueprint/VERIFICATION.md",
+      "provides": [],
+      "revision": 1,
+      "routes": []
+    },
+    "734f2eec-2c11-4b91-9a18-e5f2e53327f5": {
+      "consumes": [],
+      "description": "The `commonmark` executable reads UTF-8 Markdown on stdin writes HTML on stdout and normalizes input per the spec.",
+      "path": "blueprint/FEATURE-Cli.md",
+      "provides": [],
+      "revision": 1,
+      "routes": []
+    },
+    "75d09723-751a-4f89-acb4-b8a9256110bf": {
+      "consumes": [],
+      "description": "Integration gate running complete block-level corpus sections once all block and inline capabilities exist.",
+      "path": "blueprint/FEATURE-BlockSectionsIntegration.md",
+      "provides": [],
+      "revision": 1,
+      "routes": []
+    },
+    "769e5697-34cf-471d-926b-fd47ff1e6b80": {
+      "consumes": [],
+      "description": "Phase 1 block-structure engine core loop with paragraphs and blank lines.",
+      "path": "blueprint/FEATURE-Paragraphs.md",
+      "provides": [],
+      "revision": 1,
+      "routes": []
+    },
+    "88c19bfc-e634-4114-a316-bea4b875c9df": {
+      "consumes": [],
+      "description": "Link reference definitions the document-wide reference map and shared link label destination and title parsing.",
+      "path": "blueprint/FEATURE-LinkReferenceDefinitions.md",
+      "provides": [],
+      "revision": 1,
+      "routes": []
+    },
+    "9934431c-af2d-4e6e-9622-843f1c800955": {
+      "consumes": [],
+      "description": "Inline HTML tags recognized per the spec grammar and passed through verbatim.",
+      "path": "blueprint/FEATURE-RawHtml.md",
+      "provides": [],
+      "revision": 1,
+      "routes": []
+    },
+    "aa4dd378-905b-4db7-8b5e-e4f5dd625dc2": {
+      "consumes": [],
+      "description": "Backslash escape helpers shared by the inline scanner link parsing and info strings.",
+      "path": "blueprint/FEATURE-BackslashEscapes.md",
+      "provides": [
+        "escape_processing"
+      ],
+      "revision": 1,
+      "routes": []
+    },
+    "ae5cecc0-863a-4e0e-b61b-322b29567ba4": {
+      "consumes": [],
+      "description": "Indented code blocks: literal code chunks indented four columns rendered as pre/code.",
+      "path": "blueprint/FEATURE-IndentedCode.md",
+      "provides": [],
+      "revision": 1,
+      "routes": []
+    },
+    "b0e28424-cce3-4a6d-89c9-fcc2eebe77c1": {
+      "consumes": [],
+      "description": "The seven kinds of HTML block emitted raw and unescaped.",
+      "path": "blueprint/FEATURE-HtmlBlocks.md",
+      "provides": [],
+      "revision": 1,
+      "routes": []
+    },
+    "bd9b9b3f-4b2a-45fe-aedf-c559bb4260de": {
+      "consumes": [],
+      "description": "Block quote container with the appendix continuation procedure and lazy continuation.",
+      "path": "blueprint/FEATURE-BlockQuotes.md",
+      "provides": [],
+      "revision": 1,
+      "routes": []
+    },
+    "ccd4ee22-d097-42fb-af06-7d6cf095ecf6": {
+      "consumes": [],
+      "description": "Inline parser framework: left-to-right scanner literal text escapes and entities soft line breaks and HTML text escaping.",
+      "path": "blueprint/FEATURE-InlineText.md",
+      "provides": [],
+      "revision": 1,
+      "routes": []
+    },
+    "e00179d7-d6c4-46cd-905e-8e3ac742d719": {
+      "consumes": [],
+      "description": "Fenced code blocks with backtick or tilde fences info strings and language classes.",
+      "path": "blueprint/FEATURE-FencedCode.md",
+      "provides": [],
+      "revision": 1,
+      "routes": []
+    },
+    "edbdf2c6-84f7-4ffb-9b62-193f5b33fed2": {
+      "consumes": [],
+      "description": "Group list items into lists and decide tight versus loose rendering.",
+      "path": "blueprint/FEATURE-Lists.md",
+      "provides": [
+        "container.list"
+      ],
+      "revision": 1,
+      "routes": []
+    },
+    "f077bf1a-51cc-4fbe-87cf-b1b62a6d2b35": {
+      "consumes": [],
+      "description": "Recognize bullet and ordered list items their content indentation blank-line starts and lazy continuation.",
+      "path": "blueprint/FEATURE-ListItems.md",
+      "provides": [
+        "container.list_item"
+      ],
+      "revision": 1,
+      "routes": []
+    },
+    "fe4264c4-5de7-41f3-a840-d1ecacc4012a": {
+      "consumes": [],
+      "description": "Converts a paragraph followed by a setext underline into a level 1 or level 2 heading.",
+      "path": "blueprint/FEATURE-SetextHeadings.md",
+      "provides": [],
+      "revision": 1,
+      "routes": []
+    }
+  },
+  "schema_version": 1
+}

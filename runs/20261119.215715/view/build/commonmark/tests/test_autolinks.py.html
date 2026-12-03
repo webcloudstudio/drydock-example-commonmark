@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>build/commonmark/tests/test_autolinks.py</title>
+<link rel="stylesheet" href="../../../../assets/kit.css">
+</head>
+<body>
+<main>
+<header class="fileheader"><div class="kind">Run artifact</div><h1>build/commonmark/tests/test_autolinks.py</h1><div class="filenav"><a href="../../../../index.html">&larr; Report</a><a href="../../../../build/commonmark/tests/test_autolinks.py">Raw file</a></div></header>
+<article class="doc"><pre>&quot;&quot;&quot;Autolinks: URI and email forms between angle brackets, href encoding and non-matches.&quot;&quot;&quot;
+
+import pytest
+
+from commonmark_core import markdown_to_html
+from commonmark_core.autolinks import match_autolink
+from commonmark_core.inlines import parse_inlines
+
+REFMAP: dict[str, tuple[str, str]] = {}
+
+
+def parse(text):
+    &quot;&quot;&quot;Read back inline nodes; a link node is (type, destination, [(child type, child text)]).&quot;&quot;&quot;
+    result = []
+    for node in parse_inlines(text, REFMAP):
+        if node.type == &quot;link&quot;:
+            children = [(child.type, child.text) for child in node.children]
+            result.append((&quot;link&quot;, node.attrs[&quot;destination&quot;], children))
+        else:
+            result.append((node.type, node.text))
+    return result
+
+
+def is_autolink(text):
+    return match_autolink(text, 0) is not None
+
+
+# URI autolinks: a valid link and its label
+
+
+def test_http_uri_autolink_has_uri_as_destination_and_label():
+    assert parse(&quot;&lt;http://foo.bar.baz&gt;&quot;) == [
+        (&quot;link&quot;, &quot;http://foo.bar.baz&quot;, [(&quot;text&quot;, &quot;http://foo.bar.baz&quot;)])
+    ]
+
+
+def test_uri_autolink_node_carries_no_title():
+    (node,) = parse_inlines(&quot;&lt;http://a.b&gt;&quot;, REFMAP)
+    assert node.attrs[&quot;title&quot;] is None
+
+
+def test_match_autolink_reports_end_just_past_closing_bracket():
+    assert match_autolink(&quot;x &lt;http://a.b&gt; y&quot;, 2).end == 14
+
+
+def test_match_autolink_label_is_the_raw_uri():
+    assert match_autolink(&quot;&lt;irc://foo.bar:2233/baz&gt;&quot;, 0).label == &quot;irc://foo.bar:2233/baz&quot;
+
+
+def test_uppercase_scheme_is_accepted_and_case_preserved():
+    assert parse(&quot;&lt;MAILTO:FOO@BAR.BAZ&gt;&quot;) == [
+        (&quot;link&quot;, &quot;MAILTO:FOO@BAR.BAZ&quot;, [(&quot;text&quot;, &quot;MAILTO:FOO@BAR.BAZ&quot;)])
+    ]
+
+
+def test_scheme_with_plus_dot_and_hyphen_is_accepted():
+    assert is_autolink(&quot;&lt;a+b.c-d:x&gt;&quot;)
+
+
+def test_scheme_of_two_characters_is_accepted():
+    assert is_autolink(&quot;&lt;ab:x&gt;&quot;)
+
+
+def test_scheme_of_thirty_two_characters_is_accepted():
+    assert is_autolink(&quot;&lt;&quot; + &quot;a&quot; * 32 + &quot;:x&gt;&quot;)
+
+
+def test_scheme_of_thirty_three_characters_is_rejected():
+    assert not is_autolink(&quot;&lt;&quot; + &quot;a&quot; * 33 + &quot;:x&gt;&quot;)
+
+
+def test_one_character_scheme_is_rejected():
+    assert not is_autolink(&quot;&lt;m:abc&gt;&quot;)
+
+
+def test_scheme_starting_with_a_digit_is_rejected():
+    assert not is_autolink(&quot;&lt;1ab:x&gt;&quot;)
+
+
+def test_scheme_with_an_underscore_is_rejected():
+    assert not is_autolink(&quot;&lt;a_b:x&gt;&quot;)
+
+
+def test_uri_may_contain_comma_and_dots_as_path():
+    assert is_autolink(&quot;&lt;made-up-scheme.ab:foo,bar.baz&gt;&quot;)
+
+
+def test_uri_with_ampersand_escapes_ampersand_in_href_and_label():
+    (node,) = parse_inlines(&quot;&lt;https://a.b/?q=1&amp;id=2&gt;&quot;, REFMAP)
+    assert node.attrs[&quot;destination&quot;] == &quot;https://a.b/?q=1&amp;id=2&quot;
+    assert node.children[0].text == &quot;https://a.b/?q=1&amp;id=2&quot;
+    assert markdown_to_html(&quot;&lt;https://a.b/?q=1&amp;id=2&gt;\n&quot;) == (
+        &#x27;&lt;p&gt;&lt;a href=&quot;https://a.b/?q=1&amp;amp;id=2&quot;&gt;https://a.b/?q=1&amp;amp;id=2&lt;/a&gt;&lt;/p&gt;\n&#x27;
+    )
+
+
+# URI autolinks: characters that are percent-encoded in the href
+
+
+def test_space_inside_uri_makes_it_not_an_autolink():
+    assert not is_autolink(&quot;&lt;http://a b&gt;&quot;)
+
+
+def test_control_character_inside_uri_makes_it_not_an_autolink():
+    assert not is_autolink(&quot;&lt;http://a\x01b&gt;&quot;)
+
+
+def test_backslash_is_percent_encoded_in_href_and_kept_in_label():
+    assert parse(&quot;&lt;http://a\\b&gt;&quot;) == [(&quot;link&quot;, &quot;http://a%5Cb&quot;, [(&quot;text&quot;, &quot;http://a\\b&quot;)])]
+
+
+def test_brackets_and_backslashes_are_percent_encoded_in_href():
+    assert parse(&quot;&lt;https://example.com/\\[\\&gt;&quot;) == [
+        (
+            &quot;link&quot;,
+            &quot;https://example.com/%5C%5B%5C&quot;,
+            [(&quot;text&quot;, &quot;https://example.com/\\[\\&quot;)],
+        )
+    ]
+
+
+def test_backtick_is_percent_encoded_in_href():
+    assert parse(&quot;&lt;http://a`b&gt;&quot;) == [(&quot;link&quot;, &quot;http://a%60b&quot;, [(&quot;text&quot;, &quot;http://a`b&quot;)])]
+
+
+def test_non_ascii_is_percent_encoded_as_utf8_in_href():
+    assert parse(&quot;&lt;http://é.example&gt;&quot;) == [
+        (&quot;link&quot;, &quot;http://%C3%A9.example&quot;, [(&quot;text&quot;, &quot;http://é.example&quot;)])
+    ]
+
+
+def test_existing_percent_escape_is_not_encoded_again():
+    assert parse(&quot;&lt;http://a.b/%20x&gt;&quot;) == [
+        (&quot;link&quot;, &quot;http://a.b/%20x&quot;, [(&quot;text&quot;, &quot;http://a.b/%20x&quot;)])
+    ]
+
+
+# Email autolinks
+
+
+def test_email_autolink_has_mailto_destination_and_address_label():
+    assert parse(&quot;&lt;foo@bar.example.com&gt;&quot;) == [
+        (&quot;link&quot;, &quot;mailto:foo@bar.example.com&quot;, [(&quot;text&quot;, &quot;foo@bar.example.com&quot;)])
+    ]
+
+
+def test_email_with_plus_and_mixed_case_is_accepted():
+    assert parse(&quot;&lt;foo+special@Bar.baz-bar0.com&gt;&quot;) == [
+        (
+            &quot;link&quot;,
+            &quot;mailto:foo+special@Bar.baz-bar0.com&quot;,
+            [(&quot;text&quot;, &quot;foo+special@Bar.baz-bar0.com&quot;)],
+        )
+    ]
+
+
+def test_email_domain_label_may_not_start_with_hyphen():
+    assert not is_autolink(&quot;&lt;foo@-bar.com&gt;&quot;)
+
+
+def test_email_domain_label_may_not_end_with_hyphen():
+    assert not is_autolink(&quot;&lt;foo@bar-.com&gt;&quot;)
+
+
+def test_email_label_longer_than_63_characters_is_rejected():
+    label = &quot;a&quot; * 64
+    assert not is_autolink(&quot;&lt;foo@&quot; + label + &quot;.com&gt;&quot;)
+
+
+def test_email_with_backslash_is_not_an_autolink():
+    assert parse(&quot;&lt;foo\\+@bar.example.com&gt;&quot;) == [(&quot;text&quot;, &quot;&lt;foo+@bar.example.com&gt;&quot;)]
+
+
+def test_email_without_a_dot_domain_is_still_an_autolink():
+    assert is_autolink(&quot;&lt;foo@bar&gt;&quot;)
+
+
+# Non-matches stay as escaped text
+
+
+@pytest.mark.parametrize(&quot;text&quot;, [&quot;&lt;&gt;&quot;, &quot;&lt; https://foo.bar &gt;&quot;, &quot;&lt;foo.bar.baz&gt;&quot;])
+def test_non_autolink_brackets_are_not_linked(text):
+    assert not is_autolink(text)
+
+
+def test_non_autolink_angle_bracket_renders_escaped():
+    assert markdown_to_html(&quot;&lt;&gt;\n&quot;) == &quot;&lt;p&gt;&amp;lt;&amp;gt;&lt;/p&gt;\n&quot;
+
+
+def test_bare_uri_without_brackets_is_text():
+    assert parse(&quot;https://example.com&quot;) == [(&quot;text&quot;, &quot;https://example.com&quot;)]
+
+
+def test_bare_email_without_brackets_is_text():
+    assert parse(&quot;foo@bar.example.com&quot;) == [(&quot;text&quot;, &quot;foo@bar.example.com&quot;)]
+
+
+# Through the whole pipeline
+
+
+def test_uri_autolink_renders_as_anchor():
+    assert markdown_to_html(&quot;&lt;http://foo.bar.baz&gt;\n&quot;) == (
+        &#x27;&lt;p&gt;&lt;a href=&quot;http://foo.bar.baz&quot;&gt;http://foo.bar.baz&lt;/a&gt;&lt;/p&gt;\n&#x27;
+    )
+
+
+def test_email_autolink_renders_mailto_anchor():
+    assert markdown_to_html(&quot;&lt;foo@bar.example.com&gt;\n&quot;) == (
+        &#x27;&lt;p&gt;&lt;a href=&quot;mailto:foo@bar.example.com&quot;&gt;foo@bar.example.com&lt;/a&gt;&lt;/p&gt;\n&#x27;
+    )
+
+
+def test_autolink_inside_text_keeps_surrounding_text():
+    assert markdown_to_html(&quot;see &lt;http://a.b&gt; now\n&quot;) == (
+        &#x27;&lt;p&gt;see &lt;a href=&quot;http://a.b&quot;&gt;http://a.b&lt;/a&gt; now&lt;/p&gt;\n&#x27;
+    )
+</pre></article>
+</main>
+</body>
+</html>

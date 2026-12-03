@@ -1,0 +1,44 @@
+I'll start by inspecting the build directory and the current state of the application files.The inline scanner already has backtick and `<` in its trigger set, and there is no handler for them yet. Next I'll look at the existing inline tests, the previous block's commit for conventions, and the runner's flags.The existing inline tests are clear. Before changing anything, I'll get a baseline of the unit tests and the three target spec sections.The `-I` flag dropped the script directory from the import path, so the runner couldn't find `cmark`. I'll rerun without it, as `full_test.sh` does.Baseline: the three target sections have 20, 11, and 13 failures respectively, and the full suite is at 291 failures. Before I write the parsers, I want the normative spec text for the autolink and raw HTML grammars, since the feature spec paraphrases them.The autolink email regex and the raw HTML grammar are clear. One concern: `textutil.encode_url` keeps `[` and `]` unencoded, but the feature text says brackets must become `%XX`. I'll check the existing textutil tests and the expected output for example 605 before deciding where that encoding belongs.Example 605 expects `[` and `]` to be percent-encoded, and no existing test relies on them being kept, so I'll fix that in the shared helper rather than working around it. Last, I'll check the package-contract test for module-layout constraints before adding new modules.I have what I need. The plan:
+
+- **`codespans.py`, `autolinks.py`, `rawhtml.py`**: pure matchers (take text and position, return a value and end index), so they're testable on their own and don't import `inlines`.
+- **`inlines.py`**: thin handlers for `` ` `` and `<`, plus render branches for `code`, `link`, and `html` nodes.
+- **`textutil.py`**: stop treating `[` and `]` as URL-safe, as example 605 requires.
+
+I'll start with the code span matcher.Next, the raw HTML matcher, written as a single anchored grammar that follows the spec's tag, comment, PI, declaration, and CDATA definitions.Now I'll wire the handlers into the inline scanner and add the render branches.I added an unneeded `encode_url` import there; the autolink module already does that encoding. I'll remove it and add the handlers.Now the render branches for the three new node kinds. Link destinations are HTML-escaped at render time, after percent-encoding.Next, the shared URL helper: remove `[` and `]` from the safe set, and update its comment to match.Before writing the test files, I'll run the three spec sections to see where the implementation stands.All three sections now pass completely: 22 code span, 19 autolink, and 21 raw HTML examples. Next I'll check the full conformance run for regressions against the 364-pass baseline and run the unit tests.The full suite went from 364 to 434 passing, which is more than the 44 gained in the three target sections. Other sections that use backticks or `<` may have changed too, so I need to check for regressions, not just the net count. I'll extract the old tree from `HEAD` into a scratch directory inside the build directory (not `/tmp`), run both versions, and diff the failing example numbers.No regressions: every example that passed before still passes, and 70 more now pass. The scratch directory is removed. The remaining 221 failures belong to other blocks.
+
+Now the project's own tests. I'll add one file per story, with each test acting through `parse_inlines` or `markdown_to_html` and comparing the read-back node or HTML. Starting with code spans:I wrote a few assertions in that file carelessly: two use `or` fallbacks that make them pass trivially, and one parametrize case has a meaningless expression. I'll rewrite the file with plain, exact expectations.Now the autolink tests. These cover both the matcher's boundaries (scheme length, control characters, emails) and the link node read back from the parser.Next, the raw HTML tests. They cover each construct in the grammar, the boundary cases where a tag becomes text (illegal attribute names, values, whitespace, and missing separators), and the rule that tag contents bypass backslash escapes and entities.One of those expectations is wrong. `<a b="c\">` is a valid tag, because the backslash doesn't escape the quote and the value is `"c\"`. The case that should fail is a backslash-quote followed by more text with no whitespace before the next attribute name, so I'll correct that test.Now the textutil regression test for the bracket change, appended to the existing textutil test file.All three failures come from my test, not the code. A line that starts with `<!--`, `<?`, or `<![CDATA[` is an HTML block start under the block grammar, so it correctly bypasses the inline scanner. To test the inline fallback, the construct has to sit mid-paragraph, so I'll put a prefix before it.Next, the full unit suite, the three target sections, and a `git status` check to confirm no stray files were left in the tree.Code spans, autolinks, and raw inline HTML are implemented. All three target sections pass in full, the unit suite is green, and the full conformance run has no regressions.
+
+RESULT: SUCCESS
+
+FILES CHANGED:
+- commonmark_core/codespans.py (new)
+- commonmark_core/autolinks.py (new)
+- commonmark_core/rawhtml.py (new)
+- commonmark_core/inlines.py
+- commonmark_core/textutil.py
+- tests/test_code_spans.py (new)
+- tests/test_autolinks.py (new)
+- tests/test_raw_html.py (new)
+- tests/test_textutil.py
+
+SUMMARY:
+- **Code spans (inl-004):** `codespans.py` holds the pure matcher. A backtick run closes only at an equal-length run; line endings become spaces; one space is stripped from each side only when both sides are spaces and the content isn't all spaces. An unmatched opener is emitted as literal text. `inlines.py` registers the `` ` `` handler and renders a `code` node.
+- **Autolinks (inl-009):** `autolinks.py` matches URI autolinks (2–32 character scheme, no control characters, spaces, `<`, or `>`) and email autolinks using the spec's HTML5 regex. The label is the raw URI or address. The href is percent-encoded, with `mailto:` prepended for email. `inlines.py` builds a `link` node with a text child and no title.
+- **Raw inline HTML (inl-010):** `rawhtml.py` is one anchored grammar covering open and closing tags, comments, processing instructions, declarations and CDATA. Matched text is emitted verbatim as an `html` node. A non-matching `<` falls through to escaped text.
+- **Precedence:** `<` and `` ` `` are handled left to right, so whichever construct starts first consumes its span.
+- **Decision:** I changed `textutil.encode_url` to percent-encode `[`, `]` and backtick. The old safe set kept brackets, but example 605 requires `%5B`/`%5D`. No existing test depended on the old behavior, and the new tests lock in the change.
+
+Checks run (in the build directory):
+- `.venv/bin/pytest -q`: 913 passed (777 before, 136 added). The new tests act through `parse_inlines` and `markdown_to_html` and compare read-back nodes or HTML.
+- Spec runner, `--pattern "Code spans"`: 22 passed, 0 failed (was 2 passed, 20 failed).
+- Spec runner, `--pattern "Autolinks"`: 19 passed, 0 failed (was 8 passed, 11 failed).
+- Spec runner, `--pattern "Raw HTML"`: 21 passed, 0 failed (was 8 passed, 13 failed).
+- Full spec runner, unfiltered: 434 passed, 221 failed (was 364 passed, 291 failed). I diffed the failing-example lists against the `HEAD` version of the code and found no newly failing examples. The remaining 221 failures belong to other blocks.
+- The declared acceptance examples (cs-ex330–344 and 349–351, al-ex596–614, rh-ex615–634) all lie within those passing sections. I didn't run each AC script separately.
+- Not run: `sh sources/full_test.sh` (the whole suite is still failing, so it would fail for reasons outside this block). Nothing was committed.
+
+AC_BROKEN: none
+
+<blueprint-decisions>
+[{"spec":"FEATURE-Autolinks.md","severity":"Low","subject":"Bracket percent-encoding in shared encode_url","decision":"The spec's example 605 expects [ and ] in autolink hrefs to become %5B and %5D, but textutil.encode_url kept them as safe characters. I removed brackets from its safe set rather than encoding them in the autolink module, so later link stories get the same encoding. No existing test asserted the old behavior. Is that acceptable, or should bracket encoding stay local to autolinks?"}]
+</blueprint-decisions>

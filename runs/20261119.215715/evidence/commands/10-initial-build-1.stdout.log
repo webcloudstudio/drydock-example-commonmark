@@ -1,0 +1,660 @@
+Drydock 0.9.0  Copyright (c) 2026 Web Cloud Studio. All rights reserved.
+Build: commonmark
+scope: entire project
+frontier: foundation
+git: baseline application b4acf2069200
+git: baseline commonmark 87299962ddec
+
+BLOCK block-1  name="Block 1 · Foundational"  calls_max=7
+  story=foundation  "Scaffold the Python project, environment, launcher layout and the commonmark_core package skeleton with its module contracts."
+
+  [call 1/7]  kind=initial  llm=claude/haiku
+git: block-1 | python.md, ARCHITECTURE.md | call=1 | app=650d702e8762 target=9e7633103124
+    result=ok  rc=0  execution=20261119.222327.995Z-b9f5de3f
+    status  2/2 checks passed
+      story=foundation  2/2 checks passed
+        check=d97fb695-f98f-55a9-9776-2ec9e89bb5a4  PASS
+        check=5f00d48f-2146-5ea2-aa92-7757ac940c8a  PASS
+git: block-1 | python.md, ARCHITECTURE.md | call=1 | app=unchanged target=9e4270418279
+
+  DONE  story=foundation  state=closed/implemented  execution=20261119.222327.995Z-b9f5de3f  elapsed=2m02s
+git: block-1 | python.md, ARCHITECTURE.md | step_completed | app=unchanged target=1cd8a0ce3b91
+
+BLOCK block-2  name="Block 2 · Service"  calls_max=7
+  story=cli-001  "Provide the executable `commonmark` that reads UTF-8 Markdown on stdin and writes HTML on stdout, with input normalization and a README."
+
+  [call 1/7]  kind=initial  llm=claude/haiku
+git: block-2 | FEATURE-Cli.md | call=1 | app=ef5b20fd944a target=1cba5f2eff3e
+    result=ok  rc=0  execution=20261119.222533.513Z-602e9e94
+    status  5/5 checks passed
+      story=cli-001  5/5 checks passed
+        check=54bf8128-4592-537e-80d0-4706d327951f  PASS
+        check=1cae01b8-acf9-5e50-b457-efeb00087b93  PASS
+        check=ba66e83a-4de5-5f33-b235-67a6f9be232c  PASS
+        check=2ccfe8c9-8d73-55c6-b971-be2a1816d497  PASS
+        check=34092ccf-8500-51a8-a516-7d0d9dbc3578  PASS
+git: block-2 | FEATURE-Cli.md | call=1 | app=unchanged target=cfcaa94c1938
+
+  DONE  story=cli-001  state=closed/implemented  execution=20261119.222533.513Z-602e9e94  elapsed=1m09s
+git: block-2 | FEATURE-Cli.md | step_completed | app=unchanged target=09db7dc317a3
+
+BLOCK block-3  name="Block 3 · Service"  calls_max=7
+  story=leaf-paragraphs  "Block parser core: paragraphs, blank lines, and the HTML paragraph rendering path."
+  story=inl-002  "Backslash escapes."
+  story=inl-003  "Entity and numeric character references with the full HTML5 entity set."
+
+  [call 1/7]  kind=initial  llm=claude/haiku
+git: block-3 | FEATURE-Paragraphs.md, FEATURE-BackslashEscapes.md, FEATURE-Entities.md | call=1 | app=efa46d8f6fdf target=2c3e035820ac
+    result=ok  rc=0  execution=20261119.222652.053Z-62904a93
+    status  17/17 checks passed
+      story=inl-003  5/5 checks passed
+        check=e30f59a6-27e9-5150-a68d-16560335562c  PASS
+        check=24001ac1-9173-5199-a582-bd42835095d5  PASS
+        check=6a6d8722-5eb0-50fe-83eb-68e12fd1188b  PASS
+        check=c71b32d1-783d-5216-90b4-00ec8a0b9d65  PASS
+        check=db5d68a3-fc06-5c86-89fe-7186b84b2d53  PASS
+      story=leaf-paragraphs  7/7 checks passed
+        check=8f474fd8-deea-5715-8be5-a24162b9e89a  PASS
+        check=a6145e82-7f53-5b2a-84f3-9a8a87697522  PASS  cases=1/1 passed
+        check=8665dfc4-8c0e-5461-a506-bf99f4500ca6  PASS  cases=1/1 passed
+        check=138b86da-ec8a-56f4-9f09-c7e099b0f128  PASS  cases=1/1 passed
+        check=f6a5b316-c68c-5e34-9c3d-50dbe9313a48  PASS  cases=1/1 passed
+        check=9a9e3e8e-8377-5be9-8b69-40c07c9e7828  PASS  cases=1/1 passed
+        check=8e703e2f-7607-5ef5-80ea-3c53dc5ada66  PASS  cases=1/1 passed
+      story=inl-002  5/5 checks passed
+        check=b19c08bc-d981-5919-877e-561efaf43ceb  PASS
+        check=ebc97812-f10f-5b70-8d69-f8be9a67634d  PASS
+        check=9f2c67a7-7604-51e4-bdae-d5f052496f90  PASS
+        check=b9e5b41c-2fd8-534a-ab55-d3bd42196245  PASS
+        check=2e25617b-b2a5-522b-92d5-9d15c304970e  PASS
+      Case counts are per check; scopes may overlap and are not additive.
+git: block-3 | FEATURE-Paragraphs.md, FEATURE-BackslashEscapes.md, FEATURE-Entities.md | call=1 | app=unchanged target=7ae02b13f5b1
+
+  DONE  story=leaf-paragraphs  state=closed/implemented  execution=20261119.222652.053Z-62904a93  elapsed=2m11s
+git: block-3 | FEATURE-Paragraphs.md, FEATURE-BackslashEscapes.md, FEATURE-Entities.md | step_completed | app=unchanged target=99146564d5f7
+
+BLOCK block-4  name="Block 4 · Service"  calls_max=7
+  story=leaf-thematic  "Thematic breaks."
+  story=leaf-indented-code  "Indented code blocks."
+  story=leaf-linkref  "Link reference definitions and the reference map, with shared label/destination/title parsing."
+  story=leaf-atx  "ATX headings."
+  story=leaf-fenced  "Fenced code blocks."
+  story=leaf-html-blocks  "HTML blocks, all seven start/end condition kinds."
+
+  [call 1/7]  kind=initial  llm=claude/haiku
+git: block-4 | FEATURE-ThematicBreaks.md, FEATURE-IndentedCode.md, FEATURE-LinkReferenceDefinitions.md, FEATURE-AtxHeadings.md, FEATURE-FencedCode.md, FEATURE-HtmlBlocks.md | call=1 | app=bb1b8b637aa9 target=8c1bb05288ca
+    result=ok  rc=0  execution=20261119.223136.655Z-173ccc5e
+    status  101/101 checks passed
+      story=leaf-thematic  14/14 checks passed
+        check=0b47d4f9-63fb-55e0-b035-071920c25f4f  PASS
+        check=c3df9f3c-6795-5f2a-a25c-7e6213c0c190  PASS  cases=1/1 passed
+        check=3a421c14-4a92-5795-bb2c-48d931813a0a  PASS  cases=1/1 passed
+        check=8a2fc1f3-0357-584e-8b15-0d0c35b7978b  PASS  cases=1/1 passed
+        check=4f768366-c0c5-5eae-821f-b988fe4a70c8  PASS  cases=1/1 passed
+        check=d350e691-fd77-5c47-b76a-e096e44ff741  PASS  cases=1/1 passed
+        check=cc9eb672-57f9-5cd9-88ee-6298902918f4  PASS  cases=1/1 passed
+        check=d3994f3d-9fee-5feb-b62d-c526aba8603c  PASS  cases=1/1 passed
+        check=b8c6162e-8ef2-5451-b12d-8a3753bbb339  PASS  cases=1/1 passed
+        check=74c5471b-8bff-54e8-81ec-b0c2a45e25c1  PASS  cases=1/1 passed
+        check=62656512-641c-52b8-a828-c0a1768e2d7e  PASS  cases=1/1 passed
+        check=967d7d9c-3677-5343-abdb-d94eb6e753f9  PASS  cases=1/1 passed
+        check=d56695a1-9604-5c48-bed1-e43ec0b8380e  PASS  cases=1/1 passed
+        check=dfcf0fbe-fa75-584a-a118-10daff04d393  PASS  cases=1/1 passed
+      story=leaf-atx  14/14 checks passed
+        check=a1a3291b-548d-5573-8b17-bc84a1e30e50  PASS
+        check=1af0cb35-5775-5012-85f2-861d758b8ac1  PASS  cases=1/1 passed
+        check=0db0d58e-dc6e-5ede-843d-7347091f89b2  PASS  cases=1/1 passed
+        check=8e464916-d7a8-5fa0-8c42-b356122d54df  PASS  cases=1/1 passed
+        check=a99d9a50-74ad-554b-a48a-c82f3b2d981e  PASS  cases=1/1 passed
+        check=79b9a7bc-7aff-5662-9ae7-584e1a74ff3e  PASS  cases=1/1 passed
+        check=f9984bf5-cd38-510b-b2a2-ee9a64008b28  PASS  cases=1/1 passed
+        check=1106167c-d510-50bd-be76-a4679568ad94  PASS  cases=1/1 passed
+        check=b536b3a0-4b07-554c-b0e2-6dea7c95b4ec  PASS  cases=1/1 passed
+        check=ac40a575-e5ab-533d-92b2-3c177c3eeca0  PASS  cases=1/1 passed
+        check=ae6b0e89-57c2-5a5f-9a1d-06862475d1bb  PASS  cases=1/1 passed
+        check=8a09fa33-ac08-5c12-b0c5-f94d5d3a0e0a  PASS  cases=1/1 passed
+        check=15d12791-17c5-54bb-8d12-8ac56188c19a  PASS  cases=1/1 passed
+        check=ecd1253c-7dfa-52a6-8aaa-72389bfbd6c3  PASS  cases=1/1 passed
+      story=leaf-linkref  7/7 checks passed
+        check=3620be65-a543-5fd7-a0d6-71d4d54feae7  PASS  cases=1/1 passed
+        check=3dfa8098-f3ef-5892-8690-fb3d8a380dfd  PASS  cases=1/1 passed
+        check=481fad56-43b9-5e6f-a102-7b9017fa3b62  PASS  cases=1/1 passed
+        check=f87c095c-176c-5149-aa5e-f0be3561bfeb  PASS  cases=1/1 passed
+        check=416e9888-0603-5c49-9e30-01334b357738  PASS  cases=1/1 passed
+        check=2f20c949-5ab4-5d9f-8494-a67f93ff53ed  PASS  cases=1/1 passed
+        check=dd82d867-ef37-5b4f-be12-f3e632b42fc6  PASS  cases=1/1 passed
+      story=leaf-indented-code  9/9 checks passed
+        check=dd0a43b6-3482-59e5-b2d6-8fbd5a986c66  PASS  cases=1/1 passed
+        check=abeed588-0dfd-5bcf-a3e6-9b06fcba649d  PASS  cases=1/1 passed
+        check=f4bc2f7b-4a60-5561-8659-10c811937d26  PASS  cases=1/1 passed
+        check=02c59b42-b402-5390-b49b-d5816a2b3d60  PASS  cases=1/1 passed
+        check=9bca3db6-4d49-5524-a3de-81a41f8f1bbd  PASS  cases=1/1 passed
+        check=02a8a4c5-1e25-5fb7-be41-8cc69c115d8a  PASS  cases=1/1 passed
+        check=c298f81d-71f6-579d-8a10-f2e895755047  PASS  cases=1/1 passed
+        check=9552d3ba-653d-53ed-9516-7e0d92930367  PASS  cases=1/1 passed
+        check=507f732a-3f41-5f1d-ab05-30893c6bd9a5  PASS  cases=1/1 passed
+      story=leaf-html-blocks  31/31 checks passed
+        check=1e65ce0b-2549-5788-b15a-26e51c4f0f78  PASS  cases=1/1 passed
+        check=deca9a7b-736c-5878-8abc-b4677cbaef71  PASS  cases=1/1 passed
+        check=ba1a7ea3-9d55-563a-aeb9-d56eadc18fc5  PASS  cases=1/1 passed
+        check=0fa5f2e3-f67a-5371-9871-6309cbf8d18c  PASS  cases=1/1 passed
+        check=a8062488-a3c2-508e-a6ac-d028bceee5e0  PASS  cases=1/1 passed
+        check=1cbd1efb-5f7d-53e4-b0eb-106fa88c3a64  PASS  cases=1/1 passed
+        check=e6082f85-ef88-5d77-8d04-019c36c807e4  PASS  cases=1/1 passed
+        check=310c6dd7-1e85-5f21-a7ad-ed82ec44e42d  PASS  cases=1/1 passed
+        check=06c2df35-8bfa-515c-bef6-d9318a8f9b9e  PASS  cases=1/1 passed
+        check=25f09f01-d923-54f7-a7c1-24af1367d4d1  PASS  cases=1/1 passed
+        check=0fd84c75-42e0-5610-b563-9800fde4ff5b  PASS  cases=1/1 passed
+        check=4831ebd0-3e7b-568d-a1b1-39afd6131f35  PASS  cases=1/1 passed
+        check=cc9d147e-744a-5ed5-8789-381586939c7c  PASS  cases=1/1 passed
+        check=e37f5b15-f5a0-565c-ada7-8a08ead73b72  PASS  cases=1/1 passed
+        check=b26d04f3-fffc-5651-94c2-c87bfdd9b503  PASS  cases=1/1 passed
+        check=452c2a35-0c9f-5aac-b24b-7237d3f980c4  PASS  cases=1/1 passed
+        check=2c4bed33-96ec-5e92-9204-1b5002f4fce1  PASS  cases=1/1 passed
+        check=46b48697-8b01-5713-b36e-c74f7a92e6e6  PASS  cases=1/1 passed
+        check=4d029ea2-6989-5555-9887-0031552483c1  PASS  cases=1/1 passed
+        check=26228e39-51ed-5f40-97ef-93e60772e1cb  PASS  cases=1/1 passed
+        check=0522b1c9-a1ce-5bd5-9f49-0c2ad29a47c9  PASS  cases=1/1 passed
+        check=56a93f1f-e37f-5692-a5bf-7561ceabee93  PASS  cases=1/1 passed
+        check=840847ea-6801-5a7f-9307-0f6d33ee5798  PASS  cases=1/1 passed
+        check=e254e847-abdf-5b00-9aec-2443d14cdbf4  PASS  cases=1/1 passed
+        check=9daa7f58-103b-57d7-8a0e-d024d4286d64  PASS  cases=1/1 passed
+        check=0a1a2fbc-166b-5698-a3ae-8021ea17ea82  PASS  cases=1/1 passed
+        check=4987fd87-189b-5724-af07-cfbed0558337  PASS  cases=1/1 passed
+        check=c4a65d14-27b5-51bf-b519-674556a6afe1  PASS  cases=1/1 passed
+        check=eb84549b-b63c-52d1-acf0-2596615b3515  PASS  cases=1/1 passed
+        check=c5094088-b133-5760-9cc4-b1d392e81cbe  PASS  cases=1/1 passed
+        check=e537dac3-bb91-549f-ae2a-6bc214ec038b  PASS  cases=1/1 passed
+      story=leaf-fenced  26/26 checks passed
+        check=0c3276cb-b727-5e2c-a3b1-146df6a379bc  PASS  cases=1/1 passed
+        check=8b5d76cf-f312-5b72-b43a-5cd57916a802  PASS  cases=1/1 passed
+        check=09a8e749-e65e-5ea5-a00e-220753e9e5b4  PASS  cases=1/1 passed
+        check=fa14fcd9-0ba6-534f-967e-7a0ad0485c94  PASS  cases=1/1 passed
+        check=8b6c83df-bb53-5885-85b2-bea1f38a6c4f  PASS  cases=1/1 passed
+        check=48778db0-1390-5bce-97ab-5c7a8590e680  PASS  cases=1/1 passed
+        check=6cc5262b-395c-550b-bf68-0d0d419bcd08  PASS  cases=1/1 passed
+        check=60ccdb2b-7059-559b-9675-6c69a472dbce  PASS  cases=1/1 passed
+        check=5e0e8352-0658-5448-a4c7-a565d534df17  PASS  cases=1/1 passed
+        check=8a7d7d3d-7336-56f8-b814-5070b9fe3607  PASS  cases=1/1 passed
+        check=51b06d7e-912b-57ed-8322-853810941040  PASS  cases=1/1 passed
+        check=3c1910d5-1747-528a-988c-50d367cadc9b  PASS  cases=1/1 passed
+        check=f6feb1b0-405d-5270-a570-07cf8891882e  PASS  cases=1/1 passed
+        check=567fbf6c-9b09-5d29-8132-cc66ddf3bbfb  PASS  cases=1/1 passed
+        check=02baa9e2-89a8-598a-9cd9-205c9330bf32  PASS  cases=1/1 passed
+        check=d621799c-15fe-5553-b308-c8ae50a57884  PASS  cases=1/1 passed
+        check=784fa34c-7c79-5ebb-aa5d-2e89e57b7f89  PASS  cases=1/1 passed
+        check=a10a6b4c-0af5-55e8-83c8-a8ee0d2e60b4  PASS  cases=1/1 passed
+        check=b70b0550-6af5-5672-8704-35b9ef09fd69  PASS  cases=1/1 passed
+        check=b4de6bf0-b344-557f-9d92-4817e29a2a27  PASS  cases=1/1 passed
+        check=66cc4211-3b00-5177-b861-a18fe558724f  PASS  cases=1/1 passed
+        check=3acc4ff0-b83d-59e1-967f-37f12a7ef7d2  PASS  cases=1/1 passed
+        check=569ba8c9-5450-5d5e-89e1-ce2c9489c7e3  PASS  cases=1/1 passed
+        check=bdb4411d-e36c-529c-87cb-dd951af43e90  PASS  cases=1/1 passed
+        check=68cc8820-0a7a-5457-a62d-1e7a06292872  PASS  cases=1/1 passed
+        check=32629083-20c3-5754-a4b3-def871d9e799  PASS  cases=1/1 passed
+      Case counts are per check; scopes may overlap and are not additive.
+git: block-4 | FEATURE-ThematicBreaks.md, FEATURE-IndentedCode.md, FEATURE-LinkReferenceDefinitions.md, FEATURE-AtxHeadings.md, FEATURE-FencedCode.md, FEATURE-HtmlBlocks.md | call=1 | app=unchanged target=e77adc6e4157
+
+  DONE  story=leaf-thematic  state=closed/implemented  execution=20261119.223136.655Z-173ccc5e  elapsed=9m47s
+git: block-4 | FEATURE-ThematicBreaks.md, FEATURE-IndentedCode.md, FEATURE-LinkReferenceDefinitions.md, FEATURE-AtxHeadings.md, FEATURE-FencedCode.md, FEATURE-HtmlBlocks.md | step_completed | app=unchanged target=f982c9a3ffd5
+
+BLOCK block-5  name="Block 5 · Service"  calls_max=7
+  story=cont-blockquote  "Block quotes with lazy continuation."
+
+  [call 1/7]  kind=initial  llm=claude/haiku
+git: block-5 | FEATURE-BlockQuotes.md | call=1 | app=597220499813 target=70dcb2890d6f
+    result=ok  rc=0  execution=20261119.223923.198Z-92e8a42a
+    status  24/24 checks passed
+      story=cont-blockquote  24/24 checks passed
+        check=5c87b601-335c-5684-9d26-7e377a6e609a  PASS  cases=1/1 passed
+        check=adff2ff2-635d-5a91-9db9-2d8d6d186748  PASS  cases=1/1 passed
+        check=132cd883-bee6-547f-a4a9-1c885e3aac86  PASS  cases=1/1 passed
+        check=95dc590f-79d8-5951-8868-03bdc3d74003  PASS  cases=1/1 passed
+        check=be259391-d53f-5ad7-94e9-6fe003a7794a  PASS  cases=1/1 passed
+        check=4764a8df-f68d-5e41-9956-569f26188cfd  PASS  cases=1/1 passed
+        check=b5ce743d-1400-517f-b95f-0e4fbc360a32  PASS  cases=1/1 passed
+        check=1b83284c-3b7e-5257-ac82-2fb8646e9b30  PASS  cases=1/1 passed
+        check=d3efdde0-21a7-59c7-b6d1-6d46f6d39f86  PASS  cases=1/1 passed
+        check=6c3cb366-0f0c-5169-b7e8-635c53d64af0  PASS  cases=1/1 passed
+        check=5aae967f-638c-5281-a5b0-0d24b87e079a  PASS  cases=1/1 passed
+        check=dda8a572-9915-52dc-8052-33b10ee68f21  PASS  cases=1/1 passed
+        check=47d81620-5ec3-587a-bc76-2bf5027dc6b3  PASS  cases=1/1 passed
+        check=4facc86b-9bd3-5f77-aa0e-b15689b0a535  PASS  cases=1/1 passed
+        check=6589c2cf-f45d-541d-9661-5177572ed337  PASS  cases=1/1 passed
+        check=797dcf41-c402-520f-8a48-3465be3ddbe8  PASS  cases=1/1 passed
+        check=b859ee69-14fa-570d-8e6b-6cc822dd7175  PASS  cases=1/1 passed
+        check=60f30ba0-4024-5312-9a89-a8ccaedb9e7f  PASS  cases=1/1 passed
+        check=4386ac43-6b6c-542d-bca3-1aceed8c10dc  PASS  cases=1/1 passed
+        check=5ed4ef22-9fb0-57aa-98b3-3774a7c9b450  PASS  cases=1/1 passed
+        check=191c0450-0dd2-583e-9eb9-4157f0d10792  PASS  cases=1/1 passed
+        check=b3c061cb-d32b-5bfb-87de-9706c1fec75a  PASS  cases=1/1 passed
+        check=c495d93a-686f-59fd-9192-572193e05865  PASS  cases=1/1 passed
+        check=98a73858-4386-5f9f-9bf0-11d30fba3a5b  PASS  cases=1/1 passed
+      Case counts are per check; scopes may overlap and are not additive.
+git: block-5 | FEATURE-BlockQuotes.md | call=1 | app=unchanged target=da7eba8e63aa
+
+  DONE  story=cont-blockquote  state=closed/implemented  execution=20261119.223923.198Z-92e8a42a  elapsed=4m16s
+git: block-5 | FEATURE-BlockQuotes.md | step_completed | app=unchanged target=aea6b2d0cac5
+
+BLOCK block-6  name="Block 6 · Service"  calls_max=7
+  story=cont-list-items  "List items: indentation rules, blank-line starts, lazy continuation."
+
+  [call 1/7]  kind=initial  llm=claude/haiku
+git: block-6 | FEATURE-ListItems.md | call=1 | app=d65c0313dd36 target=85b5b47f3bd7
+    result=ok  rc=0  execution=20261119.224320.700Z-4e1be399
+    status  23/23 checks passed
+      story=cont-list-items  23/23 checks passed
+        check=45cbef4c-2255-56ff-ab1f-6dd24b70b280  PASS  cases=1/1 passed
+        check=064cf7fb-7f6e-5be0-a01d-40dba637fbe5  PASS  cases=1/1 passed
+        check=4d3249f3-aa62-5887-9f94-d26da3a2d6ba  PASS  cases=1/1 passed
+        check=90b734f9-12f5-56b5-a17a-24628346c4d6  PASS  cases=1/1 passed
+        check=37d112fd-fdd1-5d3c-b111-4562ddd221d8  PASS  cases=1/1 passed
+        check=a8c4babd-1ff9-589c-9269-eafff0cc8391  PASS  cases=1/1 passed
+        check=b10813bc-58ef-51b7-aef6-a281a8f03a3f  PASS  cases=1/1 passed
+        check=2584c02d-36af-5235-a97e-f205da3ae549  PASS  cases=1/1 passed
+        check=b2b25353-dc11-53bd-8a28-1d28795a9284  PASS  cases=1/1 passed
+        check=7c6f4305-1514-5cdc-a802-0dc972ec8a12  PASS  cases=1/1 passed
+        check=5ca2acff-b222-5651-b7e5-5df6b6e5aa9b  PASS  cases=1/1 passed
+        check=00935c94-14e8-5977-8f2b-e51399445054  PASS  cases=1/1 passed
+        check=ae5a8f7b-bc96-51e3-beb8-1971f6000fbb  PASS  cases=1/1 passed
+        check=7c2784ab-4131-5ff9-a6b7-5861d5c13cd1  PASS  cases=1/1 passed
+        check=2ee3a307-0566-51c7-8d59-fc285a62c6b5  PASS  cases=1/1 passed
+        check=9a8a41ff-adab-5dbf-90c2-ef90dec00dac  PASS  cases=1/1 passed
+        check=0a1681e1-a0c5-5bb8-8b10-3614a0137584  PASS  cases=1/1 passed
+        check=9d3a89b9-0ff2-5ece-892b-372753c95ea6  PASS  cases=1/1 passed
+        check=e04ba5fc-990a-5ae2-a8c2-2f51ee2a2bde  PASS  cases=1/1 passed
+        check=f5d03424-1535-5b26-acce-5c7a0f046fe8  PASS  cases=1/1 passed
+        check=eecd360a-d022-5a69-a77d-095886834022  PASS  cases=1/1 passed
+        check=c4406eb4-5d3d-5798-9e2d-0083e5b3a5c3  PASS  cases=1/1 passed
+        check=4e616822-0d4a-5ce1-9747-8807d8ff827e  PASS  cases=1/1 passed
+      Case counts are per check; scopes may overlap and are not additive.
+git: block-6 | FEATURE-ListItems.md | call=1 | app=unchanged target=9c73765228ce
+
+  DONE  story=cont-list-items  state=closed/implemented  execution=20261119.224320.700Z-4e1be399  elapsed=8m24s
+git: block-6 | FEATURE-ListItems.md | step_completed | app=unchanged target=760daa198f87
+
+BLOCK block-7  name="Block 7 · Service"  calls_max=7
+  story=cont-lists  "Lists, list types, start numbers, and tight/loose rendering."
+  story=leaf-setext  "Setext headings."
+
+  [call 1/7]  kind=initial  llm=claude/haiku
+git: block-7 | FEATURE-Lists.md, FEATURE-SetextHeadings.md | call=1 | app=4489e9a0683a target=5b66f38e3625
+    result=ok  rc=0  execution=20261119.225207.219Z-0d80c57d
+    status  46/46 checks passed
+      story=cont-lists  26/26 checks passed
+        check=c245968f-6261-52dc-8699-02f6df5d9c21  PASS  cases=1/1 passed
+        check=8a1128f5-9801-5619-ada2-484c3eaacfac  PASS  cases=1/1 passed
+        check=aba991e9-3140-52ea-8259-1268943cb297  PASS  cases=1/1 passed
+        check=9aba5b3f-4159-5051-a57d-7860248a9297  PASS  cases=1/1 passed
+        check=3d5e6431-d079-57ca-9bb2-e43476a5a276  PASS  cases=1/1 passed
+        check=729677a5-91ea-5a6c-bcef-e1bab614c236  PASS  cases=1/1 passed
+        check=8425f83c-ceb7-5268-a3ba-9684caa1ce29  PASS  cases=1/1 passed
+        check=cd4e6b8c-ca81-5dec-b470-af660e969a62  PASS  cases=1/1 passed
+        check=ab2eab8a-fcce-5ef7-a765-dba8e0a6003b  PASS  cases=1/1 passed
+        check=e2eb7104-f4ae-59ed-b537-1816142c4d26  PASS  cases=1/1 passed
+        check=6f3ce413-de2d-5830-9a81-534fcd109e62  PASS  cases=1/1 passed
+        check=9c214692-6032-59d6-a7b5-374d8c565839  PASS  cases=1/1 passed
+        check=55e1b811-88ab-518f-a22c-e0cfce564e7c  PASS  cases=1/1 passed
+        check=b2e99894-50b5-5903-8adc-6c6e27857d5f  PASS  cases=1/1 passed
+        check=ba983c14-bf29-5aa7-98a2-42a13c98dc7d  PASS  cases=1/1 passed
+        check=a236fbb2-ede4-521e-a7e2-9a61d7cd3322  PASS  cases=1/1 passed
+        check=4813713d-9753-5020-8779-2ade6f86a5b0  PASS  cases=1/1 passed
+        check=62bff596-3183-5e49-b0aa-86a42d343c9a  PASS  cases=1/1 passed
+        check=f8289653-f919-59d2-91b8-f9830d2676df  PASS  cases=1/1 passed
+        check=adbb837c-d3a2-5bb1-a1bb-dcc504fbfee5  PASS  cases=1/1 passed
+        check=53d1d3f1-b23c-5f53-9f50-f9a2e1e293ec  PASS  cases=1/1 passed
+        check=e5d5c8bd-cfb0-5287-b81a-00ffc5d1600b  PASS  cases=1/1 passed
+        check=93af28cd-9c08-5b72-868f-a9e946864575  PASS  cases=1/1 passed
+        check=dbda74da-0675-5630-920f-9df3a7987530  PASS  cases=1/1 passed
+        check=e8196868-bba1-5ed8-8fb5-9f980e55e1b6  PASS  cases=1/1 passed
+        check=eb3c52c8-e90d-5a14-b3d2-8ad258bf6bbb  PASS  cases=1/1 passed
+      story=leaf-setext  20/20 checks passed
+        check=9bca1f01-019d-5921-a396-32f1419bccce  PASS  cases=1/1 passed
+        check=6660396e-641a-561e-97c1-1dbf13dd1e1c  PASS  cases=1/1 passed
+        check=48e47ab0-5b01-5bfa-8d5b-709121d38dd4  PASS  cases=1/1 passed
+        check=299c5c23-2d07-5a3e-bf71-614d42032d06  PASS  cases=1/1 passed
+        check=d6404722-60fe-528e-b443-72f912fc0fa8  PASS  cases=1/1 passed
+        check=621bceb0-3f1a-5faf-81c8-0c978af1f257  PASS  cases=1/1 passed
+        check=501f9d9e-f5d6-5414-af73-c320e03ff14e  PASS  cases=1/1 passed
+        check=a1b2e9ec-34aa-593b-a6fa-4130dcf1201c  PASS  cases=1/1 passed
+        check=8fe7ad2f-0d4f-5d5d-9f71-49e4747018c6  PASS  cases=1/1 passed
+        check=f495b37b-bd20-52f2-857a-7b62b6d6f937  PASS  cases=1/1 passed
+        check=ce942ac2-b8c7-5e81-8cdb-ec38ceb78cfd  PASS  cases=1/1 passed
+        check=dceade65-c8bb-58c1-87bc-8908015f9132  PASS  cases=1/1 passed
+        check=16dcf8ea-d33f-5d31-9e06-1c098003c842  PASS  cases=1/1 passed
+        check=2b19fa99-5ab2-5265-a0b4-497b0ee9878d  PASS  cases=1/1 passed
+        check=3cb0a432-a678-59c9-93a1-8e1f58f45709  PASS  cases=1/1 passed
+        check=b1291f06-0005-52f8-9993-8e5bc149cb6b  PASS  cases=1/1 passed
+        check=16e3cf00-e1cb-5cfa-b226-1976a23b677a  PASS  cases=1/1 passed
+        check=669b86e2-43e6-5540-a5ee-169acc75dade  PASS  cases=1/1 passed
+        check=d2354886-0c31-5c37-83cc-4dd1d5423dfa  PASS  cases=1/1 passed
+        check=6f4107e0-0dc1-530f-987c-a937b7e045e8  PASS  cases=1/1 passed
+      Case counts are per check; scopes may overlap and are not additive.
+git: block-7 | FEATURE-Lists.md, FEATURE-SetextHeadings.md | call=1 | app=unchanged target=07645e454b39
+
+  DONE  story=cont-lists  state=closed/implemented  execution=20261119.225207.219Z-0d80c57d  elapsed=7m50s
+git: block-7 | FEATURE-Lists.md, FEATURE-SetextHeadings.md | step_completed | app=unchanged target=4af2985d2369
+
+BLOCK block-8  name="Block 8 · Service"  calls_max=7
+  story=cont-tabs  "Tab handling in block structure."
+
+  [call 1/7]  kind=initial  llm=claude/haiku
+git: block-8 | FEATURE-Tabs.md | call=1 | app=8f70f05c59a5 target=c9e0049ffe36
+    result=ok  rc=0  execution=20261119.225911.234Z-9ec5ff7d
+    status  1/1 checks passed
+      story=cont-tabs  1/1 checks passed
+        check=cd9cb10f-dba5-5fb5-8197-8a28d0731ed9  PASS  cases=11/11 passed
+      Case counts are per check; scopes may overlap and are not additive.
+git: block-8 | FEATURE-Tabs.md | call=1 | app=unchanged target=fff0a2c0a685
+
+  DONE  story=cont-tabs  state=closed/implemented  execution=20261119.225911.234Z-9ec5ff7d  elapsed=4m29s
+git: block-8 | FEATURE-Tabs.md | step_completed | app=unchanged target=64bb9522b233
+
+BLOCK block-9  name="Block 9 · Service"  calls_max=7
+  story=inl-001  "Inline parser framework: text, soft line breaks, and block-over-inline precedence."
+
+  [call 1/7]  kind=initial  llm=claude/haiku
+git: block-9 | FEATURE-InlineText.md | call=1 | app=29b1b647a743 target=4fa73c93b001
+    result=ok  rc=0  execution=20261119.230343.066Z-94dffd7b
+    status  5/5 checks passed
+      story=inl-001  5/5 checks passed
+        check=562cbbfe-ab1a-581b-8bc6-80dbae58bd35  PASS  cases=1/1 passed
+        check=34fff605-dba7-5f4f-b68e-1829c76000f3  PASS  cases=1/1 passed
+        check=b8009821-6966-59db-9a5b-7134ab59a079  PASS  cases=1/1 passed
+        check=3975b604-8fcf-51a7-9de0-68ad4d54ae49  PASS  cases=1/1 passed
+        check=45e7450b-df46-5574-8b95-37f0be9e85eb  PASS  cases=1/1 passed
+      Case counts are per check; scopes may overlap and are not additive.
+git: block-9 | FEATURE-InlineText.md | call=1 | app=unchanged target=26be8977082e
+
+  DONE  story=inl-001  state=closed/implemented  execution=20261119.230343.066Z-94dffd7b  elapsed=2m03s
+git: block-9 | FEATURE-InlineText.md | step_completed | app=unchanged target=af02a4915958
+
+BLOCK block-10  name="Block 10 · Service"  calls_max=7
+  story=inl-004  "Code spans."
+  story=inl-009  "Autolinks."
+  story=inl-010  "Raw inline HTML."
+
+  [call 1/7]  kind=initial  llm=claude/haiku
+git: block-10 | FEATURE-CodeSpans.md, FEATURE-Autolinks.md, FEATURE-RawHtml.md | call=1 | app=4c042e4a43c8 target=36080f1115fb
+    result=ok  rc=0  execution=20261119.230658.716Z-e6881edf
+    status  57/57 checks passed
+      story=inl-009  19/19 checks passed
+        check=ff332231-f3b5-5657-aacc-c40bfbd10ec0  PASS  cases=1/1 passed
+        check=952a2027-fd0e-5c10-ac09-c27f46ba389c  PASS  cases=1/1 passed
+        check=fb0c75b5-eba7-5fd9-ae83-452e03f29db5  PASS  cases=1/1 passed
+        check=4e6a3f81-53f0-532a-a825-f8f5ebffda1a  PASS  cases=1/1 passed
+        check=14dfbdac-27b3-53b2-ae37-3e6b68715bc0  PASS  cases=1/1 passed
+        check=1ff6a629-9ad3-58b1-be9f-674fbdfce81e  PASS  cases=1/1 passed
+        check=32c008e2-b43d-5e83-8ffc-3b3d084ddf06  PASS  cases=1/1 passed
+        check=7b59490b-70a6-5631-9419-d1eb4563b129  PASS  cases=1/1 passed
+        check=a39066bd-922c-53c5-9968-2ca3ba7cff33  PASS  cases=1/1 passed
+        check=65a2cc05-fb52-59d9-872f-03189e4beb03  PASS  cases=1/1 passed
+        check=f33639d8-c6b2-5bcc-8c08-5b640a2460ca  PASS  cases=1/1 passed
+        check=6971a07a-274e-50ca-92f5-f7302b1b57ab  PASS  cases=1/1 passed
+        check=3fcb5c97-9cdc-5ae2-bdf5-48195204580e  PASS  cases=1/1 passed
+        check=543a0637-bc46-51b6-9a02-daf9fa0a49b1  PASS  cases=1/1 passed
+        check=403d31ef-7640-5bc8-bb0e-36a32d51ab33  PASS  cases=1/1 passed
+        check=f863c6c9-feee-53ae-b14a-f1636e3f0f2e  PASS  cases=1/1 passed
+        check=57222fd5-fcd0-5da6-b258-077a9b903744  PASS  cases=1/1 passed
+        check=19f1371c-6cff-59d5-8d2b-6552d9123066  PASS  cases=1/1 passed
+        check=4b39dab0-2b86-5d33-b696-7318e8f2e1a1  PASS  cases=1/1 passed
+      story=inl-004  18/18 checks passed
+        check=d5d3dddb-c598-55f9-a366-724705863053  PASS  cases=1/1 passed
+        check=9c42ef44-0422-5422-96df-4bcb873c9bd5  PASS  cases=1/1 passed
+        check=c27e3245-642a-5821-99c8-d078f354d5da  PASS  cases=1/1 passed
+        check=0b993da6-9a4e-5c97-a4d5-4bbaca0c2624  PASS  cases=1/1 passed
+        check=7c3b1ef1-c07b-5158-8bba-8da25eb66861  PASS  cases=1/1 passed
+        check=7dc40905-99d6-542c-a7f7-3fd49bbbb1d9  PASS  cases=1/1 passed
+        check=69d5b047-e78e-507c-8b0e-74bdd6db2d06  PASS  cases=1/1 passed
+        check=e5821fee-5b1e-53a2-932e-22e790fd69c8  PASS  cases=1/1 passed
+        check=437bc3b0-9f89-5caf-a128-515f4d414f15  PASS  cases=1/1 passed
+        check=23e0a0a7-1ce8-5e22-9d60-25a06292fef3  PASS  cases=1/1 passed
+        check=ae69e693-9f34-5547-af70-8aadc9930c06  PASS  cases=1/1 passed
+        check=a2f8e791-52e7-53b4-92d5-b786f3285b34  PASS  cases=1/1 passed
+        check=29504de9-249b-5006-8ae6-91b665f6a9ad  PASS  cases=1/1 passed
+        check=46ba6782-1102-5879-abae-4ce248f5a90b  PASS  cases=1/1 passed
+        check=59744e57-e6d4-5573-9daf-b0c54ccdc3ff  PASS  cases=1/1 passed
+        check=4cde857a-cf8f-59d6-a6f1-551a5fce0289  PASS  cases=1/1 passed
+        check=d8d049db-b482-52f5-95b7-4a02dce2785b  PASS  cases=1/1 passed
+        check=0b9320dd-419a-5bac-a4b3-e7bf52ef8e6c  PASS  cases=1/1 passed
+      story=inl-010  20/20 checks passed
+        check=b68129c5-e183-5ffe-812a-75263d0dc356  PASS  cases=1/1 passed
+        check=64e45afd-70cb-5093-9972-e297f5436f4c  PASS  cases=1/1 passed
+        check=439d174d-ac72-5de0-8225-f7c6fd5a8ab3  PASS  cases=1/1 passed
+        check=b460be1f-e96b-59f5-84c7-218c320b5d81  PASS  cases=1/1 passed
+        check=b5e8908b-d6df-5c65-bd3e-010c0427084f  PASS  cases=1/1 passed
+        check=32f9826d-f524-59c2-b514-bd26418c1e53  PASS  cases=1/1 passed
+        check=72ffa863-3914-5392-a7e0-97669a6ce94a  PASS  cases=1/1 passed
+        check=cc4c5fea-1679-5750-bb2e-028cfd644812  PASS  cases=1/1 passed
+        check=d15f7364-a3db-5141-9b0e-c9f3124c63ec  PASS  cases=1/1 passed
+        check=35be017d-a2b0-5cd6-84e3-bbe3146445b9  PASS  cases=1/1 passed
+        check=49db2860-b52a-5204-83b1-7a9701cadd4c  PASS  cases=1/1 passed
+        check=b1a064ec-1bf0-515f-b995-8f344530080f  PASS  cases=1/1 passed
+        check=2e09ca64-8188-5473-941c-21cba6f0187d  PASS  cases=1/1 passed
+        check=6ba8bfaf-6081-5628-b4b0-6404b46c0353  PASS  cases=1/1 passed
+        check=831e47d3-bd66-5ac6-ab1f-bdc0c6a6c718  PASS  cases=1/1 passed
+        check=2ab0cdcb-21a8-5aab-901d-879eec201b44  PASS  cases=1/1 passed
+        check=14cec837-1ca9-54e0-a830-dedf48c71ed7  PASS  cases=1/1 passed
+        check=58d237cf-6537-591b-b2c4-25bd31e457f4  PASS  cases=1/1 passed
+        check=1e5719aa-2160-5530-930d-f48473498c21  PASS  cases=1/1 passed
+        check=5e7fb64e-9e1e-5537-bab9-093c367fc1f4  PASS  cases=1/1 passed
+      Case counts are per check; scopes may overlap and are not additive.
+git: block-10 | FEATURE-CodeSpans.md, FEATURE-Autolinks.md, FEATURE-RawHtml.md | call=1 | app=unchanged target=6653b62e8246
+
+  DONE  story=inl-004  state=closed/implemented  execution=20261119.230658.716Z-e6881edf  elapsed=6m53s
+git: block-10 | FEATURE-CodeSpans.md, FEATURE-Autolinks.md, FEATURE-RawHtml.md | step_completed | app=unchanged target=7d970c3cc3fd
+
+BLOCK block-11  name="Block 11 · Service"  calls_max=7
+  story=inl-005  "Emphasis and strong emphasis using the delimiter-run algorithm."
+  story=inl-011  "Hard line breaks."
+
+  [call 1/7]  kind=initial  llm=claude/haiku
+git: block-11 | FEATURE-Emphasis.md, FEATURE-HardBreaks.md | call=1 | app=2259da3f9649 target=165990b5683d
+    result=ok  rc=0  execution=20261119.231347.603Z-352386b3
+    status  50/50 checks passed
+      story=inl-005  37/37 checks passed
+        check=19d4d044-a8dc-5de7-845d-eae33c244cf4  PASS  cases=1/1 passed
+        check=39ac679d-b934-578a-8c4c-48f1b94d5122  PASS  cases=1/1 passed
+        check=70daab71-2b0d-5cc1-87b4-c02b2e7fee67  PASS  cases=1/1 passed
+        check=16bd9db1-adb8-5298-8134-edd31d0e9784  PASS  cases=1/1 passed
+        check=f2f84803-667c-54c8-9112-29fc4e79242b  PASS  cases=1/1 passed
+        check=88a6793f-b839-54fb-9c63-f6e36f14521c  PASS  cases=1/1 passed
+        check=874496e5-d35e-513d-9cb4-d1149150824f  PASS  cases=1/1 passed
+        check=ed6e9225-8c05-5f69-8cf2-6834fb936d6a  PASS  cases=1/1 passed
+        check=eea0e9ea-7943-51d3-ad1c-c1a4f465cbfc  PASS  cases=1/1 passed
+        check=c19bd58b-f728-5fc5-a9f6-f4ed10ceefad  PASS  cases=1/1 passed
+        check=0bde6551-6522-5abb-a55e-b3537e840192  PASS  cases=1/1 passed
+        check=f59487ba-5224-5ac8-88cf-80ba56d7d0a5  PASS  cases=1/1 passed
+        check=8786857f-d4e9-51ce-af3a-157ad19a3446  PASS  cases=1/1 passed
+        check=803e4d25-88cc-5507-ad91-0b2f65874624  PASS  cases=1/1 passed
+        check=0c7a1a90-edd4-5146-8477-270fdd56740d  PASS  cases=1/1 passed
+        check=258b6b9e-c1da-585b-b389-f549ec3da3a1  PASS  cases=1/1 passed
+        check=7ba13a21-9def-5147-8e89-669330c823f1  PASS  cases=1/1 passed
+        check=ac3d5056-ba78-5662-b3ff-d65e4bb6101f  PASS  cases=1/1 passed
+        check=230e9ad2-e823-5bb1-976b-26ef93e284de  PASS  cases=1/1 passed
+        check=83a1ed11-f596-521c-8bb9-3ac85ba8f7c6  PASS  cases=1/1 passed
+        check=3363fee0-6067-51f3-9790-259b1ee323bc  PASS  cases=1/1 passed
+        check=62bcceea-38b8-57dd-9256-820cf806abab  PASS  cases=1/1 passed
+        check=dc811732-2a58-5643-a6e8-e9a3d76dd8b5  PASS  cases=1/1 passed
+        check=ce60b585-61fa-5bbb-91c7-9001c9414413  PASS  cases=1/1 passed
+        check=4e6f8f21-aa70-56cb-bdf7-961324f24fa8  PASS  cases=1/1 passed
+        check=5c54aa1d-7d3c-5383-9973-becaf6402df6  PASS  cases=1/1 passed
+        check=9f3554c7-cac5-5cc7-964a-f29139c67999  PASS  cases=1/1 passed
+        check=1c2c14e6-091a-5226-b894-0d7d4650e855  PASS  cases=1/1 passed
+        check=17648e16-6539-516e-9018-288c196b1ef9  PASS  cases=1/1 passed
+        check=5568c92c-38a0-5ca6-abae-96c75d932fdb  PASS  cases=1/1 passed
+        check=68b65f73-d0d9-5ddf-9659-e5f490d4849b  PASS  cases=1/1 passed
+        check=720520f5-4ce1-5011-ba87-3225fc520ad3  PASS  cases=1/1 passed
+        check=9063f8e1-4eca-51ba-b183-1a18545f7f01  PASS  cases=1/1 passed
+        check=bd6bc290-9d81-5027-a6ab-08417193fbba  PASS  cases=1/1 passed
+        check=1e96e95d-44d0-5e17-a73f-1a0c448a935e  PASS  cases=1/1 passed
+        check=2cedf84c-0adb-5180-960f-6c1f9639d2fa  PASS  cases=1/1 passed
+        check=5c5176dc-dc51-5860-9c36-cd54df75d631  PASS  cases=1/1 passed
+      story=inl-011  13/13 checks passed
+        check=cfc041e2-bc33-5821-b7a1-136c66bdf48a  PASS  cases=1/1 passed
+        check=12ea6c33-b4de-5aba-869a-be3f8fc68cd1  PASS  cases=1/1 passed
+        check=266a5985-14f7-585d-a5fa-a8dfd2c4c376  PASS  cases=1/1 passed
+        check=2bc2c54d-41a8-5b7c-ab2c-50b539864910  PASS  cases=1/1 passed
+        check=1fd59eea-c6ff-50a1-967c-96207ec76756  PASS  cases=1/1 passed
+        check=45bc5850-9e87-507a-87e3-22afae5eba85  PASS  cases=1/1 passed
+        check=7a9840f2-55aa-5573-884d-6a2700414a3e  PASS  cases=1/1 passed
+        check=3f6c4e68-6d54-52c7-8ded-7044ab568064  PASS  cases=1/1 passed
+        check=47daa2f3-c403-5d45-a326-2d321143ca73  PASS  cases=1/1 passed
+        check=57c41ef1-5b81-5d9a-8c9e-bcc0f3367176  PASS  cases=1/1 passed
+        check=666991d0-f192-5962-990d-a1d4f62538f0  PASS  cases=1/1 passed
+        check=549296e7-a0dd-571a-8324-f56422b7c246  PASS  cases=1/1 passed
+        check=8bbe1889-87b3-5914-88de-31130b2a693f  PASS  cases=1/1 passed
+      Case counts are per check; scopes may overlap and are not additive.
+git: block-11 | FEATURE-Emphasis.md, FEATURE-HardBreaks.md | call=1 | app=unchanged target=3a9f3dd334b3
+
+  DONE  story=inl-005  state=closed/implemented  execution=20261119.231347.603Z-352386b3  elapsed=5m31s
+git: block-11 | FEATURE-Emphasis.md, FEATURE-HardBreaks.md | step_completed | app=unchanged target=355a13b0d35c
+
+BLOCK block-12  name="Block 12 · Service"  calls_max=7
+  story=inl-006  "Inline links with destination and title parsing, and the look-for-link procedure."
+
+  [call 1/7]  kind=initial  llm=claude/haiku
+git: block-12 | FEATURE-InlineLinks.md | call=1 | app=ba1c667d030d target=b065bc800af7
+    result=ok  rc=0  execution=20261119.231828.552Z-1c6f8edb
+    status  12/12 checks passed
+      story=inl-006  12/12 checks passed
+        check=6b9da328-f3f3-54c5-bb42-423777936f93  PASS  cases=1/1 passed
+        check=f3030e49-e063-5817-a764-6d8bfc709582  PASS  cases=1/1 passed
+        check=cc752b5d-5834-5957-afe6-09d110592478  PASS  cases=1/1 passed
+        check=c6b3de00-574d-5430-8a7e-2115f0343247  PASS  cases=1/1 passed
+        check=e9a63d2b-431c-5ad3-b96f-f7eca428865d  PASS  cases=1/1 passed
+        check=ddf9afb1-6de7-5d28-9993-830f5c0ea78e  PASS  cases=1/1 passed
+        check=5bb25fdc-6449-58f6-9587-d226285e5e65  PASS  cases=1/1 passed
+        check=1432b4c1-558c-5485-af9a-bbb49c706dfb  PASS  cases=1/1 passed
+        check=606d3217-2a2a-5956-ad47-01feab8ac930  PASS  cases=1/1 passed
+        check=0f9f4b1c-3496-57ab-96ab-36045da5d29d  PASS  cases=1/1 passed
+        check=4391af63-8070-5dd8-880d-d61e4e60f91c  PASS  cases=1/1 passed
+        check=ef05cb2d-830e-5421-80b1-a30180a937ea  PASS  cases=1/1 passed
+      Case counts are per check; scopes may overlap and are not additive.
+git: block-12 | FEATURE-InlineLinks.md | call=1 | app=unchanged target=176236fb1229
+
+  DONE  story=inl-006  state=closed/implemented  execution=20261119.231828.552Z-1c6f8edb  elapsed=4m06s
+git: block-12 | FEATURE-InlineLinks.md | step_completed | app=unchanged target=578a1087e8eb
+
+BLOCK block-13  name="Block 13 · Service"  calls_max=7
+  story=inl-007  "Reference links: full, collapsed, shortcut."
+
+  [call 1/7]  kind=initial  llm=claude/haiku
+git: block-13 | FEATURE-ReferenceLinks.md | call=1 | app=009125536269 target=c392bc54c6de
+    result=ok  rc=0  execution=20261119.232236.235Z-0998cd93
+    status  12/12 checks passed
+      story=inl-007  12/12 checks passed
+        check=5a6559a0-fbca-55b1-a730-0c6f5917ddd5  PASS  cases=1/1 passed
+        check=3fd81a99-e599-5eea-9d99-c9f4b1051ba0  PASS  cases=1/1 passed
+        check=18172820-2f55-5373-bdeb-a405e4df9ab9  PASS  cases=1/1 passed
+        check=542ea331-dd6a-56d0-9135-7e1327339c7a  PASS  cases=1/1 passed
+        check=42f85107-4b43-5954-baa3-b87d767e7851  PASS  cases=1/1 passed
+        check=7e9ad9ea-fe67-5241-8f91-9e8f3730c1a5  PASS  cases=1/1 passed
+        check=1b617aee-dce9-5ea6-9342-94543e5f3ddb  PASS  cases=1/1 passed
+        check=5588bc0a-1311-5717-8bfd-aec0dc9ac3f8  PASS  cases=1/1 passed
+        check=946723e6-212e-5b4a-9eef-d94a25f00e3a  PASS  cases=1/1 passed
+        check=ffbeca3e-968c-5bac-90f8-bd50c1ddb520  PASS  cases=1/1 passed
+        check=e2e73dd9-2e02-5816-90df-44a9b7dda90b  PASS  cases=1/1 passed
+        check=846f5d9e-9c33-5ee0-af61-cdfc24f3db9d  PASS  cases=1/1 passed
+      Case counts are per check; scopes may overlap and are not additive.
+git: block-13 | FEATURE-ReferenceLinks.md | call=1 | app=unchanged target=545e275d35f7
+
+  DONE  story=inl-007  state=closed/implemented  execution=20261119.232236.235Z-0998cd93  elapsed=2m57s
+git: block-13 | FEATURE-ReferenceLinks.md | step_completed | app=unchanged target=002d4a6ccdd0
+
+BLOCK block-14  name="Block 14 · Service"  calls_max=7
+  story=inl-008  "Images."
+
+  [call 1/7]  kind=initial  llm=claude/haiku
+git: block-14 | FEATURE-Images.md | call=1 | app=d3c8ccb98084 target=9e82b035fb19
+    result=ok  rc=0  execution=20261119.232530.424Z-7d928c5e
+    status  10/10 checks passed
+      story=inl-008  10/10 checks passed
+        check=d9d78d9a-67b5-5048-a9a3-de5f200da9cd  PASS  cases=1/1 passed
+        check=4dd52ec2-f6eb-57f9-94d5-ff1792f4bb0a  PASS  cases=1/1 passed
+        check=ec04ec85-dc2f-54cf-b9db-4faedcbecd76  PASS  cases=1/1 passed
+        check=d3f58d20-0a24-5dc7-ad5a-2c4f1200c621  PASS  cases=1/1 passed
+        check=b3e43ffb-39a4-55e1-b204-7de086eee2c5  PASS  cases=1/1 passed
+        check=fa3319a2-039e-5329-afc8-367e57c2c946  PASS  cases=1/1 passed
+        check=ff98bb75-dc3e-5bc7-a25d-2fb028338e0d  PASS  cases=1/1 passed
+        check=4001d0b1-d357-5e81-85a0-0c059aa15e44  PASS  cases=1/1 passed
+        check=68f6f651-9854-5ca4-abd5-c0e571a07631  PASS  cases=1/1 passed
+        check=37b56381-5d7c-53e0-9f28-50608e577c3b  PASS  cases=1/1 passed
+      Case counts are per check; scopes may overlap and are not additive.
+git: block-14 | FEATURE-Images.md | call=1 | app=unchanged target=23ce2d248aea
+
+  DONE  story=inl-008  state=closed/implemented  execution=20261119.232530.424Z-7d928c5e  elapsed=1m56s
+git: block-14 | FEATURE-Images.md | step_completed | app=unchanged target=bc0752733eda
+
+BLOCK block-15  name="Block 15 · Feature"  calls_max=7
+  story=integration-block-sections  "Gate the complete block-level sections of the corpus once inline parsing is available."
+
+  [call 1/7]  kind=initial  llm=claude/haiku
+git: block-15 | FEATURE-BlockSectionsIntegration.md | call=1 | app=e12befb5fbbd target=024243632d94
+    result=ok  rc=0  execution=20261119.232743.935Z-caf80592
+    status  7/7 checks passed
+      story=integration-block-sections  7/7 checks passed
+        check=8adc9c18-9830-594b-ae35-912be6326e99  PASS  cases=11/11 passed
+        check=1a05b803-d9f5-5146-b83a-809a92ee95d1  PASS  cases=18/18 passed
+        check=106c8bb5-0550-5f00-ab95-6d5ce0069822  PASS  cases=8/8 passed
+        check=7f6d07e8-cbc1-5d5e-b817-4b8ff03b1a5f  PASS  cases=1/1 passed
+        check=1c52cd6f-71d4-59b1-9165-4dc4df40b67c  PASS  cases=25/25 passed
+        check=64780d72-c16a-536c-b608-87794ed7588a  PASS  cases=26/26 passed
+        check=8193d427-0a4f-5ad4-a022-11686b669ecd  PASS  cases=46/46 passed
+      Case counts are per check; scopes may overlap and are not additive.
+git: block-15 | FEATURE-BlockSectionsIntegration.md | call=1 | app=unchanged target=dba0aefd8a22
+
+  DONE  story=integration-block-sections  state=closed/implemented  execution=20261119.232743.935Z-caf80592  elapsed=2m22s
+git: block-15 | FEATURE-BlockSectionsIntegration.md | step_completed | app=unchanged target=da0877630099
+
+BLOCK block-16  name="Block 16 · Feature"  calls_max=7
+  story=integration-inline-sections  "Gate the complete inline-level sections of the corpus."
+
+  [call 1/7]  kind=initial  llm=claude/haiku
+git: block-16 | FEATURE-InlineSectionsIntegration.md | call=1 | app=5da0029d4b30 target=916e3e03c26e
+    result=ok  rc=0  execution=20261119.233110.703Z-54c200df
+    status  15/15 checks passed
+      story=integration-inline-sections  15/15 checks passed
+        check=afc9c948-4b96-550a-92cc-df0679526547  PASS  cases=27/27 passed
+        check=1b7c1455-b3e2-588b-9b7f-749aacc0aa72  PASS  cases=1/1 passed
+        check=5ca8ff1c-3ade-555f-9eeb-d847f825c7fb  PASS  cases=1/1 passed
+        check=a1e8034c-5609-5c1e-acaf-3120bb4934aa  PASS  cases=13/13 passed
+        check=aba5dac0-2df1-5a5d-bfeb-21ec11bcc55d  PASS  cases=17/17 passed
+        check=20bcf4ba-2250-5533-bf57-01650ee08c46  PASS  cases=22/22 passed
+        check=5eb719bc-a60d-5f84-800b-e0abba4defc8  PASS  cases=132/132 passed
+        check=80dedeb3-bf79-5670-b833-33cdc290d7ad  PASS  cases=90/90 passed
+        check=57b13743-1e9f-57aa-ad4c-e4e75ae17efc  PASS  cases=22/22 passed
+        check=acf61f3b-a4bd-5dac-bf8a-2fb2472fc74d  PASS  cases=19/19 passed
+        check=bfe39f29-1d7c-5655-bbad-bf6fe6bf34c8  PASS  cases=21/21 passed
+        check=d3de2cf2-f283-54cc-96a2-7d3ef0d67478  PASS  cases=15/15 passed
+        check=229e74ab-d116-5c0b-bce2-f433cd3125f7  PASS  cases=2/2 passed
+        check=85152e17-d6bd-553f-8c40-9228833f4fa9  PASS  cases=3/3 passed
+        check=ff543fc3-bd3d-5c68-9950-bb3395550b00  PASS
+      Case counts are per check; scopes may overlap and are not additive.
+git: block-16 | FEATURE-InlineSectionsIntegration.md | call=1 | app=unchanged target=ae230623103c
+
+  DONE  story=integration-inline-sections  state=closed/implemented  execution=20261119.233110.703Z-54c200df  elapsed=5m28s
+git: block-16 | FEATURE-InlineSectionsIntegration.md | step_completed | app=unchanged target=dae43425abb9
+
+BLOCK block-17  name="Block 17 · Feature"  calls_max=7
+  story=verify-001  "Terminal verification: the complete supplied conformance suite passes."
+
+  [call 1/7]  kind=initial  llm=claude/haiku
+git: block-17 | VERIFICATION.md | call=1 | app=unchanged target=9bf577ff15b8
+    result=ok  rc=0  execution=20261119.233711.951Z-57f71074
+    status  1/1 checks passed
+      story=verify-001  1/1 checks passed
+        check=c5f0ae75-8d4d-51a7-a120-aaacce14b12f  PASS  cases=655/655 passed
+      Case counts are per check; scopes may overlap and are not additive.
+git: block-17 | VERIFICATION.md | call=1 | app=unchanged target=0a457ceafe8b
+
+  DONE  story=verify-001  state=closed/implemented  execution=20261119.233711.951Z-57f71074  elapsed=5m23s
+git: block-17 | VERIFICATION.md | step_completed | app=unchanged target=3cd51b9498b9
+git: build complete application 515309651d79
+git: build complete commonmark 5bac9f4d3f52
+cleanup: removed 1 temporary build working copy
+
+result: 28 built, 0 failed, 0 unchanged
+elapsed: 1 hour 19 minutes 30 seconds
+time: agent 55m19s (17 calls) · checks 21m04s (52 runs, 1165 checks) · other 3m08s
+Target - committed project workspace git store

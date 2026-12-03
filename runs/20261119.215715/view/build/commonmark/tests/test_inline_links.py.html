@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>build/commonmark/tests/test_inline_links.py</title>
+<link rel="stylesheet" href="../../../../assets/kit.css">
+</head>
+<body>
+<main>
+<header class="fileheader"><div class="kind">Run artifact</div><h1>build/commonmark/tests/test_inline_links.py</h1><div class="filenav"><a href="../../../../index.html">&larr; Report</a><a href="../../../../build/commonmark/tests/test_inline_links.py">Raw file</a></div></header>
+<article class="doc"><pre>&quot;&quot;&quot;Inline links: destination and title parsing, the inline-link tail, and the look-for-link procedure.&quot;&quot;&quot;
+
+import pytest
+
+from commonmark_core import markdown_to_html
+from commonmark_core.inlines import Inline, parse_inlines, render_inlines
+from commonmark_core.linkparse import InlineLinkTail, parse_inline_link
+
+REFMAP: dict[str, tuple[str, str]] = {}
+
+
+def html(markdown: str) -&gt; str:
+    return markdown_to_html(markdown)
+
+
+def inline_html(text: str) -&gt; str:
+    return render_inlines(parse_inlines(text, REFMAP))
+
+
+def nodes(text: str) -&gt; list[Inline]:
+    return parse_inlines(text, REFMAP)
+
+
+def tail(text: str, pos: int = 0) -&gt; InlineLinkTail | None:
+    return parse_inline_link(text, pos)
+
+
+# parse_inline_link: destination forms
+
+
+def test_bare_destination_ends_at_closing_parenthesis():
+    assert tail(&quot;(/uri)&quot;) == InlineLinkTail(destination=&quot;/uri&quot;, title=None, end=6)
+
+
+def test_empty_parentheses_give_empty_destination():
+    assert tail(&quot;()&quot;) == InlineLinkTail(destination=&quot;&quot;, title=None, end=2)
+
+
+def test_spaces_only_inside_parentheses_give_empty_destination():
+    assert tail(&quot;(  )&quot;) == InlineLinkTail(destination=&quot;&quot;, title=None, end=4)
+
+
+def test_angle_bracket_destination_may_contain_closing_parenthesis():
+    assert tail(&quot;(&lt;foo)bar&gt;)&quot;) == InlineLinkTail(destination=&quot;foo)bar&quot;, title=None, end=11)
+
+
+def test_empty_angle_destination_is_empty():
+    assert tail(&quot;(&lt;&gt;)&quot;) == InlineLinkTail(destination=&quot;&quot;, title=None, end=4)
+
+
+def test_angle_destination_without_closer_fails():
+    assert tail(&quot;(&lt;foo)&quot;) is None
+
+
+def test_bare_destination_with_space_fails_without_a_title():
+    assert tail(&quot;(foo bar)&quot;) is None
+
+
+def test_balanced_parentheses_inside_bare_destination_are_kept():
+    assert tail(&quot;(foo(bar))&quot;) == InlineLinkTail(destination=&quot;foo(bar)&quot;, title=None, end=10)
+
+
+def test_unbalanced_open_parenthesis_in_bare_destination_fails():
+    assert tail(&quot;(foo(bar)&quot;) is None
+
+
+def test_backslash_escaped_parenthesis_is_part_of_bare_destination():
+    assert tail(r&quot;(foo\(bar)&quot;) == InlineLinkTail(destination=&quot;foo(bar&quot;, title=None, end=10)
+
+
+def test_backslash_escapes_are_decoded_in_destination():
+    assert tail(r&quot;(a\*b)&quot;) == InlineLinkTail(destination=&quot;a*b&quot;, title=None, end=6)
+
+
+def test_entity_is_decoded_in_destination():
+    assert tail(&quot;(&amp;ouml;)&quot;) == InlineLinkTail(destination=&quot;ö&quot;, title=None, end=8)
+
+
+def test_missing_opening_parenthesis_fails():
+    assert tail(&quot;/uri)&quot;, 0) is None
+
+
+def test_end_of_text_before_closing_parenthesis_fails():
+    assert tail(&quot;(/uri&quot;) is None
+
+
+# parse_inline_link: title forms and whitespace
+
+
+@pytest.mark.parametrize(
+    &quot;source, title&quot;,
+    [
+        (&#x27;(/u &quot;t&quot;)&#x27;, &quot;t&quot;),
+        (&quot;(/u &#x27;t&#x27;)&quot;, &quot;t&quot;),
+        (&quot;(/u (t))&quot;, &quot;t&quot;),
+    ],
+)
+def test_each_title_delimiter_is_accepted(source, title):
+    assert tail(source).title == title
+
+
+def test_title_may_be_empty():
+    assert tail(&#x27;(/u &quot;&quot;)&#x27;) == InlineLinkTail(destination=&quot;/u&quot;, title=&quot;&quot;, end=7)
+
+
+def test_title_escapes_are_decoded():
+    assert tail(r&#x27;(/u &quot;a\&quot;b&quot;)&#x27;).title == &#x27;a&quot;b&#x27;
+
+
+def test_title_directly_after_destination_without_space_is_not_a_title():
+    # Without whitespace the title is part of a bare destination, which then fails at the quote.
+    assert tail(&#x27;(/u&quot;t&quot;)&#x27;) == InlineLinkTail(destination=&#x27;/u&quot;t&quot;&#x27;, title=None, end=7)
+
+
+def test_title_with_no_closing_quote_fails():
+    assert tail(&#x27;(/u &quot;t)&#x27;) is None
+
+
+def test_title_followed_by_extra_text_fails():
+    assert tail(&#x27;(/u &quot;t&quot; x)&#x27;) is None
+
+
+def test_title_may_span_one_line_ending():
+    assert tail(&#x27;(/u &quot;a\nb&quot;)&#x27;).title == &quot;a\nb&quot;
+
+
+def test_title_may_not_contain_a_blank_line():
+    assert tail(&#x27;(/u &quot;a\n\nb&quot;)&#x27;) is None
+
+
+def test_parenthesized_title_may_not_contain_an_unescaped_open_parenthesis():
+    assert tail(&quot;(/u (a(b)))&quot;) is None
+
+
+def test_whitespace_before_title_may_contain_one_line_ending():
+    assert tail(&#x27;(/u\n&quot;t&quot;)&#x27;) == InlineLinkTail(destination=&quot;/u&quot;, title=&quot;t&quot;, end=8)
+
+
+def test_spaces_and_tabs_surround_destination_and_title():
+    assert tail(&#x27;( \t/u \t&quot;t&quot; \t)&#x27;) == InlineLinkTail(destination=&quot;/u&quot;, title=&quot;t&quot;, end=13)
+
+
+def test_two_line_endings_of_whitespace_fail():
+    assert tail(&quot;(\n\n/u)&quot;) is None
+
+
+def test_title_without_destination_is_read_as_bare_destination():
+    # The specification has no destination-less title: the quoted text is a bare destination.
+    assert tail(&#x27;( &quot;t&quot;)&#x27;) == InlineLinkTail(destination=&#x27;&quot;t&quot;&#x27;, title=None, end=6)
+
+
+# Parsing link nodes
+
+
+def test_inline_link_produces_one_link_node_with_text_children():
+    (link,) = nodes(&quot;[link](/uri)&quot;)
+    assert link.type == &quot;link&quot;
+    assert link.attrs == {&quot;destination&quot;: &quot;/uri&quot;, &quot;title&quot;: None}
+    assert [(c.type, c.text) for c in link.children] == [(&quot;text&quot;, &quot;link&quot;)]
+
+
+def test_link_destination_is_percent_encoded_in_node():
+    (link,) = nodes(&quot;[a](&lt;my uri&gt;)&quot;)
+    assert link.attrs[&quot;destination&quot;] == &quot;my%20uri&quot;
+
+
+def test_link_destination_keeps_existing_percent_escape():
+    (link,) = nodes(&quot;[a](/a%20b)&quot;)
+    assert link.attrs[&quot;destination&quot;] == &quot;/a%20b&quot;
+
+
+def test_link_destination_encodes_non_ascii():
+    (link,) = nodes(&quot;[a](/ä)&quot;)
+    assert link.attrs[&quot;destination&quot;] == &quot;/%C3%A4&quot;
+
+
+def test_link_title_is_stored_decoded():
+    (link,) = nodes(&#x27;[a](/u &quot;x &amp;amp; y&quot;)&#x27;)
+    assert link.attrs[&quot;title&quot;] == &quot;x &amp; y&quot;
+
+
+def test_empty_brackets_make_an_empty_link_text():
+    (link,) = nodes(&quot;[](/u)&quot;)
+    assert link.children == []
+
+
+def test_text_before_and_after_link_is_kept_in_order():
+    before, link, after = nodes(&quot;a [b](/u) c&quot;)
+    assert (before.type, before.text) == (&quot;text&quot;, &quot;a &quot;)
+    assert link.type == &quot;link&quot;
+    assert (after.type, after.text) == (&quot;text&quot;, &quot; c&quot;)
+
+
+# The look-for-link procedure
+
+
+def test_closing_bracket_without_opener_is_literal():
+    assert inline_html(&quot;a]b&quot;) == &quot;a]b&quot;
+
+
+def test_opener_without_closer_is_literal():
+    assert inline_html(&quot;[a&quot;) == &quot;[a&quot;
+
+
+def test_bracket_without_inline_tail_is_literal():
+    assert inline_html(&quot;[a] b&quot;) == &quot;[a] b&quot;
+
+
+def test_whitespace_between_closing_bracket_and_parenthesis_is_not_a_link():
+    assert inline_html(&quot;[a] (/u)&quot;) == &quot;[a] (/u)&quot;
+
+
+def test_failed_inline_tail_leaves_brackets_literal():
+    assert inline_html(&quot;[a](b c)&quot;) == &quot;[a](b c)&quot;
+
+
+def test_link_text_keeps_emphasis_inside():
+    assert inline_html(&quot;[*a*](/u)&quot;) == &#x27;&lt;a href=&quot;/u&quot;&gt;&lt;em&gt;a&lt;/em&gt;&lt;/a&gt;&#x27;
+
+
+def test_link_inside_link_text_is_not_nested_and_outer_brackets_stay_literal():
+    assert inline_html(&quot;[foo [bar](/u)](/v)&quot;) == &#x27;[foo &lt;a href=&quot;/u&quot;&gt;bar&lt;/a&gt;](/v)&#x27;
+
+
+def test_link_inside_emphasis_is_still_a_link():
+    assert inline_html(&quot;*[a](/u)*&quot;) == &#x27;&lt;em&gt;&lt;a href=&quot;/u&quot;&gt;a&lt;/a&gt;&lt;/em&gt;&#x27;
+
+
+def test_emphasis_opened_inside_link_text_does_not_pair_outside():
+    assert inline_html(&quot;*[foo*](/uri)&quot;) == &#x27;*&lt;a href=&quot;/uri&quot;&gt;foo*&lt;/a&gt;&#x27;
+
+
+def test_code_span_binds_tighter_than_link_brackets():
+    assert inline_html(&quot;[foo`](/uri)`&quot;) == &quot;[foo&lt;code&gt;](/uri)&lt;/code&gt;&quot;
+
+
+def test_link_text_grouping_takes_precedence_over_emphasis_grouping():
+    assert inline_html(&quot;*foo [bar* baz](/u)&quot;) == &#x27;*foo &lt;a href=&quot;/u&quot;&gt;bar* baz&lt;/a&gt;&#x27;
+
+
+def test_failed_opener_does_not_deactivate_earlier_openers():
+    # The first &quot;[&quot; is still active after the inner &quot;[&quot; fails to form a link.
+    assert inline_html(&quot;[a [b] c](/u)&quot;) == &#x27;&lt;a href=&quot;/u&quot;&gt;a [b] c&lt;/a&gt;&#x27;
+
+
+# Rendering
+
+
+def test_link_renders_href_and_title():
+    assert html(&#x27;[link](/uri &quot;title&quot;)\n&#x27;) == &#x27;&lt;p&gt;&lt;a href=&quot;/uri&quot; title=&quot;title&quot;&gt;link&lt;/a&gt;&lt;/p&gt;\n&#x27;
+
+
+def test_link_without_title_has_no_title_attribute():
+    assert html(&quot;[link](/uri)\n&quot;) == &#x27;&lt;p&gt;&lt;a href=&quot;/uri&quot;&gt;link&lt;/a&gt;&lt;/p&gt;\n&#x27;
+
+
+def test_empty_title_is_omitted():
+    assert html(&#x27;[link](/uri &quot;&quot;)\n&#x27;) == &#x27;&lt;p&gt;&lt;a href=&quot;/uri&quot;&gt;link&lt;/a&gt;&lt;/p&gt;\n&#x27;
+
+
+def test_empty_destination_renders_empty_href():
+    assert html(&quot;[link]()\n&quot;) == &#x27;&lt;p&gt;&lt;a href=&quot;&quot;&gt;link&lt;/a&gt;&lt;/p&gt;\n&#x27;
+
+
+def test_href_ampersand_is_html_escaped():
+    assert html(&quot;[a](/u?x=1&amp;y=2)\n&quot;) == &#x27;&lt;p&gt;&lt;a href=&quot;/u?x=1&amp;amp;y=2&quot;&gt;a&lt;/a&gt;&lt;/p&gt;\n&#x27;
+
+
+def test_title_quotes_and_angle_brackets_are_html_escaped():
+    assert html(&#x27;[a](/u &quot;a&lt;b&gt;\\&quot;c\\&quot;&quot;)\n&#x27;) == &#x27;&lt;p&gt;&lt;a href=&quot;/u&quot; title=&quot;a&amp;lt;b&amp;gt;&amp;quot;c&amp;quot;&quot;&gt;a&lt;/a&gt;&lt;/p&gt;\n&#x27;
+
+
+def test_entity_in_title_is_decoded_then_escaped_once():
+    assert html(&#x27;[a](/u &quot;&amp;amp;&quot;)\n&#x27;) == &#x27;&lt;p&gt;&lt;a href=&quot;/u&quot; title=&quot;&amp;amp;&quot;&gt;a&lt;/a&gt;&lt;/p&gt;\n&#x27;
+</pre></article>
+</main>
+</body>
+</html>

@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>build/commonmark/tests/test_entities.py</title>
+<link rel="stylesheet" href="../../../../assets/kit.css">
+</head>
+<body>
+<main>
+<header class="fileheader"><div class="kind">Run artifact</div><h1>build/commonmark/tests/test_entities.py</h1><div class="filenav"><a href="../../../../index.html">&larr; Report</a><a href="../../../../build/commonmark/tests/test_entities.py">Raw file</a></div></header>
+<article class="doc"><pre>&quot;&quot;&quot;Entity and numeric character reference decoding.&quot;&quot;&quot;
+
+import pytest
+from html.entities import html5
+
+from commonmark_core import entities
+
+REPLACEMENT = chr(0xFFFD)
+
+
+def test_named_entity_decodes_with_correct_end_index():
+    assert entities.decode_entity_at(&quot;a &amp;amp; b&quot;, 2) == (&quot;&amp;&quot;, 7)
+
+
+def test_named_entity_mapping_to_multiple_code_points_decodes():
+    assert entities.decode_entity_at(&quot;&amp;ngE;&quot;, 0) == (html5[&quot;ngE;&quot;], 5)
+
+
+def test_named_entity_without_semicolon_is_literal():
+    assert entities.decode_entity_at(&quot;&amp;amp &quot;, 0) is None
+
+
+def test_named_entity_not_in_table_is_literal():
+    assert entities.decode_entity_at(&quot;&amp;MadeUpEntity;&quot;, 0) is None
+
+
+def test_empty_name_is_literal():
+    assert entities.decode_entity_at(&quot;&amp;;&quot;, 0) is None
+
+
+def test_named_lookup_is_case_sensitive():
+    assert entities.decode_entity_at(&quot;&amp;AMP;&quot;, 0) == (&quot;&amp;&quot;, 5)
+    assert entities.decode_entity_at(&quot;&amp;Amp;&quot;, 0) is None
+
+
+def test_name_containing_non_alphanumeric_is_literal():
+    assert entities.decode_entity_at(&quot;&amp;am-p;&quot;, 0) is None
+
+
+def test_position_not_at_ampersand_is_literal():
+    assert entities.decode_entity_at(&quot;amp;&quot;, 0) is None
+
+
+@pytest.mark.parametrize(&quot;pos&quot;, [-1, 3, 50])
+def test_out_of_range_position_is_literal(pos):
+    assert entities.decode_entity_at(&quot;&amp;amp;&quot;, pos) is None
+
+
+def test_lone_ampersand_at_end_is_literal():
+    assert entities.decode_entity_at(&quot;&amp;&quot;, 0) is None
+
+
+@pytest.mark.parametrize(&quot;code_point&quot;, [35, 1234, 992, 65, 1114111])
+def test_decimal_reference_decodes_to_character(code_point):
+    source = f&quot;&amp;#{code_point};&quot;
+    assert entities.decode_entity_at(source, 0) == (chr(code_point), len(source))
+
+
+@pytest.mark.parametrize(&quot;code_point&quot;, [34, 3334, 3243])
+@pytest.mark.parametrize(&quot;marker&quot;, [&quot;&amp;#x&quot;, &quot;&amp;#X&quot;])
+@pytest.mark.parametrize(&quot;case&quot;, [str.lower, str.upper])
+def test_hex_reference_decodes_in_either_marker_and_digit_case(code_point, marker, case):
+    source = marker + case(format(code_point, &quot;x&quot;)) + &quot;;&quot;
+    assert entities.decode_entity_at(source, 0) == (chr(code_point), len(source))
+
+
+@pytest.mark.parametrize(&quot;code_point&quot;, [0, 0xD800, 0xDFFF, 0x110000, 9999999])
+def test_invalid_decimal_code_point_becomes_replacement(code_point):
+    source = f&quot;&amp;#{code_point};&quot;
+    assert entities.decode_entity_at(source, 0) == (REPLACEMENT, len(source))
+
+
+def test_hex_above_max_code_point_becomes_replacement():
+    assert entities.decode_entity_at(&quot;&amp;#x110000;&quot;, 0) == (REPLACEMENT, len(&quot;&amp;#x110000;&quot;))
+
+
+def test_zero_hex_becomes_replacement():
+    assert entities.decode_entity_at(&quot;&amp;#x0;&quot;, 0) == (REPLACEMENT, 5)
+
+
+def test_leading_zeros_within_digit_limit_are_accepted():
+    assert entities.decode_entity_at(&quot;&amp;#0000065;&quot;, 0) == (&quot;A&quot;, 10)
+
+
+@pytest.mark.parametrize(
+    &quot;bad&quot;,
+    [&quot;&amp;#87654321;&quot;, &quot;&amp;#;&quot;, &quot;&amp;#x;&quot;, &quot;&amp;#x1234567;&quot;, &quot;&amp;#abcdef0;&quot;, &quot;&amp;x;&quot;, &quot;&amp;#35&quot;],
+)
+def test_malformed_numeric_reference_is_literal(bad):
+    assert entities.decode_entity_at(bad, 0) is None
+
+
+def test_numeric_reference_at_end_of_text_without_digits_is_literal():
+    assert entities.decode_entity_at(&quot;&amp;#&quot;, 0) is None
+
+
+def test_unescape_replaces_valid_references_in_string():
+    names = (&quot;ouml;&quot;, &quot;amp;&quot;, &quot;ngE;&quot;)
+    source = &quot; &quot;.join(&quot;&amp;&quot; + name for name in names)
+    expected = &quot; &quot;.join(html5[name] for name in names)
+    assert entities.unescape_entities(source) == expected
+
+
+def test_unescape_leaves_invalid_references_untouched():
+    invalid = &quot;&amp;copy &amp;MadeUpEntity; &amp;#; plain&quot;
+    assert entities.unescape_entities(invalid) == invalid
+
+
+def test_unescape_replaces_numeric_and_named_together():
+    assert entities.unescape_entities(&quot;&amp;#35;&amp;amp;&amp;#x41;&quot;) == &quot;#&amp;A&quot;
+
+
+def test_unescape_of_empty_string_is_empty():
+    assert entities.unescape_entities(&quot;&quot;) == &quot;&quot;
+
+
+def test_unescape_of_text_without_ampersand_is_unchanged():
+    assert entities.unescape_entities(&quot;plain text&quot;) == &quot;plain text&quot;
+
+
+def test_unescape_is_single_pass_so_decoded_output_is_not_decoded_again():
+    # &quot;&amp;amp;amp;&quot; decodes once to &quot;&amp;amp;&quot;, not to &quot;&amp;&quot;.
+    assert entities.unescape_entities(&quot;&amp;amp;amp;&quot;) == &quot;&amp;amp;&quot;
+
+
+def test_every_semicolon_terminated_html5_name_decodes_to_its_value():
+    for key, value in html5.items():
+        if not key.endswith(&quot;;&quot;):
+            continue
+        source = &quot;ab&amp;&quot; + key + &quot;cd&quot;
+        assert entities.decode_entity_at(source, 2) == (value, 2 + 1 + len(key)), key
+
+
+def test_every_name_without_semicolon_is_literal():
+    for key in html5:
+        if key.endswith(&quot;;&quot;):
+            continue
+        assert entities.decode_entity_at(&quot;&amp;&quot; + key + &quot; &quot;, 0) is None, key
+</pre></article>
+</main>
+</body>
+</html>

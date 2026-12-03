@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>build/commonmark/tests/test_indented_code.py</title>
+<link rel="stylesheet" href="../../../../assets/kit.css">
+</head>
+<body>
+<main>
+<header class="fileheader"><div class="kind">Run artifact</div><h1>build/commonmark/tests/test_indented_code.py</h1><div class="filenav"><a href="../../../../index.html">&larr; Report</a><a href="../../../../build/commonmark/tests/test_indented_code.py">Raw file</a></div></header>
+<article class="doc"><pre>&quot;&quot;&quot;Indented code blocks: block tree, literal content and ``&lt;pre&gt;&lt;code&gt;`` rendering.&quot;&quot;&quot;
+
+from commonmark_core import markdown_to_html
+from commonmark_core.blocks import parse_blocks
+
+
+def code_texts(lines):
+    return [child.raw_text for child in parse_blocks(lines).children if child.type == &quot;code_block&quot;]
+
+
+def test_four_spaces_render_pre_code():
+    assert markdown_to_html(&quot;    foo\n&quot;) == &quot;&lt;pre&gt;&lt;code&gt;foo\n&lt;/code&gt;&lt;/pre&gt;\n&quot;
+
+
+def test_block_is_closed_and_has_no_info_string():
+    block = parse_blocks([&quot;    foo&quot;]).children[0]
+    assert block.is_open is False
+    assert block.attrs[&quot;fenced&quot;] is False
+    assert block.attrs[&quot;language&quot;] is None
+
+
+def test_content_is_html_escaped():
+    assert markdown_to_html(&#x27;    &lt;a href=&quot;x&quot;&gt;&amp;\n&#x27;) == (
+        &quot;&lt;pre&gt;&lt;code&gt;&amp;lt;a href=&amp;quot;x&amp;quot;&amp;gt;&amp;amp;\n&lt;/code&gt;&lt;/pre&gt;\n&quot;
+    )
+
+
+def test_content_is_not_parsed_as_markdown():
+    assert markdown_to_html(&quot;    *not emphasis*\n&quot;) == (
+        &quot;&lt;pre&gt;&lt;code&gt;*not emphasis*\n&lt;/code&gt;&lt;/pre&gt;\n&quot;
+    )
+
+
+def test_extra_indentation_beyond_four_columns_is_kept():
+    assert markdown_to_html(&quot;      foo\n&quot;) == &quot;&lt;pre&gt;&lt;code&gt;  foo\n&lt;/code&gt;&lt;/pre&gt;\n&quot;
+
+
+def test_tab_counts_as_four_columns():
+    assert markdown_to_html(&quot;\tfoo\tbaz\t\tbim\n&quot;) == (
+        &quot;&lt;pre&gt;&lt;code&gt;foo\tbaz\t\tbim\n&lt;/code&gt;&lt;/pre&gt;\n&quot;
+    )
+
+
+def test_trailing_spaces_are_kept_in_content():
+    assert code_texts([&quot;    foo  &quot;]) == [&quot;foo  \n&quot;]
+
+
+def test_chunks_separated_by_blank_lines_merge_into_one_block():
+    assert code_texts([&quot;    foo&quot;, &quot;&quot;, &quot;    bar&quot;]) == [&quot;foo\n\nbar\n&quot;]
+
+
+def test_interior_blank_line_keeps_extra_indentation():
+    assert code_texts([&quot;    foo&quot;, &quot;      &quot;, &quot;    bar&quot;]) == [&quot;foo\n  \nbar\n&quot;]
+
+
+def test_leading_and_trailing_blank_lines_are_excluded():
+    assert code_texts([&quot;&quot;, &quot;    foo&quot;, &quot;&quot;, &quot;&quot;]) == [&quot;foo\n&quot;]
+
+
+def test_indented_line_cannot_interrupt_paragraph():
+    assert markdown_to_html(&quot;foo\n    bar\n&quot;) == &quot;&lt;p&gt;foo\nbar&lt;/p&gt;\n&quot;
+
+
+def test_paragraph_may_follow_code_without_blank_line():
+    assert markdown_to_html(&quot;    foo\nbar\n&quot;) == &quot;&lt;pre&gt;&lt;code&gt;foo\n&lt;/code&gt;&lt;/pre&gt;\n&lt;p&gt;bar&lt;/p&gt;\n&quot;
+
+
+def test_three_spaces_is_not_code():
+    assert markdown_to_html(&quot;   foo\n&quot;) == &quot;&lt;p&gt;foo&lt;/p&gt;\n&quot;
+
+
+def test_blank_line_only_gives_no_block():
+    assert code_texts([&quot;        &quot;]) == []
+
+
+def test_repeated_parse_gives_same_content():
+    lines = [&quot;    foo&quot;, &quot;&quot;, &quot;    bar&quot;]
+    assert code_texts(lines) == code_texts(lines)
+</pre></article>
+</main>
+</body>
+</html>

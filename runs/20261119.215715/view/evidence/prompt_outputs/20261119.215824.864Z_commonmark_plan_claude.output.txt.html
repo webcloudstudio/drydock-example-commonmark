@@ -1,0 +1,665 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>evidence/prompt_outputs/20261119.215824.864Z_commonmark_plan_claude.output.txt</title>
+<link rel="stylesheet" href="../../../assets/kit.css">
+</head>
+<body>
+<main>
+<header class="fileheader"><div class="kind">Run artifact</div><h1>evidence/prompt_outputs/20261119.215824.864Z_commonmark_plan_claude.output.txt</h1><div class="filenav"><a href="../../../index.html">&larr; Report</a><a href="../../../evidence/prompt_outputs/20261119.215824.864Z_commonmark_plan_claude.output.txt">Raw file</a></div></header>
+<article class="doc"><pre>=== BEGIN ARTIFACT TOPOLOGY.md ===
+## Declarations
+
+## story foundation
+summary:      Scaffold the Python project, environment, launcher layout and the commonmark_core package skeleton with its module contracts.
+type:         foundational
+kind:         capability
+phase:        1
+implements:   ARCHITECTURE.md
+stack:        common.md, python.md
+provides:     commonmark_core
+acceptance:   yes
+instructions: |
+  Stand up the Python 3 project at the application root: pyproject.toml, committed uv.lock, a `.venv`
+  created by `uv venv`, and a `tests/` directory run by `pytest -q`. No third-party runtime
+  dependencies; standard library only. No public Markdown implementation may be used or vendored.
+
+  Create the package `commonmark_core` with the module contracts later stories fill in:
+  `preprocess` (input normalization and line splitting), `blocks` (phase 1 block structure tree
+  and link reference map), `inlines` (phase 2 inline parser over block text), `render` (tree to
+  HTML), and `textutil` (HTML escaping and URL percent-encoding helpers). Each module exposes
+  its documented entry function and, until its owning story lands, a minimal pass-through body
+  that imports cleanly.
+
+  Record the two-phase pipeline in ARCHITECTURE.md: block structure first (line-by-line, open
+  block tree, continuation matching before new block starts, lazy continuation, reference
+  definitions detected when a paragraph closes), then inline parsing of paragraph and heading
+  text using the reference map, following the spec appendix. Record the module ownership table.
+
+## story cli-001
+summary:      Provide the executable `commonmark` that reads UTF-8 Markdown on stdin and writes HTML on stdout, with input normalization and a README.
+type:         service
+kind:         capability
+phase:        1
+implements:   FEATURE-Cli.md
+covers:       CLI-001
+stack:        common.md, python.md
+provides:     commonmark, commonmark_core.preprocess
+consumes:     commonmark_core
+depends:      foundation
+acceptance:   yes
+instructions: |
+  Create the executable `commonmark` at the application root (a launcher script that activates
+  the project environment and runs the package entry point). It reads all of stdin as UTF-8
+  bytes, decodes, runs the pipeline, and writes UTF-8 HTML to stdout, exiting 0 on success.
+  Empty input produces empty output.
+
+  Implement `commonmark_core.preprocess`: replace every U+0000 with U+FFFD, and split into lines
+  where a line ending is LF, CR not followed by LF, or CRLF. Expose `normalize_input(text)` and
+  `split_lines(text)` so these rules can be verified directly.
+
+  Write a concise README.md describing the stdin/stdout interface.
+
+  Do not modify any file under sources/.
+
+## story leaf-paragraphs
+summary:      Block parser core: paragraphs, blank lines, and the HTML paragraph rendering path.
+type:         service
+kind:         capability
+phase:        1
+implements:   FEATURE-Paragraphs.md
+covers:       LEAF-001
+stack:        common.md, python.md
+provides:     commonmark_core.blocks
+consumes:     commonmark, commonmark_core.preprocess
+depends:      cli-001
+acceptance:   yes
+instructions: |
+  Implement the phase 1 block-structure engine&#x27;s core loop: process lines sequentially, keep a
+  tree of open blocks, close blocks on blank lines, and add text to the last open paragraph.
+  Paragraph raw content is the lines joined with newlines, with leading spaces and tabs of each
+  line and final spaces/tabs of the paragraph removed. First lines may have up to three spaces
+  of indentation. Blank lines between blocks are ignored; leading and trailing blank lines are
+  ignored. Render `&lt;p&gt;...&lt;/p&gt;` with HTML-escaped text through the render module.
+
+  Design the engine so later stories add block starts (container matching first, new block
+  starts second, remaining text third) without restructuring it. Expose a block tree that
+  later stories extend.
+
+## story leaf-thematic
+summary:      Thematic breaks.
+type:         service
+kind:         capability
+phase:        1
+implements:   FEATURE-ThematicBreaks.md
+covers:       LEAF-002
+stack:        common.md, python.md
+provides:     block.thematic_break
+consumes:     commonmark_core.blocks, commonmark
+depends:      leaf-paragraphs
+acceptance:   yes
+instructions: |
+  Add the thematic break block start: up to three spaces of indentation, three or more matching
+  `-`, `_` or `*` characters each optionally followed by spaces or tabs, nothing else on the line.
+  It may interrupt a paragraph. Render `&lt;hr /&gt;`. Expose a predicate other stories use to give
+  thematic breaks precedence over list items and to exclude them from setext underline handling.
+
+## story leaf-atx
+summary:      ATX headings.
+type:         service
+kind:         capability
+phase:        1
+implements:   FEATURE-AtxHeadings.md
+covers:       LEAF-003
+stack:        common.md, python.md
+provides:     block.atx_heading
+consumes:     commonmark_core.blocks, commonmark
+depends:      leaf-paragraphs
+acceptance:   yes
+instructions: |
+  Add ATX headings: up to three spaces of indentation, 1-6 `#` followed by a space, tab or end of
+  line, optional closing sequence of `#` preceded by space or tab and followed only by spaces or
+  tabs; unescaped only (a backslash-escaped `#` is content). Contents are stripped of leading and
+  trailing spaces/tabs and handed to inline parsing. Empty headings are allowed. ATX headings
+  interrupt paragraphs. Render `&lt;hN&gt;`.
+
+## story leaf-indented-code
+summary:      Indented code blocks.
+type:         service
+kind:         capability
+phase:        1
+implements:   FEATURE-IndentedCode.md
+covers:       LEAF-005
+stack:        common.md, python.md
+provides:     block.indented_code
+consumes:     commonmark_core.blocks, commonmark
+depends:      leaf-paragraphs
+acceptance:   yes
+instructions: |
+  Add indented code blocks: chunks of lines with four or more columns of indentation (tabs to
+  4-column stops), separated by blank lines. Content is literal minus four columns of
+  indentation, retaining extra indentation, trailing spaces, and interior blank lines; leading
+  and trailing blank lines are not included. An indented code block cannot interrupt a
+  paragraph. HTML-escape content and render `&lt;pre&gt;&lt;code&gt;`.
+
+## story leaf-fenced
+summary:      Fenced code blocks.
+type:         service
+kind:         capability
+phase:        1
+implements:   FEATURE-FencedCode.md
+covers:       LEAF-006
+stack:        common.md, python.md
+provides:     block.fenced_code
+consumes:     commonmark_core.blocks, commonmark, entity_decoding, escape_processing
+depends:      leaf-paragraphs, inl-002, inl-003
+acceptance:   yes
+instructions: |
+  Add fenced code blocks: opening fence of 3+ backticks or tildes with up to three spaces of
+  indentation; backtick-fence info strings may not contain backticks. Info string is trimmed and
+  has backslash escapes and entity references processed (via the escape and entity modules);
+  the first word becomes `class=&quot;language-WORD&quot;`. Closing fence: same character, at least as
+  long, up to three spaces of indentation, only spaces/tabs after. Content lines have up to N
+  spaces of the fence&#x27;s indentation removed. An unclosed fence ends at the end of the document
+  or enclosing container. Fenced blocks may interrupt paragraphs. Content is literal and escaped.
+
+## story leaf-html-blocks
+summary:      HTML blocks, all seven start/end condition kinds.
+type:         service
+kind:         capability
+phase:        1
+implements:   FEATURE-HtmlBlocks.md
+covers:       LEAF-007
+stack:        common.md, python.md
+provides:     block.html_block
+consumes:     commonmark_core.blocks, commonmark
+depends:      leaf-paragraphs
+acceptance:   yes
+instructions: |
+  Implement the seven HTML block kinds exactly as the spec&#x27;s &quot;HTML blocks&quot; section lists them
+  (start conditions after up to three spaces of indentation):
+  1 `&lt;pre|script|style|textarea` ends at a line containing the matching closing tag;
+  2 `&lt;!--` ends at `--&gt;`; 3 `&lt;?` ends at `?&gt;`; 4 `&lt;!`+letter ends at `&gt;`; 5 `&lt;![CDATA[` ends at
+  `]]&gt;`; 6 the block-level tag-name list ends at a blank line; 7 a complete open or closing tag
+  alone on its line (not pre/script/style/textarea) ends at a blank line.
+  Kinds 1-6 may interrupt a paragraph; kind 7 may not. A block that meets its end condition on
+  its first line contains only that line. Blocks end at the document or container end. Content is
+  emitted raw, unescaped. The complete-tag test for kind 7 follows the spec&#x27;s open tag and
+  closing tag grammar.
+
+## story leaf-linkref
+summary:      Link reference definitions and the reference map, with shared label/destination/title parsing.
+type:         service
+kind:         capability
+phase:        1
+implements:   FEATURE-LinkReferenceDefinitions.md
+covers:       LEAF-008
+stack:        common.md, python.md
+provides:     reference_map, linkparse
+consumes:     commonmark_core.blocks, commonmark, entity_decoding, escape_processing
+depends:      leaf-paragraphs, inl-002, inl-003
+acceptance:   yes
+instructions: |
+  Detect link reference definitions when a paragraph closes: parse the accumulated paragraph text
+  for one or more definitions (up to three spaces of indentation, link label, colon, optional
+  whitespace with at most one line ending, destination, optional whitespace with at most one
+  line ending, optional title separated by whitespace, nothing else on the line). Whatever remains
+  becomes a normal paragraph; a definition cannot interrupt a paragraph, but may follow other
+  blocks and need not be followed by a blank line. A title that fails to parse leaves the
+  destination-only definition if the line ends there. A title may span lines but not contain a
+  blank line.
+
+  Expose `linkparse`: link label parsing (at least one non-whitespace character, no unescaped
+  brackets, at most 999 characters), link destination parsing (angle form with no line endings or
+  unescaped `&lt;`/`&gt;`; bare form with balanced unescaped parentheses, no spaces or control
+  characters), and link title parsing (double, single, or parenthesized form with backslash
+  escapes). Destinations and titles have backslash escapes and entity references applied.
+
+  Build the reference map: normalize labels by Unicode case fold (use str.casefold),
+  trimming and collapsing internal whitespace; the first definition for a label wins. Definitions
+  inside containers affect the entire document. Percent-encode URLs when rendering per the spec
+  examples (non-ASCII and backslash and spaces encoded, existing percent escapes preserved).
+
+## story cont-blockquote
+summary:      Block quotes with lazy continuation.
+type:         service
+kind:         capability
+phase:        1
+implements:   FEATURE-BlockQuotes.md
+covers:       CONT-001
+stack:        common.md, python.md
+provides:     container.block_quote
+consumes:     commonmark_core.blocks, commonmark
+depends:      leaf-paragraphs, leaf-thematic, leaf-atx, leaf-indented-code, leaf-fenced
+acceptance:   yes
+instructions: |
+  Add block quotes: marker is up to three spaces of indentation, `&gt;`, and one optional following
+  space (a tab counts as columns to the next tab stop, with the partially consumed tab remainder
+  kept as indentation). Matching follows the appendix procedure: first match container
+  continuations on open blocks without closing unmatched ones, then look for new block starts,
+  closing unmatched blocks only when a new block start or non-lazy content arrives. Lazy
+  continuation applies only when the line would be paragraph continuation text; it never extends
+  code blocks, lists items starting new markers, or setext underlines. Blank lines separate
+  block quotes. Block quotes may interrupt paragraphs and may be empty. Support arbitrary
+  nesting with partial `&gt;` omission via laziness.
+
+## story cont-list-items
+summary:      List items: indentation rules, blank-line starts, lazy continuation.
+type:         service
+kind:         capability
+phase:        1
+implements:   FEATURE-ListItems.md
+covers:       CONT-002
+stack:        common.md, python.md
+provides:     container.list_item
+consumes:     commonmark_core.blocks, commonmark
+depends:      cont-blockquote, leaf-thematic, leaf-indented-code, leaf-fenced
+acceptance:   yes
+instructions: |
+  Add list items. Bullet markers `-`, `+`, `*`; ordered markers are 1-9 digits followed by `.` or
+  `)`. The marker may be indented up to three spaces and must be followed by at least one space or
+  tab, or end of line. Content offset W+N where N is 1-4 spaces after the marker; if five or more
+  spaces follow (content begins with an indented code block) N is 1; if the line is blank after the
+  marker the item starts with a blank line, requires W+1 indentation for continuation, and may have
+  at most one leading blank line. Continuation lines need that indentation (computed relative to the
+  enclosing containers, with tab stops of 4); blank lines need none. Thematic breaks take
+  precedence over list items. A list item can interrupt a paragraph only if it is not empty and,
+  when ordered, starts at 1. Lazy continuation lines apply when the line is paragraph
+  continuation text. Items can contain any blocks, nested lists, headings and block quotes.
+  Record start number for ordered items.
+
+## story cont-lists
+summary:      Lists, list types, start numbers, and tight/loose rendering.
+type:         service
+kind:         capability
+phase:        1
+implements:   FEATURE-Lists.md
+covers:       CONT-003
+stack:        common.md, python.md
+provides:     container.list
+consumes:     container.list_item, commonmark
+depends:      cont-list-items
+acceptance:   yes
+instructions: |
+  Group consecutive list items of the same type into a list: bullet lists with the same bullet
+  character, ordered lists with the same delimiter; changing either starts a new list. Items may
+  be separated by any number of blank lines and need not be indented equally. Start number comes
+  from the first item. A list is loose if any items are separated by blank lines, or any item
+  directly contains two block-level children with a blank line between them (blank lines inside
+  nested lists, fenced code, or block quotes do not count; a trailing blank line at the end of an
+  item before the next sibling does). Otherwise tight. In tight lists paragraph children of items
+  render without `&lt;p&gt;` tags. Render `&lt;ul&gt;`, `&lt;ol start=&quot;N&quot;&gt;` (omitted when 1), and `&lt;li&gt;` with the
+  exact newline layout the spec examples use. Ensure the interaction with link reference
+  definitions inside items follows the spec.
+
+## story cont-tabs
+summary:      Tab handling in block structure.
+type:         service
+kind:         capability
+phase:        1
+implements:   FEATURE-Tabs.md
+covers:       CONT-004
+stack:        common.md, python.md
+provides:     tab_handling
+consumes:     commonmark_core.blocks, container.block_quote, container.list_item, container.list, commonmark
+depends:      cont-blockquote, cont-list-items, cont-lists, leaf-thematic, leaf-atx, leaf-indented-code
+acceptance:   yes
+instructions: |
+  Verify and complete tab semantics: tabs are not expanded in output, but wherever indentation
+  defines structure they behave as spaces with tab stops of 4 columns. Track column positions
+  (not only character offsets) through container markers, including partially consumed tabs after
+  `&gt;` and list markers, so that remaining columns become indentation of the content (for example
+  `&gt;` followed by two tabs yields an indented code block with two leading spaces). Interior tabs in
+  code are passed through literally. Tabs after ATX `#` and in thematic breaks are allowed
+  separators.
+
+## story inl-002
+summary:      Backslash escapes.
+type:         service
+kind:         capability
+phase:        1
+implements:   FEATURE-BackslashEscapes.md
+covers:       INL-002
+stack:        common.md, python.md
+provides:     escape_processing
+consumes:     commonmark_core
+depends:      cli-001
+acceptance:   yes
+instructions: |
+  Implement `commonmark_core.escapes`: a backslash before any ASCII punctuation character yields
+  that literal character; a backslash before anything else stays a literal backslash; an escaped
+  backslash does not escape the next character. Provide a helper that applies escapes to a string
+  (for destinations, titles, info strings, labels) and one that reports whether a position is
+  escaped for the inline scanner. Escaped characters never act as markup. Backslash escapes do
+  not apply in code spans, code blocks, autolinks, or raw HTML (those stories do not call it).
+  A backslash at line end is a hard break (owned by the hard-break story).
+
+## story inl-003
+summary:      Entity and numeric character references with the full HTML5 entity set.
+type:         service
+kind:         capability
+phase:        1
+implements:   FEATURE-Entities.md
+covers:       INL-003
+stack:        common.md, python.md
+provides:     entity_decoding
+consumes:     commonmark_core
+depends:      cli-001
+acceptance:   yes
+instructions: |
+  Implement `commonmark_core.entities`. Named references are `&amp;` + a name + `;` where the name
+  with its semicolon is a key of the Python standard library `html.entities.html5` (no Markdown
+  library). Include entities mapping to multiple code points. References without a trailing
+  semicolon, unknown names, and malformed forms stay literal text. Decimal references are `&amp;#`
+  plus 1-7 digits; hexadecimal are `&amp;#x`/`&amp;#X` plus 1-6 hex digits; invalid code points, surrogates,
+  values above U+10FFFF and zero become U+FFFD. Provide a decoder usable by the inline scanner
+  (match at a position) and a string-level unescape for destinations, titles and info strings.
+  References are not recognised in code spans or code blocks and never create structure.
+
+## story inl-001
+summary:      Inline parser framework: text, soft line breaks, and block-over-inline precedence.
+type:         service
+kind:         capability
+phase:        2
+implements:   FEATURE-InlineText.md
+covers:       INL-001
+stack:        common.md, python.md
+provides:     inline_parser
+consumes:     commonmark_core.blocks, commonmark, escape_processing, entity_decoding
+depends:      leaf-paragraphs, leaf-atx, inl-002, inl-003
+acceptance:   yes
+instructions: |
+  Implement `commonmark_core.inlines.parse_inlines(text, refmap)` as a left-to-right scanner over a
+  list of inline nodes, wiring it into paragraph and heading rendering. This story provides the
+  scanner dispatch (a character-class table), literal text nodes, escape and entity handling via
+  the existing modules, soft line breaks (line ending rendered as newline; spaces at end of line and
+  leading spaces on the next line removed), and HTML escaping of text. Extension points for code
+  spans, autolinks, raw HTML, delimiter runs, brackets, and hard breaks are registered by later
+  stories. Block structure always takes precedence over inline structure: inline parsing only ever
+  sees the raw content of one leaf block.
+
+## story inl-004
+summary:      Code spans.
+type:         service
+kind:         capability
+phase:        2
+implements:   FEATURE-CodeSpans.md
+covers:       INL-004
+stack:        common.md, python.md
+provides:     inline.code_span
+consumes:     inline_parser, commonmark
+depends:      inl-001
+acceptance:   yes
+instructions: |
+  Add code spans: a backtick string opens, the next backtick string of equal length closes. Line
+  endings in content become spaces; if the content both begins and ends with a space and is not
+  entirely spaces, strip one space from each side. Interior spaces are not collapsed. Backslash
+  escapes and entities are not processed inside. An unmatched backtick string is literal.
+  Code spans bind with the same precedence as autolinks and raw HTML (leftmost wins).
+
+## story inl-009
+summary:      Autolinks.
+type:         service
+kind:         capability
+phase:        2
+implements:   FEATURE-Autolinks.md
+covers:       INL-009
+stack:        common.md, python.md
+provides:     inline.autolink
+consumes:     inline_parser, commonmark
+depends:      inl-001
+acceptance:   yes
+instructions: |
+  Add URI autolinks (`&lt;` scheme of 2-32 chars starting with a letter then letters, digits, `+`, `.`,
+  `-`, a colon, and zero or more chars other than ASCII control, space, `&lt;`, `&gt;`, then `&gt;`) and
+  email autolinks (the HTML5 email regex from the spec, rendering `mailto:` href). The link text is
+  the raw URI or address. Backslash escapes do not apply. href is percent-encoded and HTML-escaped
+  as the spec examples show.
+
+## story inl-010
+summary:      Raw inline HTML.
+type:         service
+kind:         capability
+phase:        2
+implements:   FEATURE-RawHtml.md
+covers:       INL-010
+stack:        common.md, python.md
+provides:     inline.raw_html
+consumes:     inline_parser, commonmark
+depends:      inl-001
+acceptance:   yes
+instructions: |
+  Recognize inline HTML tags exactly per the spec grammar: open tag (tag name, attributes with
+  names, values unquoted/single/double quoted, whitespace with at most one line ending, optional
+  `/`), closing tag, comment (`&lt;!--&gt;`, `&lt;!---&gt;`, or `&lt;!--` ... `--&gt;`), processing instruction,
+  declaration (`&lt;!` + ASCII letter ... `&gt;`), and CDATA section. Output is passed through
+  verbatim. Non-matching `&lt;` is escaped as text.
+
+## story inl-005
+summary:      Emphasis and strong emphasis using the delimiter-run algorithm.
+type:         service
+kind:         capability
+phase:        2
+implements:   FEATURE-Emphasis.md
+covers:       INL-005
+stack:        common.md, python.md
+provides:     delimiter_stack, inline.emphasis
+consumes:     inline_parser, inline.code_span, inline.autolink, inline.raw_html, commonmark
+depends:      inl-004, inl-009, inl-010
+acceptance:   yes
+instructions: |
+  Implement the spec appendix &quot;process emphasis&quot; procedure directly. At each run of `*` or `_`,
+  push a delimiter stack entry (doubly linked list) recording the text node, character, original
+  count, and can_open/can_close computed from left- and right-flanking rules using Unicode
+  whitespace and Unicode punctuation (categories P and S, via unicodedata; start and end of line
+  count as whitespace), with the extra `_` rules for intraword use. process_emphasis(stack_bottom)
+  keeps openers_bottom per delimiter type, closer length mod 3, and closer-can-open; applies the
+  multiple-of-3 rule; produces strong when both spans have length &gt;= 2 else emphasis; removes
+  delimiters between opener and closer; removes consumed characters and empty nodes. Run once at
+  end of the inline text with stack_bottom NULL. Remaining delimiters render as literal text.
+  Expose the delimiter stack for the link story, which also pushes `[` and `![` entries.
+
+## story inl-006
+summary:      Inline links with destination and title parsing, and the look-for-link procedure.
+type:         service
+kind:         capability
+phase:        2
+implements:   FEATURE-InlineLinks.md
+covers:       INL-006
+stack:        common.md, python.md
+provides:     look_for_link, inline.inline_link
+consumes:     delimiter_stack, linkparse, inline_parser, commonmark, escape_processing, entity_decoding
+depends:      inl-005, leaf-linkref
+acceptance:   yes
+instructions: |
+  Push `[` entries on the delimiter stack; at `]` run the appendix look-for-link-or-image
+  procedure: find the nearest `[` opener, return literal `]` if none, remove an inactive opener and
+  return literal `]`, otherwise try the inline form `(` destination, title, `)` with whitespace
+  (spaces, tabs, at most one line ending) allowed around them, using `linkparse` for destination
+  and title. On success build a link node whose children are the inlines after the opener, run
+  process emphasis with that opener as stack_bottom, remove the opener, and set all earlier `[`
+  openers inactive so links never nest. On failure remove the opener and emit literal `]`.
+  Inline links take precedence over reference interpretations; this story leaves the reference
+  forms to the next story through the shared procedure. Destination URLs are percent-encoded; title
+  and href are HTML-escaped.
+
+## story inl-007
+summary:      Reference links: full, collapsed, shortcut.
+type:         service
+kind:         capability
+phase:        2
+implements:   FEATURE-ReferenceLinks.md
+covers:       INL-007
+stack:        common.md, python.md
+provides:     inline.reference_link
+consumes:     look_for_link, reference_map, linkparse, commonmark
+depends:      inl-006, leaf-linkref
+acceptance:   yes
+instructions: |
+  Extend look-for-link with reference forms after the inline form fails: full `[text][label]`, collapsed
+  `[text][]`, and shortcut `[text]`. A label must match a definition in the reference map by the
+  normalized label (casefold, trimmed, internal whitespace collapsed; matching is on raw label text,
+  not parsed inlines). `[text][label]` with an undefined label does not fall back to shortcut
+  for `[text]`... follow the spec examples including the cases where the second bracket pair is
+  itself a shortcut link. No whitespace is allowed between the two bracket pairs. Link text rules
+  are the same as inline links, including no nested links.
+
+## story inl-008
+summary:      Images.
+type:         service
+kind:         capability
+phase:        2
+implements:   FEATURE-Images.md
+covers:       INL-008
+stack:        common.md, python.md
+provides:     inline.image
+consumes:     look_for_link, inline.inline_link, inline.reference_link, commonmark
+depends:      inl-006, inl-007
+acceptance:   yes
+instructions: |
+  Push `![` entries on the delimiter stack and let look-for-link produce an image node using the
+  same inline, full, collapsed and shortcut forms. Images do not deactivate earlier `[` openers
+  and may contain links. Render `&lt;img src alt title /&gt;` where alt is the plain-string content of the
+  description (formatting stripped, nested image or link text flattened to its text, code span
+  content included). Escape alt, src and title for HTML.
+
+## story inl-011
+summary:      Hard line breaks.
+type:         service
+kind:         capability
+phase:        2
+implements:   FEATURE-HardBreaks.md
+covers:       INL-011
+stack:        common.md, python.md
+provides:     inline.hard_break
+consumes:     inline_parser, inline.code_span, inline.raw_html, commonmark
+depends:      inl-004, inl-010
+acceptance:   yes
+instructions: |
+  A line ending preceded by two or more spaces, or by a backslash, inside inline content becomes a
+  `&lt;br /&gt;` followed by a newline; leading spaces on the next line are dropped. Not applied inside
+  code spans or raw HTML tags, and not at the end of a paragraph or heading (trailing spaces and a
+  final backslash do not produce a break there). Works inside emphasis and links.
+
+## story integration-block-sections
+summary:      Gate the complete block-level sections of the corpus once inline parsing is available.
+type:         feature
+kind:         integration
+phase:        3
+implements:   FEATURE-BlockSectionsIntegration.md
+stack:        common.md, python.md
+consumes:     commonmark
+depends:      leaf-paragraphs, leaf-thematic, leaf-atx, leaf-indented-code, leaf-fenced, leaf-html-blocks, leaf-linkref, cont-blockquote, cont-list-items, cont-lists, cont-tabs, inl-001, inl-002, inl-003, inl-004, inl-005, inl-006, inl-007, inl-008, inl-009, inl-010, inl-011
+acceptance:   yes
+instructions: |
+  Assembly story. Block-level sections contain examples that also need inline features built later.
+  Run the supplied conformance runner scoped by anchored section selectors to every block-level
+  section that owns examples (Tabs, Thematic breaks, ATX headings, Setext headings, Indented code
+  blocks, Fenced code blocks, HTML blocks, Link reference definitions, Paragraphs, Blank lines,
+  Block quotes, List items, Lists), each as its own criterion with `Suite: scoped`. Fix any
+  cross-feature defects in the code they expose; do not edit sources/. Setext headings (LEAF-004)
+  are owned here: see the setext story below.
+
+## story leaf-setext
+summary:      Setext headings.
+type:         service
+kind:         capability
+phase:        1
+implements:   FEATURE-SetextHeadings.md
+covers:       LEAF-004
+stack:        common.md, python.md
+provides:     block.setext_heading
+consumes:     commonmark_core.blocks, block.thematic_break, block.atx_heading, commonmark
+depends:      leaf-paragraphs, leaf-thematic, leaf-atx, leaf-indented-code, leaf-fenced, leaf-html-blocks, cont-blockquote, cont-list-items
+acceptance:   yes
+instructions: |
+  When a line is a setext heading underline (`=` run or `-` run, up to three spaces of indentation,
+  trailing spaces/tabs only, no internal spaces) and the open block is a paragraph (not a lazy
+  continuation line in a container), convert the paragraph into a heading: `=` level 1, `-` level 2.
+  The content is the paragraph&#x27;s lines, trimmed, parsed as inlines, and may span multiple lines.
+  Reference definitions at the start of the paragraph are extracted first; if nothing remains the
+  underline is a plain paragraph line or thematic break per the spec. A `---` line that could be a
+  thematic break after non-paragraph content is a thematic break. Setext underlines cannot be lazy
+  continuation lines.
+
+## story integration-inline-sections
+summary:      Gate the complete inline-level sections of the corpus.
+type:         feature
+kind:         integration
+phase:        3
+implements:   FEATURE-InlineSectionsIntegration.md
+stack:        common.md, python.md
+consumes:     commonmark
+depends:      integration-block-sections, leaf-setext, inl-001, inl-002, inl-003, inl-004, inl-005, inl-006, inl-007, inl-008, inl-009, inl-010, inl-011
+acceptance:   yes
+instructions: |
+  Assembly story. Run the supplied conformance runner scoped by anchored section selectors to every
+  inline-level section that owns examples (Precedence, Inlines, Backslash escapes, Entity and numeric
+  character references, Code spans, Emphasis and strong emphasis, Links, Images, Autolinks, Raw HTML,
+  Hard line breaks, Soft line breaks, Textual content), each as its own criterion with `Suite: scoped`.
+  Fix cross-feature defects they expose without editing sources/. Include direct checks that every
+  HTML5 named entity decodes as the standard library table says.
+
+## story verify-001
+summary:      Terminal verification: the complete supplied conformance suite passes.
+type:         feature
+kind:         integration
+phase:        4
+implements:   VERIFICATION.md
+covers:       VERIFY-001
+accepts:      st-001
+stack:        common.md, python.md
+consumes:     commonmark
+depends:      integration-block-sections, integration-inline-sections, leaf-setext, cli-001
+acceptance:   yes
+instructions: |
+  Terminal assembly story. Its single Programmatic Acceptance criterion declares `Suite: full`,
+  runs `sh sources/full_test.sh` from the application root with the inherited environment, prints
+  captured stdout and stderr, and asserts only that the return code is 0. Do not author or modify
+  full_test.sh or any other file under sources/. Do not add other checks.
+=== END ARTIFACT ===
+=== BEGIN ARTIFACT DECISIONS.json ===
+[
+  {
+    &quot;id&quot;: &quot;Q-001&quot;,
+    &quot;type&quot;: &quot;choice&quot;,
+    &quot;severity&quot;: &quot;low&quot;,
+    &quot;blueprint&quot;: &quot;FEATURE-Entities.md&quot;,
+    &quot;story&quot;: &quot;inl-003&quot;,
+    &quot;title&quot;: &quot;Source of the HTML5 entity table&quot;,
+    &quot;description&quot;: &quot;The spec names entities.json as authority. No network or Markdown library may be used, so the table must come from somewhere local.&quot;,
+    &quot;options&quot;: [
+      { &quot;value&quot;: &quot;stdlib&quot;, &quot;label&quot;: &quot;Python standard library html.entities.html5&quot; },
+      { &quot;value&quot;: &quot;vendored&quot;, &quot;label&quot;: &quot;Vendored copy of entities.json&quot; }
+    ],
+    &quot;system_choice&quot;: &quot;stdlib&quot;
+  },
+  {
+    &quot;id&quot;: &quot;Q-002&quot;,
+    &quot;type&quot;: &quot;text&quot;,
+    &quot;severity&quot;: &quot;material&quot;,
+    &quot;blueprint&quot;: &quot;FEATURE-BlockSectionsIntegration.md&quot;,
+    &quot;story&quot;: &quot;integration-block-sections&quot;,
+    &quot;title&quot;: &quot;Whole-section gating through integration stories&quot;,
+    &quot;description&quot;: &quot;Most corpus sections mix block and inline constructs, so an early block story cannot pass its complete section. Individual stories gate only the examples their own capability can pass, and two scoped integration stories (block sections, inline sections) gate every complete section before the terminal full-suite story.&quot;,
+    &quot;options&quot;: [],
+    &quot;system_choice&quot;: &quot;Per-story scoped checks cover implementable examples; integration-block-sections and integration-inline-sections run complete section slices; verify-001 runs the full suite.&quot;
+  },
+  {
+    &quot;id&quot;: &quot;Q-003&quot;,
+    &quot;type&quot;: &quot;text&quot;,
+    &quot;severity&quot;: &quot;low&quot;,
+    &quot;blueprint&quot;: &quot;ARCHITECTURE.md&quot;,
+    &quot;story&quot;: &quot;foundation&quot;,
+    &quot;title&quot;: &quot;Executable form of commonmark&quot;,
+    &quot;description&quot;: &quot;The deliverable must be an executable at the application root; the implementation language is Python per TECHNOLOGY_STACK.md.&quot;,
+    &quot;options&quot;: [],
+    &quot;system_choice&quot;: &quot;A POSIX shell launcher named commonmark activating .venv and running the commonmark_core entry point, with soft line breaks rendered as newlines.&quot;
+  }
+]
+=== END ARTIFACT ===</pre></article>
+</main>
+</body>
+</html>

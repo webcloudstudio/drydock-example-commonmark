@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>build/commonmark/tests/test_lists.py</title>
+<link rel="stylesheet" href="../../../../assets/kit.css">
+</head>
+<body>
+<main>
+<header class="fileheader"><div class="kind">Run artifact</div><h1>build/commonmark/tests/test_lists.py</h1><div class="filenav"><a href="../../../../index.html">&larr; Report</a><a href="../../../../build/commonmark/tests/test_lists.py">Raw file</a></div></header>
+<article class="doc"><pre>&quot;&quot;&quot;Lists: tight and loose rendering, and the ``tight`` flag on the list block.
+
+Each test acts on ``markdown_to_html`` or ``parse_blocks``, then reads the result back: the HTML
+string, or the list block&#x27;s ``tight`` attribute from the block tree.
+&quot;&quot;&quot;
+
+import pytest
+
+from commonmark_core import markdown_to_html
+from commonmark_core.blocks import parse_blocks
+
+
+def top_level_lists(lines):
+    &quot;&quot;&quot;Return the top-level list blocks of ``lines``, in document order.&quot;&quot;&quot;
+    return [child for child in parse_blocks(lines).children if child.type == &quot;list&quot;]
+
+
+def test_items_on_adjacent_lines_form_a_tight_list():
+    assert markdown_to_html(&quot;- a\n- b\n&quot;) == &quot;&lt;ul&gt;\n&lt;li&gt;a&lt;/li&gt;\n&lt;li&gt;b&lt;/li&gt;\n&lt;/ul&gt;\n&quot;
+
+
+def test_tight_list_block_is_flagged_tight():
+    assert top_level_lists([&quot;- a&quot;, &quot;- b&quot;])[0].attrs[&quot;tight&quot;] is True
+
+
+def test_blank_line_between_items_makes_list_loose():
+    assert markdown_to_html(&quot;- a\n\n- b\n&quot;) == (
+        &quot;&lt;ul&gt;\n&lt;li&gt;\n&lt;p&gt;a&lt;/p&gt;\n&lt;/li&gt;\n&lt;li&gt;\n&lt;p&gt;b&lt;/p&gt;\n&lt;/li&gt;\n&lt;/ul&gt;\n&quot;
+    )
+
+
+def test_loose_list_block_is_flagged_loose():
+    assert top_level_lists([&quot;- a&quot;, &quot;&quot;, &quot;- b&quot;])[0].attrs[&quot;tight&quot;] is False
+
+
+@pytest.mark.parametrize(&quot;blank_lines&quot;, [2, 3, 5])
+def test_any_number_of_blank_lines_between_items_makes_list_loose(blank_lines):
+    markdown = &quot;- a\n&quot; + &quot;\n&quot; * blank_lines + &quot;- b\n&quot;
+    assert markdown_to_html(markdown) == (
+        &quot;&lt;ul&gt;\n&lt;li&gt;\n&lt;p&gt;a&lt;/p&gt;\n&lt;/li&gt;\n&lt;li&gt;\n&lt;p&gt;b&lt;/p&gt;\n&lt;/li&gt;\n&lt;/ul&gt;\n&quot;
+    )
+
+
+def test_blank_line_between_two_paragraphs_of_one_item_makes_list_loose():
+    assert markdown_to_html(&quot;- a\n\n  b\n&quot;) == &quot;&lt;ul&gt;\n&lt;li&gt;\n&lt;p&gt;a&lt;/p&gt;\n&lt;p&gt;b&lt;/p&gt;\n&lt;/li&gt;\n&lt;/ul&gt;\n&quot;
+
+
+def test_trailing_blank_line_after_last_item_keeps_list_tight():
+    assert markdown_to_html(&quot;- a\n- b\n\nc\n&quot;) == (
+        &quot;&lt;ul&gt;\n&lt;li&gt;a&lt;/li&gt;\n&lt;li&gt;b&lt;/li&gt;\n&lt;/ul&gt;\n&lt;p&gt;c&lt;/p&gt;\n&quot;
+    )
+
+
+def test_blank_line_inside_fenced_code_does_not_loosen_list():
+    assert markdown_to_html(&quot;- ```\n  a\n\n  b\n  ```\n- c\n&quot;) == (
+        &quot;&lt;ul&gt;\n&lt;li&gt;\n&lt;pre&gt;&lt;code&gt;a\n\nb\n&lt;/code&gt;&lt;/pre&gt;\n&lt;/li&gt;\n&lt;li&gt;c&lt;/li&gt;\n&lt;/ul&gt;\n&quot;
+    )
+
+
+def test_blank_line_inside_nested_item_loosens_only_the_innermost_list():
+    assert markdown_to_html(&quot;- a\n  - b\n\n    c\n- d\n&quot;) == (
+        &quot;&lt;ul&gt;\n&lt;li&gt;a\n&lt;ul&gt;\n&lt;li&gt;\n&lt;p&gt;b&lt;/p&gt;\n&lt;p&gt;c&lt;/p&gt;\n&lt;/li&gt;\n&lt;/ul&gt;\n&lt;/li&gt;\n&lt;li&gt;d&lt;/li&gt;\n&lt;/ul&gt;\n&quot;
+    )
+
+
+def test_blank_line_between_sublist_items_loosens_only_the_sublist():
+    assert markdown_to_html(&quot;- a\n  - b\n\n  - c\n- d\n&quot;) == (
+        &quot;&lt;ul&gt;\n&lt;li&gt;a\n&lt;ul&gt;\n&lt;li&gt;\n&lt;p&gt;b&lt;/p&gt;\n&lt;/li&gt;\n&lt;li&gt;\n&lt;p&gt;c&lt;/p&gt;\n&lt;/li&gt;\n&lt;/ul&gt;\n&lt;/li&gt;\n&quot;
+        &quot;&lt;li&gt;d&lt;/li&gt;\n&lt;/ul&gt;\n&quot;
+    )
+
+
+def test_blank_line_after_nested_sublist_loosens_outer_list_only():
+    assert markdown_to_html(&quot;* foo\n  * bar\n\n  baz\n&quot;) == (
+        &quot;&lt;ul&gt;\n&lt;li&gt;\n&lt;p&gt;foo&lt;/p&gt;\n&lt;ul&gt;\n&lt;li&gt;bar&lt;/li&gt;\n&lt;/ul&gt;\n&lt;p&gt;baz&lt;/p&gt;\n&lt;/li&gt;\n&lt;/ul&gt;\n&quot;
+    )
+
+
+def test_blank_line_inside_block_quote_in_item_does_not_loosen_list():
+    assert markdown_to_html(&quot;* a\n  &gt; b\n  &gt;\n* c\n&quot;) == (
+        &quot;&lt;ul&gt;\n&lt;li&gt;a\n&lt;blockquote&gt;\n&lt;p&gt;b&lt;/p&gt;\n&lt;/blockquote&gt;\n&lt;/li&gt;\n&lt;li&gt;c&lt;/li&gt;\n&lt;/ul&gt;\n&quot;
+    )
+
+
+def test_definition_only_paragraph_then_blank_line_still_counts_for_looseness():
+    assert markdown_to_html(&quot;- [a]: /u\n\n  b\n&quot;) == &quot;&lt;ul&gt;\n&lt;li&gt;\n&lt;p&gt;b&lt;/p&gt;\n&lt;/li&gt;\n&lt;/ul&gt;\n&quot;
+
+
+def test_every_item_of_a_loose_list_keeps_paragraph_tags():
+    assert markdown_to_html(&quot;- a\n- b\n\n  c\n&quot;) == (
+        &quot;&lt;ul&gt;\n&lt;li&gt;\n&lt;p&gt;a&lt;/p&gt;\n&lt;/li&gt;\n&lt;li&gt;\n&lt;p&gt;b&lt;/p&gt;\n&lt;p&gt;c&lt;/p&gt;\n&lt;/li&gt;\n&lt;/ul&gt;\n&quot;
+    )
+
+
+def test_tight_item_paragraph_runs_inline_with_item_tag():
+    assert markdown_to_html(&quot;- a\n  b\n&quot;) == &quot;&lt;ul&gt;\n&lt;li&gt;a\nb&lt;/li&gt;\n&lt;/ul&gt;\n&quot;
+
+
+def test_nested_list_under_tight_item_starts_on_new_line():
+    assert markdown_to_html(&quot;- a\n  - b\n&quot;) == &quot;&lt;ul&gt;\n&lt;li&gt;a\n&lt;ul&gt;\n&lt;li&gt;b&lt;/li&gt;\n&lt;/ul&gt;\n&lt;/li&gt;\n&lt;/ul&gt;\n&quot;
+
+
+def test_ordered_loose_list_keeps_start_number():
+    assert markdown_to_html(&quot;3. a\n\n4. b\n&quot;) == (
+        &#x27;&lt;ol start=&quot;3&quot;&gt;\n&lt;li&gt;\n&lt;p&gt;a&lt;/p&gt;\n&lt;/li&gt;\n&lt;li&gt;\n&lt;p&gt;b&lt;/p&gt;\n&lt;/li&gt;\n&lt;/ol&gt;\n&#x27;
+    )
+
+
+def test_ordered_loose_list_with_start_one_omits_start_attribute():
+    assert markdown_to_html(&quot;1. a\n\n2. b\n&quot;) == (
+        &quot;&lt;ol&gt;\n&lt;li&gt;\n&lt;p&gt;a&lt;/p&gt;\n&lt;/li&gt;\n&lt;li&gt;\n&lt;p&gt;b&lt;/p&gt;\n&lt;/li&gt;\n&lt;/ol&gt;\n&quot;
+    )
+
+
+def test_single_item_list_is_tight_without_trailing_blank_line():
+    assert top_level_lists([&quot;- a&quot;])[0].attrs[&quot;tight&quot;] is True
+
+
+def test_single_item_followed_by_blank_line_stays_tight():
+    assert top_level_lists([&quot;- a&quot;, &quot;&quot;])[0].attrs[&quot;tight&quot;] is True
+</pre></article>
+</main>
+</body>
+</html>

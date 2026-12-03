@@ -1,0 +1,16 @@
+Drydock 0.9.0  Copyright (c) 2026 Web Cloud Studio. All rights reserved.
+Drydock status — workspace
+
+Target: commonmark
+   Phase:     Loop
+   State:     28 closed/implemented
+   Detail:    6 imported · 28 authored · metadata built
+   Analysis:  Ready · 25 stories · 0 questions · 0 blockers
+   Plan:      28 closed/implemented
+   Next Step: drydock refit commonmark BOTH <Scope> <Change>
+   11-19:     ✅  drydock build status commonmark
+   11-19:     ✅  drydock build commonmark --override --repair-attempts 6
+   11-19:     ✅  drydock build status commonmark
+   11-19:     ✅  drydock plan verify commonmark
+   11-19:     ✅  drydock plan commonmark --override
+

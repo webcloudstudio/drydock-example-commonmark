@@ -1,0 +1,784 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>evidence/prompt_outputs/20261119.221839.424Z_commonmark_plan_claude.output.txt</title>
+<link rel="stylesheet" href="../../../assets/kit.css">
+</head>
+<body>
+<main>
+<header class="fileheader"><div class="kind">Run artifact</div><h1>evidence/prompt_outputs/20261119.221839.424Z_commonmark_plan_claude.output.txt</h1><div class="filenav"><a href="../../../index.html">&larr; Report</a><a href="../../../evidence/prompt_outputs/20261119.221839.424Z_commonmark_plan_claude.output.txt">Raw file</a></div></header>
+<article class="doc"><pre>=== BEGIN ARTIFACT FEATURE-InlineSectionsIntegration.md ===
+# FEATURE: Inline Sections Integration
+
+| Field       | Value |
+|-------------|-------|
+| Version     | 20261119 V1 |
+| Description | Gates every complete inline-level corpus section, plus the setext section, once all inline capabilities exist. |
+
+## Purpose
+
+This is an assembly story. All block and inline capabilities now exist, so each corpus section that mixes in inline constructs runs complete with the supplied runner. Each section is its own criterion. Cross-feature defects they expose are fixed in the product, never in `sources/`.
+
+The `Setext headings` section is included. Its examples that need emphasis, code spans, raw HTML or escapes could not run in the setext story, so this story is where they are first executed.
+
+A direct check also confirms that every HTML5 named entity decodes to the value in the Python standard library table.
+
+## Behavior
+
+- Each listed section passes completely, using anchored selectors so only that section runs.
+- Every named entity in `html.entities.html5` whose key ends with `;` renders as its decoded character, with `&amp;`, `&lt;`, `&gt;` and `&quot;` escaped in the output.
+
+## Programmatic Acceptance
+
+=== AC integ-setext ===
+Intent: All examples of the setext headings section pass, including those using emphasis, code spans, raw HTML and escapes.
+Suite: scoped
+Requires: executable=python3; scope=test
+Probe: --dump-tests
+Probe Count: json
+
+import subprocess
+import sys
+
+result = subprocess.run(
+    [&quot;python3&quot;, &quot;sources/spec_tests.py&quot;, &quot;--program&quot;, os.path.abspath(&quot;commonmark&quot;), &quot;--spec&quot;, &quot;sources/spec.txt&quot;, &quot;--pattern&quot;, &quot;^Setext headings$&quot;],
+    capture_output=True, text=True,
+)
+print(result.stdout)
+print(result.stderr, file=sys.stderr)
+assert result.returncode == 0
+=== END AC integ-setext ===
+
+=== AC integ-precedence ===
+Intent: Block structure takes precedence over inline structure, as the precedence section shows.
+Suite: scoped
+Requires: executable=python3; scope=test
+Probe: --dump-tests
+Probe Count: json
+
+import subprocess
+import sys
+
+result = subprocess.run(
+    [&quot;python3&quot;, &quot;sources/spec_tests.py&quot;, &quot;--program&quot;, os.path.abspath(&quot;commonmark&quot;), &quot;--spec&quot;, &quot;sources/spec.txt&quot;, &quot;--pattern&quot;, &quot;^Precedence$&quot;],
+    capture_output=True, text=True,
+)
+print(result.stdout)
+print(result.stderr, file=sys.stderr)
+assert result.returncode == 0
+=== END AC integ-precedence ===
+
+=== AC integ-inlines ===
+Intent: Inlines are parsed left to right, so a code span closes before a stray backtick is read.
+Suite: scoped
+Requires: executable=python3; scope=test
+Probe: --dump-tests
+Probe Count: json
+
+import subprocess
+import sys
+
+result = subprocess.run(
+    [&quot;python3&quot;, &quot;sources/spec_tests.py&quot;, &quot;--program&quot;, os.path.abspath(&quot;commonmark&quot;), &quot;--spec&quot;, &quot;sources/spec.txt&quot;, &quot;--pattern&quot;, &quot;^Inlines$&quot;],
+    capture_output=True, text=True,
+)
+print(result.stdout)
+print(result.stderr, file=sys.stderr)
+assert result.returncode == 0
+=== END AC integ-inlines ===
+
+=== AC integ-backslash-escapes ===
+Intent: Backslash escapes work in text, URLs, titles, labels and info strings, and not in code, autolinks or raw HTML.
+Suite: scoped
+Requires: executable=python3; scope=test
+Probe: --dump-tests
+Probe Count: json
+
+import subprocess
+import sys
+
+result = subprocess.run(
+    [&quot;python3&quot;, &quot;sources/spec_tests.py&quot;, &quot;--program&quot;, os.path.abspath(&quot;commonmark&quot;), &quot;--spec&quot;, &quot;sources/spec.txt&quot;, &quot;--pattern&quot;, &quot;^Backslash escapes$&quot;],
+    capture_output=True, text=True,
+)
+print(result.stdout)
+print(result.stderr, file=sys.stderr)
+assert result.returncode == 0
+=== END AC integ-backslash-escapes ===
+
+=== AC integ-entities ===
+Intent: Entity and numeric character references decode in text, URLs, titles and info strings, and stay literal in code.
+Suite: scoped
+Requires: executable=python3; scope=test
+Probe: --dump-tests
+Probe Count: json
+
+import subprocess
+import sys
+
+result = subprocess.run(
+    [&quot;python3&quot;, &quot;sources/spec_tests.py&quot;, &quot;--program&quot;, os.path.abspath(&quot;commonmark&quot;), &quot;--spec&quot;, &quot;sources/spec.txt&quot;, &quot;--pattern&quot;, &quot;^Entity and numeric character references$&quot;],
+    capture_output=True, text=True,
+)
+print(result.stdout)
+print(result.stderr, file=sys.stderr)
+assert result.returncode == 0
+=== END AC integ-entities ===
+
+=== AC integ-code-spans ===
+Intent: Code spans open and close on equal-length backtick strings, with the documented space stripping and line ending handling.
+Suite: scoped
+Requires: executable=python3; scope=test
+Probe: --dump-tests
+Probe Count: json
+
+import subprocess
+import sys
+
+result = subprocess.run(
+    [&quot;python3&quot;, &quot;sources/spec_tests.py&quot;, &quot;--program&quot;, os.path.abspath(&quot;commonmark&quot;), &quot;--spec&quot;, &quot;sources/spec.txt&quot;, &quot;--pattern&quot;, &quot;^Code spans$&quot;],
+    capture_output=True, text=True,
+)
+print(result.stdout)
+print(result.stderr, file=sys.stderr)
+assert result.returncode == 0
+=== END AC integ-code-spans ===
+
+=== AC integ-emphasis ===
+Intent: Emphasis and strong emphasis follow the flanking-run rules and the delimiter-run algorithm.
+Suite: scoped
+Requires: executable=python3; scope=test
+Probe: --dump-tests
+Probe Count: json
+
+import subprocess
+import sys
+
+result = subprocess.run(
+    [&quot;python3&quot;, &quot;sources/spec_tests.py&quot;, &quot;--program&quot;, os.path.abspath(&quot;commonmark&quot;), &quot;--spec&quot;, &quot;sources/spec.txt&quot;, &quot;--pattern&quot;, &quot;^Emphasis and strong emphasis$&quot;],
+    capture_output=True, text=True,
+)
+print(result.stdout)
+print(result.stderr, file=sys.stderr)
+assert result.returncode == 0
+=== END AC integ-emphasis ===
+
+=== AC integ-links ===
+Intent: Inline links and full, collapsed and shortcut reference links resolve destinations, titles and labels correctly.
+Suite: scoped
+Requires: executable=python3; scope=test
+Probe: --dump-tests
+Probe Count: json
+
+import subprocess
+import sys
+
+result = subprocess.run(
+    [&quot;python3&quot;, &quot;sources/spec_tests.py&quot;, &quot;--program&quot;, os.path.abspath(&quot;commonmark&quot;), &quot;--spec&quot;, &quot;sources/spec.txt&quot;, &quot;--pattern&quot;, &quot;^Links$&quot;],
+    capture_output=True, text=True,
+)
+print(result.stdout)
+print(result.stderr, file=sys.stderr)
+assert result.returncode == 0
+=== END AC integ-links ===
+
+=== AC integ-images ===
+Intent: Images render with plain-text alt content for inline, reference, collapsed and shortcut forms.
+Suite: scoped
+Requires: executable=python3; scope=test
+Probe: --dump-tests
+Probe Count: json
+
+import subprocess
+import sys
+
+result = subprocess.run(
+    [&quot;python3&quot;, &quot;sources/spec_tests.py&quot;, &quot;--program&quot;, os.path.abspath(&quot;commonmark&quot;), &quot;--spec&quot;, &quot;sources/spec.txt&quot;, &quot;--pattern&quot;, &quot;^Images$&quot;],
+    capture_output=True, text=True,
+)
+print(result.stdout)
+print(result.stderr, file=sys.stderr)
+assert result.returncode == 0
+=== END AC integ-images ===
+
+=== AC integ-autolinks ===
+Intent: URI and email autolinks are recognised, and malformed ones are left as escaped text.
+Suite: scoped
+Requires: executable=python3; scope=test
+Probe: --dump-tests
+Probe Count: json
+
+import subprocess
+import sys
+
+result = subprocess.run(
+    [&quot;python3&quot;, &quot;sources/spec_tests.py&quot;, &quot;--program&quot;, os.path.abspath(&quot;commonmark&quot;), &quot;--spec&quot;, &quot;sources/spec.txt&quot;, &quot;--pattern&quot;, &quot;^Autolinks$&quot;],
+    capture_output=True, text=True,
+)
+print(result.stdout)
+print(result.stderr, file=sys.stderr)
+assert result.returncode == 0
+=== END AC integ-autolinks ===
+
+=== AC integ-raw-html ===
+Intent: Valid inline HTML tags, comments, instructions, declarations and CDATA pass through, and invalid ones are escaped.
+Suite: scoped
+Requires: executable=python3; scope=test
+Probe: --dump-tests
+Probe Count: json
+
+import subprocess
+import sys
+
+result = subprocess.run(
+    [&quot;python3&quot;, &quot;sources/spec_tests.py&quot;, &quot;--program&quot;, os.path.abspath(&quot;commonmark&quot;), &quot;--spec&quot;, &quot;sources/spec.txt&quot;, &quot;--pattern&quot;, &quot;^Raw HTML$&quot;],
+    capture_output=True, text=True,
+)
+print(result.stdout)
+print(result.stderr, file=sys.stderr)
+assert result.returncode == 0
+=== END AC integ-raw-html ===
+
+=== AC integ-hard-breaks ===
+Intent: Two trailing spaces or a backslash before a line ending give a hard break inside a block, but not at the block end or inside code and tags.
+Suite: scoped
+Requires: executable=python3; scope=test
+Probe: --dump-tests
+Probe Count: json
+
+import subprocess
+import sys
+
+result = subprocess.run(
+    [&quot;python3&quot;, &quot;sources/spec_tests.py&quot;, &quot;--program&quot;, os.path.abspath(&quot;commonmark&quot;), &quot;--spec&quot;, &quot;sources/spec.txt&quot;, &quot;--pattern&quot;, &quot;^Hard line breaks$&quot;],
+    capture_output=True, text=True,
+)
+print(result.stdout)
+print(result.stderr, file=sys.stderr)
+assert result.returncode == 0
+=== END AC integ-hard-breaks ===
+
+=== AC integ-soft-breaks ===
+Intent: Ordinary line endings become soft breaks, with spaces around them removed.
+Suite: scoped
+Requires: executable=python3; scope=test
+Probe: --dump-tests
+Probe Count: json
+
+import subprocess
+import sys
+
+result = subprocess.run(
+    [&quot;python3&quot;, &quot;sources/spec_tests.py&quot;, &quot;--program&quot;, os.path.abspath(&quot;commonmark&quot;), &quot;--spec&quot;, &quot;sources/spec.txt&quot;, &quot;--pattern&quot;, &quot;^Soft line breaks$&quot;],
+    capture_output=True, text=True,
+)
+print(result.stdout)
+print(result.stderr, file=sys.stderr)
+assert result.returncode == 0
+=== END AC integ-soft-breaks ===
+
+=== AC integ-textual-content ===
+Intent: Characters with no special meaning, including non-ASCII letters and repeated spaces, pass through as plain text.
+Suite: scoped
+Requires: executable=python3; scope=test
+Probe: --dump-tests
+Probe Count: json
+
+import subprocess
+import sys
+
+result = subprocess.run(
+    [&quot;python3&quot;, &quot;sources/spec_tests.py&quot;, &quot;--program&quot;, os.path.abspath(&quot;commonmark&quot;), &quot;--spec&quot;, &quot;sources/spec.txt&quot;, &quot;--pattern&quot;, &quot;^Textual content$&quot;],
+    capture_output=True, text=True,
+)
+print(result.stdout)
+print(result.stderr, file=sys.stderr)
+assert result.returncode == 0
+=== END AC integ-textual-content ===
+
+=== AC integ-all-named-entities ===
+Intent: Every HTML5 named entity in the standard library table, written as its own paragraph, renders as the decoded character.
+Encoding: utf-8
+Requires: executable=python3; scope=test
+
+import html
+import html.entities
+import os
+import re
+import subprocess
+
+program = os.path.abspath(&quot;commonmark&quot;)
+table = {k: v for k, v in html.entities.html5.items() if k.endswith(&quot;;&quot;)}
+names = sorted(table)
+values = [table[n] for n in names]
+source = &quot;\n\n&quot;.join(&quot;&amp;&quot; + n for n in names) + &quot;\n&quot;
+result = subprocess.run(
+    [program], input=source, capture_output=True, text=True, encoding=&quot;utf-8&quot;,
+)
+print(result.stderr)
+assert result.returncode == 0
+bodies = re.findall(r&quot;&lt;p&gt;(.*?)&lt;/p&gt;&quot;, result.stdout, re.S)
+print(len(names), &quot;entities,&quot;, len(bodies), &quot;paragraphs&quot;)
+assert len(bodies) == len(values)
+bad = [(n, v, b) for n, v, b in zip(names, values, bodies) if html.unescape(b) != v]
+print(len(bad), &quot;mismatches&quot;)
+for item in bad[:20]:
+    print(repr(item))
+assert not bad
+=== END AC integ-all-named-entities ===
+
+## User Acceptance
+
+- None.
+
+## Guardrails
+
+- Do not modify anything under `sources/`.
+- Do not filter the corpus or special-case examples; fix the product behavior instead.
+- The entity table must come from the Python standard library or a vendored copy, never a Markdown library.
+=== END ARTIFACT ===
+
+=== BEGIN ARTIFACT FEATURE-SetextHeadings.md ===
+# FEATURE: Setext Headings
+
+| Field       | Value |
+|-------------|-------|
+| Version     | 20261119 V1 |
+| Description | Converts a paragraph followed by a setext underline into a level 1 or level 2 heading. |
+
+## Purpose
+
+A setext heading is one or more lines of paragraph text followed by an underline made of `=` characters (level 1) or `-` characters (level 2). This story adds the setext rule to the block parser from `commonmark_core.blocks`. It provides `block.setext_heading`.
+
+## Behavior
+
+- An underline is a run of `=` or a run of `-` with at most three spaces of indentation. Only spaces or tabs may follow it, and it contains no internal spaces or tabs.
+- The rule applies only when the open block in the current container is a paragraph. The underline must be a real continuation of that container, never a lazy continuation line. `&gt; foo` followed by `---` gives a block quote and then a thematic break. `&gt; foo`, `bar`, `===` stays one paragraph.
+- Before conversion, link reference definitions at the start of the paragraph are extracted. If nothing remains, the underline is not a setext underline. A `---` line is then a thematic break. An `===` line is paragraph text.
+- On conversion the paragraph becomes a heading, with `=` giving level 1 and `-` giving level 2. Its content is the paragraph lines joined, with leading and trailing spaces and tabs removed. The content may span multiple lines. Trailing spaces or a trailing backslash on the last line do not produce a hard break.
+- A line that would start another block takes precedence over the underline reading. These blocks are a code fence, ATX heading, block quote, thematic break, list item, or HTML block. For example, `- foo` followed by `-----` is a list and then a thematic break. `---` directly after non-paragraph content is a thematic break.
+- Four or more spaces of indentation on the underline make it paragraph continuation text. The first content line may have at most three spaces of indentation, otherwise it is indented code.
+- A setext heading cannot be empty. `====` with no preceding paragraph is paragraph text.
+- A heading renders as `&lt;h1&gt;...&lt;/h1&gt;` or `&lt;h2&gt;...&lt;/h2&gt;`.
+
+## Scope Of This Story&#x27;s Gate
+
+The criteria below cover the examples of the `Setext headings` section that contain no inline constructs beyond plain text. Examples that need emphasis, code spans, raw HTML or escapes are gated by the later `integration-inline-sections` story, which runs the complete section. Those are examples 80, 81, 82, 90, 91, 102 and 106.
+
+## Programmatic Acceptance
+
+=== AC setext-ex-83 ===
+Intent: An underline of any length makes a heading, so a long dash run gives an h2 and a single equals sign gives an h1.
+Cite: sources/spec.txt:1387-1396
+Suite: scoped
+Requires: executable=python3; scope=test
+Probe: --dump-tests
+Probe Count: json
+
+import subprocess
+import sys
+
+result = subprocess.run(
+    [&quot;python3&quot;, &quot;sources/spec_tests.py&quot;, &quot;--program&quot;, os.path.abspath(&quot;commonmark&quot;), &quot;--spec&quot;, &quot;sources/spec.txt&quot;, &quot;--pattern&quot;, &quot;^Setext headings$&quot;, &quot;--number&quot;, &quot;83&quot;],
+    capture_output=True, text=True,
+)
+print(result.stdout)
+print(result.stderr, file=sys.stderr)
+assert result.returncode == 0
+=== END AC setext-ex-83 ===
+
+=== AC setext-ex-84 ===
+Intent: Heading text and underline may each be indented up to three spaces and need not line up with each other.
+Cite: sources/spec.txt:1402-1415
+Suite: scoped
+Requires: executable=python3; scope=test
+Probe: --dump-tests
+Probe Count: json
+
+import subprocess
+import sys
+
+result = subprocess.run(
+    [&quot;python3&quot;, &quot;sources/spec_tests.py&quot;, &quot;--program&quot;, os.path.abspath(&quot;commonmark&quot;), &quot;--spec&quot;, &quot;sources/spec.txt&quot;, &quot;--pattern&quot;, &quot;^Setext headings$&quot;, &quot;--number&quot;, &quot;84&quot;],
+    capture_output=True, text=True,
+)
+print(result.stdout)
+print(result.stderr, file=sys.stderr)
+assert result.returncode == 0
+=== END AC setext-ex-84 ===
+
+=== AC setext-ex-85 ===
+Intent: Four spaces of indentation on the content line makes indented code, and the following dashes are a thematic break.
+Cite: sources/spec.txt:1420-1433
+Suite: scoped
+Requires: executable=python3; scope=test
+Probe: --dump-tests
+Probe Count: json
+
+import subprocess
+import sys
+
+result = subprocess.run(
+    [&quot;python3&quot;, &quot;sources/spec_tests.py&quot;, &quot;--program&quot;, os.path.abspath(&quot;commonmark&quot;), &quot;--spec&quot;, &quot;sources/spec.txt&quot;, &quot;--pattern&quot;, &quot;^Setext headings$&quot;, &quot;--number&quot;, &quot;85&quot;],
+    capture_output=True, text=True,
+)
+print(result.stdout)
+print(result.stderr, file=sys.stderr)
+assert result.returncode == 0
+=== END AC setext-ex-85 ===
+
+=== AC setext-ex-86 ===
+Intent: An underline with up to three leading spaces and trailing spaces still makes a heading.
+Cite: sources/spec.txt:1439-1444
+Suite: scoped
+Requires: executable=python3; scope=test
+Probe: --dump-tests
+Probe Count: json
+
+import subprocess
+import sys
+
+result = subprocess.run(
+    [&quot;python3&quot;, &quot;sources/spec_tests.py&quot;, &quot;--program&quot;, os.path.abspath(&quot;commonmark&quot;), &quot;--spec&quot;, &quot;sources/spec.txt&quot;, &quot;--pattern&quot;, &quot;^Setext headings$&quot;, &quot;--number&quot;, &quot;86&quot;],
+    capture_output=True, text=True,
+)
+print(result.stdout)
+print(result.stderr, file=sys.stderr)
+assert result.returncode == 0
+=== END AC setext-ex-86 ===
+
+=== AC setext-ex-87 ===
+Intent: An underline indented four spaces is paragraph continuation text, not an underline.
+Cite: sources/spec.txt:1449-1455
+Suite: scoped
+Requires: executable=python3; scope=test
+Probe: --dump-tests
+Probe Count: json
+
+import subprocess
+import sys
+
+result = subprocess.run(
+    [&quot;python3&quot;, &quot;sources/spec_tests.py&quot;, &quot;--program&quot;, os.path.abspath(&quot;commonmark&quot;), &quot;--spec&quot;, &quot;sources/spec.txt&quot;, &quot;--pattern&quot;, &quot;^Setext headings$&quot;, &quot;--number&quot;, &quot;87&quot;],
+    capture_output=True, text=True,
+)
+print(result.stdout)
+print(result.stderr, file=sys.stderr)
+assert result.returncode == 0
+=== END AC setext-ex-87 ===
+
+=== AC setext-ex-88 ===
+Intent: An underline with internal spaces is not an underline, so the text stays a paragraph or becomes a thematic break.
+Cite: sources/spec.txt:1460-1471
+Suite: scoped
+Requires: executable=python3; scope=test
+Probe: --dump-tests
+Probe Count: json
+
+import subprocess
+import sys
+
+result = subprocess.run(
+    [&quot;python3&quot;, &quot;sources/spec_tests.py&quot;, &quot;--program&quot;, os.path.abspath(&quot;commonmark&quot;), &quot;--spec&quot;, &quot;sources/spec.txt&quot;, &quot;--pattern&quot;, &quot;^Setext headings$&quot;, &quot;--number&quot;, &quot;88&quot;],
+    capture_output=True, text=True,
+)
+print(result.stdout)
+print(result.stderr, file=sys.stderr)
+assert result.returncode == 0
+=== END AC setext-ex-88 ===
+
+=== AC setext-ex-89 ===
+Intent: Trailing spaces on the content line do not create a hard break inside a heading.
+Cite: sources/spec.txt:1476-1481
+Suite: scoped
+Requires: executable=python3; scope=test
+Probe: --dump-tests
+Probe Count: json
+
+import subprocess
+import sys
+
+result = subprocess.run(
+    [&quot;python3&quot;, &quot;sources/spec_tests.py&quot;, &quot;--program&quot;, os.path.abspath(&quot;commonmark&quot;), &quot;--spec&quot;, &quot;sources/spec.txt&quot;, &quot;--pattern&quot;, &quot;^Setext headings$&quot;, &quot;--number&quot;, &quot;89&quot;],
+    capture_output=True, text=True,
+)
+print(result.stdout)
+print(result.stderr, file=sys.stderr)
+assert result.returncode == 0
+=== END AC setext-ex-89 ===
+
+=== AC setext-ex-92 ===
+Intent: A dash underline after a block quote line is not a lazy continuation, so it becomes a thematic break outside the quote.
+Cite: sources/spec.txt:1516-1524
+Suite: scoped
+Requires: executable=python3; scope=test
+Probe: --dump-tests
+Probe Count: json
+
+import subprocess
+import sys
+
+result = subprocess.run(
+    [&quot;python3&quot;, &quot;sources/spec_tests.py&quot;, &quot;--program&quot;, os.path.abspath(&quot;commonmark&quot;), &quot;--spec&quot;, &quot;sources/spec.txt&quot;, &quot;--pattern&quot;, &quot;^Setext headings$&quot;, &quot;--number&quot;, &quot;92&quot;],
+    capture_output=True, text=True,
+)
+print(result.stdout)
+print(result.stderr, file=sys.stderr)
+assert result.returncode == 0
+=== END AC setext-ex-92 ===
+
+=== AC setext-ex-93 ===
+Intent: An equals underline cannot be a lazy continuation line in a block quote and stays paragraph text.
+Cite: sources/spec.txt:1527-1537
+Suite: scoped
+Requires: executable=python3; scope=test
+Probe: --dump-tests
+Probe Count: json
+
+import subprocess
+import sys
+
+result = subprocess.run(
+    [&quot;python3&quot;, &quot;sources/spec_tests.py&quot;, &quot;--program&quot;, os.path.abspath(&quot;commonmark&quot;), &quot;--spec&quot;, &quot;sources/spec.txt&quot;, &quot;--pattern&quot;, &quot;^Setext headings$&quot;, &quot;--number&quot;, &quot;93&quot;],
+    capture_output=True, text=True,
+)
+print(result.stdout)
+print(result.stderr, file=sys.stderr)
+assert result.returncode == 0
+=== END AC setext-ex-93 ===
+
+=== AC setext-ex-94 ===
+Intent: A dash line after a list item is a thematic break, not a setext underline for the item&#x27;s paragraph.
+Cite: sources/spec.txt:1540-1548
+Suite: scoped
+Requires: executable=python3; scope=test
+Probe: --dump-tests
+Probe Count: json
+
+import subprocess
+import sys
+
+result = subprocess.run(
+    [&quot;python3&quot;, &quot;sources/spec_tests.py&quot;, &quot;--program&quot;, os.path.abspath(&quot;commonmark&quot;), &quot;--spec&quot;, &quot;sources/spec.txt&quot;, &quot;--pattern&quot;, &quot;^Setext headings$&quot;, &quot;--number&quot;, &quot;94&quot;],
+    capture_output=True, text=True,
+)
+print(result.stdout)
+print(result.stderr, file=sys.stderr)
+assert result.returncode == 0
+=== END AC setext-ex-94 ===
+
+=== AC setext-ex-95 ===
+Intent: Without a blank line, a multi-line paragraph becomes the entire heading content.
+Cite: sources/spec.txt:1555-1562
+Suite: scoped
+Requires: executable=python3; scope=test
+Probe: --dump-tests
+Probe Count: json
+
+import subprocess
+import sys
+
+result = subprocess.run(
+    [&quot;python3&quot;, &quot;sources/spec_tests.py&quot;, &quot;--program&quot;, os.path.abspath(&quot;commonmark&quot;), &quot;--spec&quot;, &quot;sources/spec.txt&quot;, &quot;--pattern&quot;, &quot;^Setext headings$&quot;, &quot;--number&quot;, &quot;95&quot;],
+    capture_output=True, text=True,
+)
+print(result.stdout)
+print(result.stderr, file=sys.stderr)
+assert result.returncode == 0
+=== END AC setext-ex-95 ===
+
+=== AC setext-ex-96 ===
+Intent: Setext headings and thematic breaks mix with no blank lines before or after them.
+Cite: sources/spec.txt:1568-1580
+Suite: scoped
+Requires: executable=python3; scope=test
+Probe: --dump-tests
+Probe Count: json
+
+import subprocess
+import sys
+
+result = subprocess.run(
+    [&quot;python3&quot;, &quot;sources/spec_tests.py&quot;, &quot;--program&quot;, os.path.abspath(&quot;commonmark&quot;), &quot;--spec&quot;, &quot;sources/spec.txt&quot;, &quot;--pattern&quot;, &quot;^Setext headings$&quot;, &quot;--number&quot;, &quot;96&quot;],
+    capture_output=True, text=True,
+)
+print(result.stdout)
+print(result.stderr, file=sys.stderr)
+assert result.returncode == 0
+=== END AC setext-ex-96 ===
+
+=== AC setext-ex-97 ===
+Intent: A setext heading cannot be empty, so an underline after a blank line is paragraph text.
+Cite: sources/spec.txt:1585-1590
+Suite: scoped
+Requires: executable=python3; scope=test
+Probe: --dump-tests
+Probe Count: json
+
+import subprocess
+import sys
+
+result = subprocess.run(
+    [&quot;python3&quot;, &quot;sources/spec_tests.py&quot;, &quot;--program&quot;, os.path.abspath(&quot;commonmark&quot;), &quot;--spec&quot;, &quot;sources/spec.txt&quot;, &quot;--pattern&quot;, &quot;^Setext headings$&quot;, &quot;--number&quot;, &quot;97&quot;],
+    capture_output=True, text=True,
+)
+print(result.stdout)
+print(result.stderr, file=sys.stderr)
+assert result.returncode == 0
+=== END AC setext-ex-97 ===
+
+=== AC setext-ex-98 ===
+Intent: Dash lines that follow a thematic break are themselves thematic breaks.
+Cite: sources/spec.txt:1597-1603
+Suite: scoped
+Requires: executable=python3; scope=test
+Probe: --dump-tests
+Probe Count: json
+
+import subprocess
+import sys
+
+result = subprocess.run(
+    [&quot;python3&quot;, &quot;sources/spec_tests.py&quot;, &quot;--program&quot;, os.path.abspath(&quot;commonmark&quot;), &quot;--spec&quot;, &quot;sources/spec.txt&quot;, &quot;--pattern&quot;, &quot;^Setext headings$&quot;, &quot;--number&quot;, &quot;98&quot;],
+    capture_output=True, text=True,
+)
+print(result.stdout)
+print(result.stderr, file=sys.stderr)
+assert result.returncode == 0
+=== END AC setext-ex-98 ===
+
+=== AC setext-ex-99 ===
+Intent: A list item followed by a long dash line gives a list and a thematic break.
+Cite: sources/spec.txt:1606-1614
+Suite: scoped
+Requires: executable=python3; scope=test
+Probe: --dump-tests
+Probe Count: json
+
+import subprocess
+import sys
+
+result = subprocess.run(
+    [&quot;python3&quot;, &quot;sources/spec_tests.py&quot;, &quot;--program&quot;, os.path.abspath(&quot;commonmark&quot;), &quot;--spec&quot;, &quot;sources/spec.txt&quot;, &quot;--pattern&quot;, &quot;^Setext headings$&quot;, &quot;--number&quot;, &quot;99&quot;],
+    capture_output=True, text=True,
+)
+print(result.stdout)
+print(result.stderr, file=sys.stderr)
+assert result.returncode == 0
+=== END AC setext-ex-99 ===
+
+=== AC setext-ex-100 ===
+Intent: An indented code block followed by dashes gives code and a thematic break, not a heading.
+Cite: sources/spec.txt:1617-1624
+Suite: scoped
+Requires: executable=python3; scope=test
+Probe: --dump-tests
+Probe Count: json
+
+import subprocess
+import sys
+
+result = subprocess.run(
+    [&quot;python3&quot;, &quot;sources/spec_tests.py&quot;, &quot;--program&quot;, os.path.abspath(&quot;commonmark&quot;), &quot;--spec&quot;, &quot;sources/spec.txt&quot;, &quot;--pattern&quot;, &quot;^Setext headings$&quot;, &quot;--number&quot;, &quot;100&quot;],
+    capture_output=True, text=True,
+)
+print(result.stdout)
+print(result.stderr, file=sys.stderr)
+assert result.returncode == 0
+=== END AC setext-ex-100 ===
+
+=== AC setext-ex-101 ===
+Intent: A block quote followed by a long dash line gives a quote and a thematic break.
+Cite: sources/spec.txt:1627-1635
+Suite: scoped
+Requires: executable=python3; scope=test
+Probe: --dump-tests
+Probe Count: json
+
+import subprocess
+import sys
+
+result = subprocess.run(
+    [&quot;python3&quot;, &quot;sources/spec_tests.py&quot;, &quot;--program&quot;, os.path.abspath(&quot;commonmark&quot;), &quot;--spec&quot;, &quot;sources/spec.txt&quot;, &quot;--pattern&quot;, &quot;^Setext headings$&quot;, &quot;--number&quot;, &quot;101&quot;],
+    capture_output=True, text=True,
+)
+print(result.stdout)
+print(result.stderr, file=sys.stderr)
+assert result.returncode == 0
+=== END AC setext-ex-101 ===
+
+=== AC setext-ex-103 ===
+Intent: A blank line after the first paragraph limits the heading to the following line, leaving paragraphs on each side.
+Cite: sources/spec.txt:1672-1682
+Suite: scoped
+Requires: executable=python3; scope=test
+Probe: --dump-tests
+Probe Count: json
+
+import subprocess
+import sys
+
+result = subprocess.run(
+    [&quot;python3&quot;, &quot;sources/spec_tests.py&quot;, &quot;--program&quot;, os.path.abspath(&quot;commonmark&quot;), &quot;--spec&quot;, &quot;sources/spec.txt&quot;, &quot;--pattern&quot;, &quot;^Setext headings$&quot;, &quot;--number&quot;, &quot;103&quot;],
+    capture_output=True, text=True,
+)
+print(result.stdout)
+print(result.stderr, file=sys.stderr)
+assert result.returncode == 0
+=== END AC setext-ex-103 ===
+
+=== AC setext-ex-104 ===
+Intent: A thematic break surrounded by blank lines separates two paragraphs instead of forming a heading.
+Cite: sources/spec.txt:1688-1700
+Suite: scoped
+Requires: executable=python3; scope=test
+Probe: --dump-tests
+Probe Count: json
+
+import subprocess
+import sys
+
+result = subprocess.run(
+    [&quot;python3&quot;, &quot;sources/spec_tests.py&quot;, &quot;--program&quot;, os.path.abspath(&quot;commonmark&quot;), &quot;--spec&quot;, &quot;sources/spec.txt&quot;, &quot;--pattern&quot;, &quot;^Setext headings$&quot;, &quot;--number&quot;, &quot;104&quot;],
+    capture_output=True, text=True,
+)
+print(result.stdout)
+print(result.stderr, file=sys.stderr)
+assert result.returncode == 0
+=== END AC setext-ex-104 ===
+
+=== AC setext-ex-105 ===
+Intent: A thematic break written with asterisks cannot be a setext underline, so it splits the paragraph.
+Cite: sources/spec.txt:1706-1716
+Suite: scoped
+Requires: executable=python3; scope=test
+Probe: --dump-tests
+Probe Count: json
+
+import subprocess
+import sys
+
+result = subprocess.run(
+    [&quot;python3&quot;, &quot;sources/spec_tests.py&quot;, &quot;--program&quot;, os.path.abspath(&quot;commonmark&quot;), &quot;--spec&quot;, &quot;sources/spec.txt&quot;, &quot;--pattern&quot;, &quot;^Setext headings$&quot;, &quot;--number&quot;, &quot;105&quot;],
+    capture_output=True, text=True,
+)
+print(result.stdout)
+print(result.stderr, file=sys.stderr)
+assert result.returncode == 0
+=== END AC setext-ex-105 ===
+
+## User Acceptance
+
+- None.
+
+## Guardrails
+
+- Do not modify anything under `sources/`.
+- Do not special-case spec examples; implement the setext rule from the specification text.
+- No public Markdown implementation may be used.
+=== END ARTIFACT ===</pre></article>
+</main>
+</body>
+</html>

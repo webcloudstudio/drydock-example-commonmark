@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>evidence/prompt_outputs/20261119.232743.935Z_commonmark_build_claude.output.txt</title>
+<link rel="stylesheet" href="../../../assets/kit.css">
+</head>
+<body>
+<main>
+<header class="fileheader"><div class="kind">Run artifact</div><h1>evidence/prompt_outputs/20261119.232743.935Z_commonmark_build_claude.output.txt</h1><div class="filenav"><a href="../../../index.html">&larr; Report</a><a href="../../../evidence/prompt_outputs/20261119.232743.935Z_commonmark_build_claude.output.txt">Raw file</a></div></header>
+<article class="doc"><pre>The existing suite passes (1114 tests). Now I&#x27;ll run the conformance runner scoped to each block-level section, using the same anchored patterns as the acceptance criteria.All 13 sections exit 0. Before trusting that, I need to confirm the runner actually executed examples for each selector and didn&#x27;t match nothing.The selectors match real examples (e.g. Lists = 26, HTML blocks = 46), so the zero exit codes are meaningful. Next I&#x27;ll capture the summary counts for the record and check how the existing tests are written so I can add an integration test in the same style.Every block-level section passes with zero failures, so there are no cross-feature defects to fix and no code changes are needed in the product. The step still requires deterministic tests that prove each declared assertion, so I&#x27;ll add one integration test module. It checks the runner&#x27;s exit status, and it also uses the JSON dump to confirm each anchored selector owns examples, so a vacuous pass can&#x27;t count.RESULT: SUCCESS
+
+FILES CHANGED:
+- tests/test_block_sections_integration.py
+
+SUMMARY:
+All 13 block-level sections pass completely against `./commonmark` when the supplied runner is scoped to each anchored selector. Each run exited 0 with zero failures and zero errors. Pass counts: Tabs 11, Thematic breaks 19, ATX headings 18, Setext headings 27, Indented code blocks 12, Fenced code blocks 29, HTML blocks 46, Link reference definitions 27, Paragraphs 8, Blank lines 1, Block quotes 25, List items 48, Lists 26. Because no section failed, I made no changes to product code and did not touch `sources/`.
+
+I added `tests/test_block_sections_integration.py`, which has three kinds of test:
+- For each of the 13 selectors, the runner&#x27;s JSON dump must contain at least one example. This stops an empty match from passing vacuously.
+- For each selector, the runner&#x27;s exit status must be 0.
+- One combined run covers all 13 selectors together.
+
+Checks run:
+- `pytest -q tests/test_block_sections_integration.py`: 27 passed.
+- `pytest -q` (full project suite): 1141 passed, up from 1114 before this step.
+- The 13 scoped runner invocations were run directly and all exited 0.
+
+The seven acceptance criteria in FEATURE-BlockSectionsIntegration.md (Tabs, ATX, Paragraphs, Blank lines, Block quotes, Lists, HTML blocks) are covered by the same runner calls with the same anchored patterns. Drydock executes them itself, so their verdicts are not mine to report. I did not run the unscoped `sources/full_test.sh`, since this story is scoped. No git add or commit was performed.
+
+BLOCKERS:
+- None.</pre></article>
+</main>
+</body>
+</html>

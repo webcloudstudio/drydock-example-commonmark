@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>build/commonmark/tests/test_raw_html.py</title>
+<link rel="stylesheet" href="../../../../assets/kit.css">
+</head>
+<body>
+<main>
+<header class="fileheader"><div class="kind">Run artifact</div><h1>build/commonmark/tests/test_raw_html.py</h1><div class="filenav"><a href="../../../../index.html">&larr; Report</a><a href="../../../../build/commonmark/tests/test_raw_html.py">Raw file</a></div></header>
+<article class="doc"><pre>&quot;&quot;&quot;Raw inline HTML: spec grammar for tags, comments, PIs, declarations and CDATA, passed verbatim.&quot;&quot;&quot;
+
+import pytest
+
+from commonmark_core import markdown_to_html
+from commonmark_core.inlines import parse_inlines
+from commonmark_core.rawhtml import match_html_tag
+
+REFMAP: dict[str, tuple[str, str]] = {}
+
+
+def parse(text):
+    &quot;&quot;&quot;Read back inline nodes as (type, text) pairs; link nodes are shown by type only.&quot;&quot;&quot;
+    return [(node.type, node.text) for node in parse_inlines(text, REFMAP)]
+
+
+def matches(text):
+    &quot;&quot;&quot;True when a raw HTML construct starts at index 0 and spans the whole text.&quot;&quot;&quot;
+    return match_html_tag(text, 0) == len(text)
+
+
+# Open tags
+
+
+def test_simple_open_tag_is_html_node():
+    assert parse(&quot;&lt;a&gt;&quot;) == [(&quot;html&quot;, &quot;&lt;a&gt;&quot;)]
+
+
+def test_open_tag_with_quoted_attribute_is_html_node():
+    assert parse(&#x27;&lt;a href=&quot;x&quot;&gt;&#x27;) == [(&quot;html&quot;, &#x27;&lt;a href=&quot;x&quot;&gt;&#x27;)]
+
+
+def test_self_closing_tag_is_html_node():
+    assert parse(&quot;&lt;a/&gt;&quot;) == [(&quot;html&quot;, &quot;&lt;a/&gt;&quot;)]
+
+
+def test_space_before_self_closing_slash_is_allowed():
+    assert parse(&quot;&lt;a  /&gt;&lt;b2\n data=\&quot;foo\&quot; &gt;&quot;) == [
+        (&quot;html&quot;, &quot;&lt;a  /&gt;&quot;),
+        (&quot;html&quot;, &#x27;&lt;b2\n data=&quot;foo&quot; &gt;&#x27;),
+    ]
+
+
+def test_whitespace_with_one_line_ending_is_allowed_inside_tag():
+    assert matches(&quot;&lt;a\nb&gt;&quot;)
+
+
+def test_two_line_endings_inside_tag_are_not_allowed():
+    assert not matches(&quot;&lt;a\n\nb&gt;&quot;)
+
+
+def test_tag_name_may_contain_hyphens():
+    assert matches(&quot;&lt;my-elem&gt;&quot;)
+
+
+def test_tag_name_must_start_with_a_letter():
+    assert not matches(&quot;&lt;1a&gt;&quot;)
+
+
+def test_tag_name_may_not_start_with_underscore():
+    assert not matches(&quot;&lt;_a&gt;&quot;)
+
+
+def test_attribute_name_may_start_with_underscore_or_colon():
+    assert matches(&quot;&lt;a _x:y.z-w=1 :b&gt;&quot;)
+
+
+def test_attribute_name_may_not_start_with_digit():
+    assert not matches(&quot;&lt;a 1b&gt;&quot;)
+
+
+def test_attribute_without_value_is_allowed():
+    assert matches(&quot;&lt;input disabled&gt;&quot;)
+
+
+def test_unquoted_attribute_value_is_allowed():
+    assert matches(&quot;&lt;a b=c&gt;&quot;)
+
+
+def test_single_quoted_attribute_value_may_contain_double_quote():
+    assert matches(&quot;&lt;a t=&#x27;\&quot;x\&quot;&#x27;&gt;&quot;)
+
+
+def test_double_quoted_attribute_value_may_span_a_line_ending():
+    assert matches(&#x27;&lt;a t=&quot;x\ny&quot;&gt;&#x27;)
+
+
+def test_unquoted_attribute_value_may_not_contain_double_quote():
+    assert not matches(&#x27;&lt;a b=c&quot;d&gt;&#x27;)
+
+
+def test_unquoted_attribute_value_may_not_contain_equals():
+    assert not matches(&quot;&lt;a b=c=d&gt;&quot;)
+
+
+def test_unquoted_attribute_value_may_not_contain_backtick():
+    assert not matches(&quot;&lt;a b=`x`&gt;&quot;)
+
+
+def test_attribute_value_spec_allows_spaces_around_equals():
+    assert matches(&#x27;&lt;a b = &quot;c&quot;&gt;&#x27;)
+
+
+def test_attribute_needs_whitespace_before_its_name():
+    assert not matches(&#x27;&lt;a b=&quot;c&quot;d&gt;&#x27;)
+
+
+def test_attribute_with_unclosed_quote_is_not_a_tag():
+    assert not matches(&#x27;&lt;a b=&quot;c&gt;&#x27;)
+
+
+# Closing tags
+
+
+def test_closing_tag_is_html_node():
+    assert parse(&quot;&lt;/a&gt;&quot;) == [(&quot;html&quot;, &quot;&lt;/a&gt;&quot;)]
+
+
+def test_closing_tag_allows_trailing_whitespace_before_bracket():
+    assert matches(&quot;&lt;/a  &gt;&quot;)
+
+
+def test_closing_tag_allows_one_line_ending_before_bracket():
+    assert matches(&quot;&lt;/a\n&gt;&quot;)
+
+
+def test_closing_tag_with_attribute_is_not_html():
+    assert not matches(&quot;&lt;/a b&gt;&quot;)
+
+
+def test_closing_tag_name_must_start_with_a_letter():
+    assert not matches(&quot;&lt;/1&gt;&quot;)
+
+
+# Comments
+
+
+def test_empty_comment_form_is_recognized():
+    assert matches(&quot;&lt;!--&gt;&quot;)
+
+
+def test_hyphen_comment_form_is_recognized():
+    assert matches(&quot;&lt;!---&gt;&quot;)
+
+
+def test_comment_with_hyphens_is_recognized():
+    assert matches(&quot;&lt;!----&gt;&quot;)
+
+
+def test_comment_text_may_span_a_line_ending():
+    assert matches(&quot;&lt;!-- a\n-- b --&gt;&quot;)
+
+
+def test_comment_ends_at_first_closing_string():
+    assert match_html_tag(&quot;&lt;!-- a --&gt; b --&gt;&quot;, 0) == len(&quot;&lt;!-- a --&gt;&quot;)
+
+
+def test_unterminated_comment_is_not_html():
+    assert not matches(&quot;&lt;!-- x&quot;)
+
+
+def test_comment_is_passed_through_verbatim():
+    assert parse(&quot;&lt;!-- a -- b --&gt;&quot;) == [(&quot;html&quot;, &quot;&lt;!-- a -- b --&gt;&quot;)]
+
+
+# Processing instructions, declarations and CDATA
+
+
+def test_processing_instruction_is_html_node():
+    assert parse(&quot;&lt;?php echo ?&gt;&quot;) == [(&quot;html&quot;, &quot;&lt;?php echo ?&gt;&quot;)]
+
+
+def test_unterminated_processing_instruction_is_not_html():
+    assert not matches(&quot;&lt;? x&quot;)
+
+
+def test_declaration_is_html_node():
+    assert parse(&quot;&lt;!DOCTYPE html&gt;&quot;) == [(&quot;html&quot;, &quot;&lt;!DOCTYPE html&gt;&quot;)]
+
+
+def test_declaration_needs_an_ascii_letter_after_bang():
+    assert not matches(&quot;&lt;!1x&gt;&quot;)
+
+
+def test_cdata_section_is_html_node():
+    assert parse(&quot;&lt;![CDATA[x]]&gt;&quot;) == [(&quot;html&quot;, &quot;&lt;![CDATA[x]]&gt;&quot;)]
+
+
+def test_cdata_section_ends_at_first_closing_string():
+    assert match_html_tag(&quot;&lt;![CDATA[a]]&gt;b]]&gt;&quot;, 0) == len(&quot;&lt;![CDATA[a]]&gt;&quot;)
+
+
+# Escapes and entities are not processed inside tags
+
+
+def test_backslash_is_literal_inside_attribute():
+    assert parse(&#x27;&lt;a href=&quot;\\*&quot;&gt;&#x27;) == [(&quot;html&quot;, &#x27;&lt;a href=&quot;\\*&quot;&gt;&#x27;)]
+
+
+def test_entity_reference_inside_attribute_is_preserved():
+    assert parse(&#x27;&lt;a title=&quot;&amp;amp;&quot;&gt;&#x27;) == [(&quot;html&quot;, &#x27;&lt;a title=&quot;&amp;amp;&quot;&gt;&#x27;)]
+
+
+def test_backslash_cannot_escape_closing_quote_of_attribute():
+    # The value ends at the quote after the backslash, so &quot;d&quot; follows with no whitespace.
+    assert not matches(&#x27;&lt;a b=&quot;c\\&quot;d&quot;&gt;&#x27;)
+
+
+def test_backslash_before_closing_quote_still_closes_the_value():
+    assert matches(&#x27;&lt;a b=&quot;c\\&quot;&gt;&#x27;)
+
+
+# Non-matching angle brackets are escaped text
+
+
+def test_angle_bracket_without_construct_is_escaped_text():
+    assert parse(&quot;a &lt; b&quot;) == [(&quot;text&quot;, &quot;a &lt; b&quot;)]
+
+
+def test_numeric_tag_name_stays_text():
+    assert parse(&quot;&lt;1&gt;&quot;) == [(&quot;text&quot;, &quot;&lt;1&gt;&quot;)]
+
+
+def test_unfinished_tag_stays_text():
+    assert parse(&quot;&lt;a&quot;) == [(&quot;text&quot;, &quot;&lt;a&quot;)]
+
+
+# Through the whole pipeline
+
+
+def test_inline_html_is_passed_through_unescaped():
+    assert markdown_to_html(&quot;a &lt;b&gt;x&lt;/b&gt; c\n&quot;) == &quot;&lt;p&gt;a &lt;b&gt;x&lt;/b&gt; c&lt;/p&gt;\n&quot;
+
+
+def test_inline_html_with_newline_inside_tag_keeps_the_line_ending():
+    assert markdown_to_html(&quot;&lt;a\nb&gt;\n&quot;) == &quot;&lt;p&gt;&lt;a\nb&gt;&lt;/p&gt;\n&quot;
+
+
+def test_escaped_text_around_html_is_still_processed():
+    assert markdown_to_html(&quot;a\\* &lt;b&gt;x&lt;/b&gt;\n&quot;) == &quot;&lt;p&gt;a* &lt;b&gt;x&lt;/b&gt;&lt;/p&gt;\n&quot;
+
+
+def test_non_matching_angle_bracket_renders_as_entity():
+    assert markdown_to_html(&quot;1 &lt;2\n&quot;) == &quot;&lt;p&gt;1 &amp;lt;2&lt;/p&gt;\n&quot;
+
+
+# A line starting with these openers is an HTML block, so the inline case needs a leading word.
+@pytest.mark.parametrize(&quot;text&quot;, [&quot;&lt;!--&quot;, &quot;&lt;?&quot;, &quot;&lt;![CDATA[&quot;])
+def test_unterminated_construct_mid_paragraph_renders_escaped(text):
+    assert markdown_to_html(&quot;a &quot; + text + &quot;\n&quot;) == &quot;&lt;p&gt;a &quot; + text.replace(&quot;&lt;&quot;, &quot;&amp;lt;&quot;) + &quot;&lt;/p&gt;\n&quot;
+</pre></article>
+</main>
+</body>
+</html>

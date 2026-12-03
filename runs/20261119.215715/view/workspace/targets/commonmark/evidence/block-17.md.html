@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>workspace/targets/commonmark/evidence/block-17.md</title>
+<link rel="stylesheet" href="../../../../../assets/kit.css">
+</head>
+<body>
+<main>
+<header class="fileheader"><div class="kind">Run artifact</div><h1>workspace/targets/commonmark/evidence/block-17.md</h1><div class="filenav"><a href="../../../../../index.html">&larr; Report</a><a href="../../../../../workspace/targets/commonmark/evidence/block-17.md">Raw file</a></div></header>
+<article class="doc"><h1>Evidence: Block 17 · Feature (block-17)</h1>
+<ul><li>block type: block</li><li>date: 2026-11-19</li><li>resulting state: closed/verified</li><li>story points (combined assembled cost): 4545</li><li>execution id: 20261119.233711.951Z-57f71074</li></ul>
+<h2>Stories built</h2>
+<ul><li>Terminal verification: the complete supplied conformance suite passes. (verify-001) [story]</li></ul>
+<h2>Acceptance tooling authorization</h2>
+<ul><li>VERIFICATION.md#c5f0ae75-8d4d-51a7-a120-aaacce14b12f: executable=sh; scope=test; authorization=existing Target environment</li></ul>
+<h2>Stacked context</h2>
+<ul><li>stack: python_compact.md (SP 1245)</li><li>compass: COMPASS.md (SP 905)</li><li>implements: VERIFICATION.md (SP 605)</li><li>stack: common_compact.md (SP 1653)</li></ul>
+<h2>Pre-build acceptance observation</h2>
+<ul><li>GREEN (prepassed): c5f0ae75-8d4d-51a7-a120-aaacce14b12f (VERIFICATION.md)</li></ul>
+<p>intent: The completed parser passes the entire supplied conformance suite when run through the supplied scoring script. return code: 0 stdout: 655 passed, 0 failed, 0 errored, 0 skipped</p>
+<h2>Post-build programmatic acceptance</h2>
+<ul><li>PASS: c5f0ae75-8d4d-51a7-a120-aaacce14b12f (VERIFICATION.md)</li></ul>
+<p>intent: The completed parser passes the entire supplied conformance suite when run through the supplied scoring script. target interpreter: /home/barlo/projects/drydock/uat/CommonMark/runs/20261119.215715/build/.drydock-candidates/924c1fd4-fcce-4819-9836-2e375d50876d/1c516e56-630e-4381-89fc-80b7e58f1ff4/application/.venv/bin/python provisioning: not required return code: 0 stdout: 655 passed, 0 failed, 0 errored, 0 skipped</p>
+<h2>Build summary</h2>
+<p>The conformance suite passes: exit 0 and <code>655 passed, 0 failed, 0 errored, 0 skipped</code>. Since this block changes nothing, I&#x27;ll also confirm the project&#x27;s own test gate is still green.RESULT: SUCCESS</p>
+<p>FILES CHANGED:</p>
+<ul><li>(none)</li></ul>
+<p>SUMMARY: This is a verification-only block, so I made no application changes. I ran the checks below in the build directory and they all passed:</p>
+<ul><li><code>sh sources/full_test.sh</code> (the declared scoring entry point, run unfiltered): exit 0, with the runner reporting <code>655 passed, 0 failed, 0 errored, 0 skipped</code>. The script&#x27;s own tally check also passed.</li><li><code>.venv/bin/pytest -q</code> (the project&#x27;s test gate, run as a supporting check): <code>1178 passed</code>, exit 0.</li></ul>
+<p>The <code>commonmark</code> launcher is present and executable at the application root, and the working tree is clean. I did not touch anything under <code>sources/</code>, and I did not run any git-mutating commands.</p>
+<p>BLOCKERS:</p>
+<ul><li>None.</li></ul></article>
+</main>
+</body>
+</html>

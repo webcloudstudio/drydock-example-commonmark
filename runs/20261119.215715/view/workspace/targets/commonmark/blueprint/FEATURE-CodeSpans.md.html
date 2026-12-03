@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>workspace/targets/commonmark/blueprint/FEATURE-CodeSpans.md</title>
+<link rel="stylesheet" href="../../../../../assets/kit.css">
+</head>
+<body>
+<main>
+<header class="fileheader"><div class="kind">Run artifact</div><h1>workspace/targets/commonmark/blueprint/FEATURE-CodeSpans.md</h1><div class="filenav"><a href="../../../../../index.html">&larr; Report</a><a href="../../../../../workspace/targets/commonmark/blueprint/FEATURE-CodeSpans.md">Raw file</a></div></header>
+<article class="doc"><hr>
+<p>drydock_blueprint_id: 597aa91e-7424-4846-bb80-0d2faa2f1ae0 drydock_core_id: 597aa91e-7424-4846-bb80-0d2faa2f1ae0</p>
+<hr>
+<h1>FEATURE: Code Spans</h1>
+<div class="scroll"><table><thead><tr><th>Field</th><th>Value</th></tr></thead><tbody><tr><td>Version</td><td>20261119 V1</td></tr><tr><td>Description</td><td>Inline code spans delimited by equal-length backtick strings, with the spec&#x27;s content normalization.</td></tr></tbody></table></div>
+<h2>Purpose</h2>
+<p>Register a handler for the backtick trigger in the inline scanner so that code spans are recognized per the CommonMark 0.31.2 &quot;Code spans&quot; section.</p>
+<h2>Status</h2>
+<p>Planned. Phase 2.</p>
+<h2>Trigger</h2>
+<p>The inline scanner meets a backtick character.</p>
+<h2>Sequence</h2>
+<ol><li>Read the full backtick string at the current position (a maximal run of backticks).</li><li>Scan forward for the next backtick string of exactly equal length. Longer or shorter strings</li></ol>
+<p>do not close the span.</p>
+<ol><li>If found, the content between them is normalized: line endings become spaces; then if the</li></ol>
+<p>content both begins and ends with a space character and is not entirely spaces, one space is removed from each end. Only the space character counts, not other Unicode whitespace.</p>
+<ol><li>The node renders as <code>&lt;code&gt;</code> with HTML-escaped content. Interior spaces are not collapsed.</li></ol>
+<p>Backslash escapes and entity references are not processed inside the span.</p>
+<ol><li>If no matching closer exists, the whole opening backtick string is emitted as literal text and</li></ol>
+<p>scanning resumes after it.</p>
+<ol><li>Because the scanner is left to right, a code span has the same precedence as autolinks and raw</li></ol>
+<p>HTML: whichever construct starts leftmost wins. Code spans bind more tightly than emphasis and link brackets.</p>
+<h2>Interface</h2>
+<ul><li>Handler registered for the backtick character via <code>register_handler</code>.</li><li>Node kind <code>code</code> with a literal string.</li></ul>
+<h2>Routes</h2>
+<ul><li>None.</li></ul>
+<h2>Reads</h2>
+<ul><li>Subject text of the current leaf block.</li></ul>
+<h2>Writes</h2>
+<ul><li>A <code>code</code> inline node.</li></ul>
+<h2>Programmatic Acceptance</h2>
+<p>=== AC cs-ex330 ===<br>Intent: A simple code span renders as code (spec example 330).<br>Suite: scoped<br>Probe: --dump-tests<br>Probe Count: json<br>Cite: sources/spec.txt:5908-5912</p>
+<p>import subprocess import sys</p>
+<p>result = subprocess.run( [sys.executable, &quot;sources/spec_tests.py&quot;, &quot;--program&quot;, &quot;./commonmark&quot;, &quot;--spec&quot;, &quot;sources/spec.txt&quot;, &quot;--pattern&quot;, &quot;Code spans&quot;, &quot;--number&quot;, &quot;330&quot;], capture_output=True, text=True, ) print(result.stdout) print(result.stderr, file=sys.stderr) assert result.returncode == 0 === END AC cs-ex330 ===</p>
+<p>=== AC cs-ex331 ===<br>Intent: Double-backtick delimiters allow a literal backtick, and one space is stripped from each side (spec example 331).<br>Suite: scoped<br>Probe: --dump-tests<br>Probe Count: json<br>Cite: sources/spec.txt:5919-5923</p>
+<p>import subprocess import sys</p>
+<p>result = subprocess.run( [sys.executable, &quot;sources/spec_tests.py&quot;, &quot;--program&quot;, &quot;./commonmark&quot;, &quot;--spec&quot;, &quot;sources/spec.txt&quot;, &quot;--pattern&quot;, &quot;Code spans&quot;, &quot;--number&quot;, &quot;331&quot;], capture_output=True, text=True, ) print(result.stdout) print(result.stderr, file=sys.stderr) assert result.returncode == 0 === END AC cs-ex331 ===</p>
+<p>=== AC cs-ex332 ===<br>Intent: Stripping the surrounding spaces lets a span contain only backticks (spec example 332).<br>Suite: scoped<br>Probe: --dump-tests<br>Probe Count: json<br>Cite: sources/spec.txt:5929-5933</p>
+<p>import subprocess import sys</p>
+<p>result = subprocess.run( [sys.executable, &quot;sources/spec_tests.py&quot;, &quot;--program&quot;, &quot;./commonmark&quot;, &quot;--spec&quot;, &quot;sources/spec.txt&quot;, &quot;--pattern&quot;, &quot;Code spans&quot;, &quot;--number&quot;, &quot;332&quot;], capture_output=True, text=True, ) print(result.stdout) print(result.stderr, file=sys.stderr) assert result.returncode == 0 === END AC cs-ex332 ===</p>
+<p>=== AC cs-ex333 ===<br>Intent: Only one space is stripped from each side of a code span (spec example 333).<br>Suite: scoped<br>Probe: --dump-tests<br>Probe Count: json<br>Cite: sources/spec.txt:5937-5941</p>
+<p>import subprocess import sys</p>
+<p>result = subprocess.run( [sys.executable, &quot;sources/spec_tests.py&quot;, &quot;--program&quot;, &quot;./commonmark&quot;, &quot;--spec&quot;, &quot;sources/spec.txt&quot;, &quot;--pattern&quot;, &quot;Code spans&quot;, &quot;--number&quot;, &quot;333&quot;], capture_output=True, text=True, ) print(result.stdout) print(result.stderr, file=sys.stderr) assert result.returncode == 0 === END AC cs-ex333 ===</p>
+<p>=== AC cs-ex334 ===<br>Intent: Stripping only happens when a space is on both sides (spec example 334).<br>Suite: scoped<br>Probe: --dump-tests<br>Probe Count: json<br>Cite: sources/spec.txt:5946-5950</p>
+<p>import subprocess import sys</p>
+<p>result = subprocess.run( [sys.executable, &quot;sources/spec_tests.py&quot;, &quot;--program&quot;, &quot;./commonmark&quot;, &quot;--spec&quot;, &quot;sources/spec.txt&quot;, &quot;--pattern&quot;, &quot;Code spans&quot;, &quot;--number&quot;, &quot;334&quot;], capture_output=True, text=True, ) print(result.stdout) print(result.stderr, file=sys.stderr) assert result.returncode == 0 === END AC cs-ex334 ===</p>
+<p>=== AC cs-ex335 ===<br>Intent: Only the space character is stripped, not other Unicode whitespace (spec example 335).<br>Suite: scoped<br>Probe: --dump-tests<br>Probe Count: json<br>Cite: sources/spec.txt:5955-5959</p>
+<p>import subprocess import sys</p>
+<p>result = subprocess.run( [sys.executable, &quot;sources/spec_tests.py&quot;, &quot;--program&quot;, &quot;./commonmark&quot;, &quot;--spec&quot;, &quot;sources/spec.txt&quot;, &quot;--pattern&quot;, &quot;Code spans&quot;, &quot;--number&quot;, &quot;335&quot;], capture_output=True, text=True, ) print(result.stdout) print(result.stderr, file=sys.stderr) assert result.returncode == 0 === END AC cs-ex335 ===</p>
+<p>=== AC cs-ex336 ===<br>Intent: A code span made entirely of spaces is not stripped (spec example 336).<br>Suite: scoped<br>Probe: --dump-tests<br>Probe Count: json<br>Cite: sources/spec.txt:5963-5969</p>
+<p>import subprocess import sys</p>
+<p>result = subprocess.run( [sys.executable, &quot;sources/spec_tests.py&quot;, &quot;--program&quot;, &quot;./commonmark&quot;, &quot;--spec&quot;, &quot;sources/spec.txt&quot;, &quot;--pattern&quot;, &quot;Code spans&quot;, &quot;--number&quot;, &quot;336&quot;], capture_output=True, text=True, ) print(result.stdout) print(result.stderr, file=sys.stderr) assert result.returncode == 0 === END AC cs-ex336 ===</p>
+<p>=== AC cs-ex337 ===<br>Intent: Line endings inside a code span are treated as spaces (spec example 337).<br>Suite: scoped<br>Probe: --dump-tests<br>Probe Count: json<br>Cite: sources/spec.txt:5974-5982</p>
+<p>import subprocess import sys</p>
+<p>result = subprocess.run( [sys.executable, &quot;sources/spec_tests.py&quot;, &quot;--program&quot;, &quot;./commonmark&quot;, &quot;--spec&quot;, &quot;sources/spec.txt&quot;, &quot;--pattern&quot;, &quot;Code spans&quot;, &quot;--number&quot;, &quot;337&quot;], capture_output=True, text=True, ) print(result.stdout) print(result.stderr, file=sys.stderr) assert result.returncode == 0 === END AC cs-ex337 ===</p>
+<p>=== AC cs-ex338 ===<br>Intent: A trailing space before the closing line is kept when only one side has a space (spec example 338).<br>Suite: scoped<br>Probe: --dump-tests<br>Probe Count: json<br>Cite: sources/spec.txt:5984-5990</p>
+<p>import subprocess import sys</p>
+<p>result = subprocess.run( [sys.executable, &quot;sources/spec_tests.py&quot;, &quot;--program&quot;, &quot;./commonmark&quot;, &quot;--spec&quot;, &quot;sources/spec.txt&quot;, &quot;--pattern&quot;, &quot;Code spans&quot;, &quot;--number&quot;, &quot;338&quot;], capture_output=True, text=True, ) print(result.stdout) print(result.stderr, file=sys.stderr) assert result.returncode == 0 === END AC cs-ex338 ===</p>
+<p>=== AC cs-ex339 ===<br>Intent: Interior spaces in a code span are not collapsed (spec example 339).<br>Suite: scoped<br>Probe: --dump-tests<br>Probe Count: json<br>Cite: sources/spec.txt:5995-6000</p>
+<p>import subprocess import sys</p>
+<p>result = subprocess.run( [sys.executable, &quot;sources/spec_tests.py&quot;, &quot;--program&quot;, &quot;./commonmark&quot;, &quot;--spec&quot;, &quot;sources/spec.txt&quot;, &quot;--pattern&quot;, &quot;Code spans&quot;, &quot;--number&quot;, &quot;339&quot;], capture_output=True, text=True, ) print(result.stdout) print(result.stderr, file=sys.stderr) assert result.returncode == 0 === END AC cs-ex339 ===</p>
+<p>=== AC cs-ex340 ===<br>Intent: Backslashes are literal inside a code span, so a backslash before a backtick does not escape it (spec example 340).<br>Suite: scoped<br>Probe: --dump-tests<br>Probe Count: json<br>Cite: sources/spec.txt:6012-6016</p>
+<p>import subprocess import sys</p>
+<p>result = subprocess.run( [sys.executable, &quot;sources/spec_tests.py&quot;, &quot;--program&quot;, &quot;./commonmark&quot;, &quot;--spec&quot;, &quot;sources/spec.txt&quot;, &quot;--pattern&quot;, &quot;Code spans&quot;, &quot;--number&quot;, &quot;340&quot;], capture_output=True, text=True, ) print(result.stdout) print(result.stderr, file=sys.stderr) assert result.returncode == 0 === END AC cs-ex340 ===</p>
+<p>=== AC cs-ex341 ===<br>Intent: A longer delimiter lets the content contain a shorter backtick string (spec example 341).<br>Suite: scoped<br>Probe: --dump-tests<br>Probe Count: json<br>Cite: sources/spec.txt:6023-6027</p>
+<p>import subprocess import sys</p>
+<p>result = subprocess.run( [sys.executable, &quot;sources/spec_tests.py&quot;, &quot;--program&quot;, &quot;./commonmark&quot;, &quot;--spec&quot;, &quot;sources/spec.txt&quot;, &quot;--pattern&quot;, &quot;Code spans&quot;, &quot;--number&quot;, &quot;341&quot;], capture_output=True, text=True, ) print(result.stdout) print(result.stderr, file=sys.stderr) assert result.returncode == 0 === END AC cs-ex341 ===</p>
+<p>=== AC cs-ex342 ===<br>Intent: A single-backtick span may contain a double-backtick string (spec example 342).<br>Suite: scoped<br>Probe: --dump-tests<br>Probe Count: json<br>Cite: sources/spec.txt:6029-6033</p>
+<p>import subprocess import sys</p>
+<p>result = subprocess.run( [sys.executable, &quot;sources/spec_tests.py&quot;, &quot;--program&quot;, &quot;./commonmark&quot;, &quot;--spec&quot;, &quot;sources/spec.txt&quot;, &quot;--pattern&quot;, &quot;Code spans&quot;, &quot;--number&quot;, &quot;342&quot;], capture_output=True, text=True, ) print(result.stdout) print(result.stderr, file=sys.stderr) assert result.returncode == 0 === END AC cs-ex342 ===</p>
+<p>=== AC cs-ex343 ===<br>Intent: Code span backticks take precedence over an emphasis marker inside the span (spec example 343).<br>Suite: scoped<br>Probe: --dump-tests<br>Probe Count: json<br>Cite: sources/spec.txt:6041-6045</p>
+<p>import subprocess import sys</p>
+<p>result = subprocess.run( [sys.executable, &quot;sources/spec_tests.py&quot;, &quot;--program&quot;, &quot;./commonmark&quot;, &quot;--spec&quot;, &quot;sources/spec.txt&quot;, &quot;--pattern&quot;, &quot;Code spans&quot;, &quot;--number&quot;, &quot;343&quot;], capture_output=True, text=True, ) print(result.stdout) print(result.stderr, file=sys.stderr) assert result.returncode == 0 === END AC cs-ex343 ===</p>
+<p>=== AC cs-ex344 ===<br>Intent: A code span swallows what would otherwise be link text brackets and destination (spec example 344).<br>Suite: scoped<br>Probe: --dump-tests<br>Probe Count: json<br>Cite: sources/spec.txt:6050-6054</p>
+<p>import subprocess import sys</p>
+<p>result = subprocess.run( [sys.executable, &quot;sources/spec_tests.py&quot;, &quot;--program&quot;, &quot;./commonmark&quot;, &quot;--spec&quot;, &quot;sources/spec.txt&quot;, &quot;--pattern&quot;, &quot;Code spans&quot;, &quot;--number&quot;, &quot;344&quot;], capture_output=True, text=True, ) print(result.stdout) print(result.stderr, file=sys.stderr) assert result.returncode == 0 === END AC cs-ex344 ===</p>
+<p>=== AC cs-ex349 ===<br>Intent: An opening backtick string with no equal-length closer is literal text (spec example 349).<br>Suite: scoped<br>Probe: --dump-tests<br>Probe Count: json<br>Cite: sources/spec.txt:6097-6101</p>
+<p>import subprocess import sys</p>
+<p>result = subprocess.run( [sys.executable, &quot;sources/spec_tests.py&quot;, &quot;--program&quot;, &quot;./commonmark&quot;, &quot;--spec&quot;, &quot;sources/spec.txt&quot;, &quot;--pattern&quot;, &quot;Code spans&quot;, &quot;--number&quot;, &quot;349&quot;], capture_output=True, text=True, ) print(result.stdout) print(result.stderr, file=sys.stderr) assert result.returncode == 0 === END AC cs-ex349 ===</p>
+<p>=== AC cs-ex350 ===<br>Intent: A lone backtick with no closer stays literal (spec example 350).<br>Suite: scoped<br>Probe: --dump-tests<br>Probe Count: json<br>Cite: sources/spec.txt:6104-6108</p>
+<p>import subprocess import sys</p>
+<p>result = subprocess.run( [sys.executable, &quot;sources/spec_tests.py&quot;, &quot;--program&quot;, &quot;./commonmark&quot;, &quot;--spec&quot;, &quot;sources/spec.txt&quot;, &quot;--pattern&quot;, &quot;Code spans&quot;, &quot;--number&quot;, &quot;350&quot;], capture_output=True, text=True, ) print(result.stdout) print(result.stderr, file=sys.stderr) assert result.returncode == 0 === END AC cs-ex350 ===</p>
+<p>=== AC cs-ex351 ===<br>Intent: Opening and closing backtick strings must be equal in length, so a single backtick stays literal before a double-backtick span (spec example 351).<br>Suite: scoped<br>Probe: --dump-tests<br>Probe Count: json<br>Cite: sources/spec.txt:6113-6117</p>
+<p>import subprocess import sys</p>
+<p>result = subprocess.run( [sys.executable, &quot;sources/spec_tests.py&quot;, &quot;--program&quot;, &quot;./commonmark&quot;, &quot;--spec&quot;, &quot;sources/spec.txt&quot;, &quot;--pattern&quot;, &quot;Code spans&quot;, &quot;--number&quot;, &quot;351&quot;], capture_output=True, text=True, ) print(result.stdout) print(result.stderr, file=sys.stderr) assert result.returncode == 0 === END AC cs-ex351 ===</p>
+<h2>User Acceptance</h2>
+<ul><li>None.</li></ul>
+<h2>Guardrails</h2>
+<ul><li>Never use a public Markdown implementation.</li><li>Backslash escapes and entity references are never processed inside a code span.</li><li>Do not special-case spec examples or edit the supplied runner assets under <code>sources/</code>.</li><li>Do not require raw HTML or autolink capabilities in this story; cross-feature examples 345 to 348 are gated by the later integration story.</li></ul></article>
+</main>
+</body>
+</html>

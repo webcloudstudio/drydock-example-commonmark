@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>workspace/targets/commonmark/blueprint/FEATURE-HardBreaks.md</title>
+<link rel="stylesheet" href="../../../../../assets/kit.css">
+</head>
+<body>
+<main>
+<header class="fileheader"><div class="kind">Run artifact</div><h1>workspace/targets/commonmark/blueprint/FEATURE-HardBreaks.md</h1><div class="filenav"><a href="../../../../../index.html">&larr; Report</a><a href="../../../../../workspace/targets/commonmark/blueprint/FEATURE-HardBreaks.md">Raw file</a></div></header>
+<article class="doc"><hr>
+<p>drydock_blueprint_id: 4e498a20-c161-45ef-9022-a3c164d49e2a drydock_core_id: 4e498a20-c161-45ef-9022-a3c164d49e2a</p>
+<hr>
+<h1>FEATURE: Hard Line Breaks</h1>
+<div class="scroll"><table><thead><tr><th>Field</th><th>Value</th></tr></thead><tbody><tr><td>Version</td><td>20261119 V1</td></tr><tr><td>Description</td><td>Hard line breaks from two trailing spaces or a trailing backslash inside inline content.</td></tr><tr><td>Phase</td><td>2</td></tr></tbody></table></div>
+<h2>Purpose</h2>
+<p>Renders hard line breaks as <code>&lt;br /&gt;</code> followed by a newline, so <code>./commonmark</code> distinguishes hard from soft line breaks. Delivers <code>inline.hard_break</code>.</p>
+<h2>Behavior</h2>
+<ul><li>A line ending preceded by two or more spaces, or by a backslash, within inline content becomes <code>&lt;br /&gt;</code> followed by a newline; spaces at the start of the next line are dropped.</li><li>Not applied inside code spans (the line ending becomes a space) or inside raw HTML tags (the text is kept verbatim).</li><li>Not applied at the end of a paragraph or heading: trailing spaces are stripped and a final backslash stays literal.</li><li>A single trailing space is a soft break; the soft-break path from the inline framework is unchanged.</li><li>Works inside emphasis and links.</li></ul>
+<h2>Interfaces</h2>
+<ul><li><code>inline.hard_break</code>: node production in the inline parser&#x27;s line-ending handler.</li></ul>
+<h2>Programmatic Acceptance</h2>
+<p>Examples 641 and 642 place the break inside emphasis and are run by the inline integration story, since emphasis is not a declared dependency of this story.</p>
+<p>=== AC inl011-ex636 ===<br>Intent: Two trailing spaces before a line ending produce a hard break.<br>Suite: scoped<br>Cite: sources/spec.txt:9251-9257<br>Probe: --dump-tests<br>Probe Count: json</p>
+<p>import os import subprocess import sys</p>
+<p>result = subprocess.run( [sys.executable, &quot;sources/spec_tests.py&quot;, &quot;--program&quot;, os.path.abspath(&quot;commonmark&quot;), &quot;--spec&quot;, &quot;sources/spec.txt&quot;, &quot;--pattern&quot;, &quot;^Hard line breaks$&quot;, &quot;--number&quot;, &quot;636&quot;], capture_output=True, text=True, ) print(result.stdout) print(result.stderr, file=sys.stderr) assert result.returncode == 0 === END AC inl011-ex636 ===</p>
+<p>=== AC inl011-ex637 ===<br>Intent: A trailing backslash before a line ending produces a hard break.<br>Suite: scoped<br>Cite: sources/spec.txt:9263-9269<br>Probe: --dump-tests<br>Probe Count: json</p>
+<p>import os import subprocess import sys</p>
+<p>result = subprocess.run( [sys.executable, &quot;sources/spec_tests.py&quot;, &quot;--program&quot;, os.path.abspath(&quot;commonmark&quot;), &quot;--spec&quot;, &quot;sources/spec.txt&quot;, &quot;--pattern&quot;, &quot;^Hard line breaks$&quot;, &quot;--number&quot;, &quot;637&quot;], capture_output=True, text=True, ) print(result.stdout) print(result.stderr, file=sys.stderr) assert result.returncode == 0 === END AC inl011-ex637 ===</p>
+<p>=== AC inl011-ex638 ===<br>Intent: More than two trailing spaces still produce a single hard break.<br>Suite: scoped<br>Cite: sources/spec.txt:9274-9280<br>Probe: --dump-tests<br>Probe Count: json</p>
+<p>import os import subprocess import sys</p>
+<p>result = subprocess.run( [sys.executable, &quot;sources/spec_tests.py&quot;, &quot;--program&quot;, os.path.abspath(&quot;commonmark&quot;), &quot;--spec&quot;, &quot;sources/spec.txt&quot;, &quot;--pattern&quot;, &quot;^Hard line breaks$&quot;, &quot;--number&quot;, &quot;638&quot;], capture_output=True, text=True, ) print(result.stdout) print(result.stderr, file=sys.stderr) assert result.returncode == 0 === END AC inl011-ex638 ===</p>
+<p>=== AC inl011-ex639 ===<br>Intent: Leading spaces on the line after a space-style hard break are dropped.<br>Suite: scoped<br>Cite: sources/spec.txt:9285-9291<br>Probe: --dump-tests<br>Probe Count: json</p>
+<p>import os import subprocess import sys</p>
+<p>result = subprocess.run( [sys.executable, &quot;sources/spec_tests.py&quot;, &quot;--program&quot;, os.path.abspath(&quot;commonmark&quot;), &quot;--spec&quot;, &quot;sources/spec.txt&quot;, &quot;--pattern&quot;, &quot;^Hard line breaks$&quot;, &quot;--number&quot;, &quot;639&quot;], capture_output=True, text=True, ) print(result.stdout) print(result.stderr, file=sys.stderr) assert result.returncode == 0 === END AC inl011-ex639 ===</p>
+<p>=== AC inl011-ex640 ===<br>Intent: Leading spaces on the line after a backslash-style hard break are dropped.<br>Suite: scoped<br>Cite: sources/spec.txt:9294-9300<br>Probe: --dump-tests<br>Probe Count: json</p>
+<p>import os import subprocess import sys</p>
+<p>result = subprocess.run( [sys.executable, &quot;sources/spec_tests.py&quot;, &quot;--program&quot;, os.path.abspath(&quot;commonmark&quot;), &quot;--spec&quot;, &quot;sources/spec.txt&quot;, &quot;--pattern&quot;, &quot;^Hard line breaks$&quot;, &quot;--number&quot;, &quot;640&quot;], capture_output=True, text=True, ) print(result.stdout) print(result.stderr, file=sys.stderr) assert result.returncode == 0 === END AC inl011-ex640 ===</p>
+<p>=== AC inl011-ex643 ===<br>Intent: A line ending with trailing spaces inside a code span is treated as a space, not a hard break.<br>Suite: scoped<br>Cite: sources/spec.txt:9326-9331<br>Probe: --dump-tests<br>Probe Count: json</p>
+<p>import os import subprocess import sys</p>
+<p>result = subprocess.run( [sys.executable, &quot;sources/spec_tests.py&quot;, &quot;--program&quot;, os.path.abspath(&quot;commonmark&quot;), &quot;--spec&quot;, &quot;sources/spec.txt&quot;, &quot;--pattern&quot;, &quot;^Hard line breaks$&quot;, &quot;--number&quot;, &quot;643&quot;], capture_output=True, text=True, ) print(result.stdout) print(result.stderr, file=sys.stderr) assert result.returncode == 0 === END AC inl011-ex643 ===</p>
+<p>=== AC inl011-ex644 ===<br>Intent: A trailing backslash inside a code span stays literal and does not break the line.<br>Suite: scoped<br>Cite: sources/spec.txt:9334-9339<br>Probe: --dump-tests<br>Probe Count: json</p>
+<p>import os import subprocess import sys</p>
+<p>result = subprocess.run( [sys.executable, &quot;sources/spec_tests.py&quot;, &quot;--program&quot;, os.path.abspath(&quot;commonmark&quot;), &quot;--spec&quot;, &quot;sources/spec.txt&quot;, &quot;--pattern&quot;, &quot;^Hard line breaks$&quot;, &quot;--number&quot;, &quot;644&quot;], capture_output=True, text=True, ) print(result.stdout) print(result.stderr, file=sys.stderr) assert result.returncode == 0 === END AC inl011-ex644 ===</p>
+<p>=== AC inl011-ex645 ===<br>Intent: Trailing spaces inside a raw HTML tag spanning two lines do not create a hard break.<br>Suite: scoped<br>Cite: sources/spec.txt:9344-9350<br>Probe: --dump-tests<br>Probe Count: json</p>
+<p>import os import subprocess import sys</p>
+<p>result = subprocess.run( [sys.executable, &quot;sources/spec_tests.py&quot;, &quot;--program&quot;, os.path.abspath(&quot;commonmark&quot;), &quot;--spec&quot;, &quot;sources/spec.txt&quot;, &quot;--pattern&quot;, &quot;^Hard line breaks$&quot;, &quot;--number&quot;, &quot;645&quot;], capture_output=True, text=True, ) print(result.stdout) print(result.stderr, file=sys.stderr) assert result.returncode == 0 === END AC inl011-ex645 ===</p>
+<p>=== AC inl011-ex646 ===<br>Intent: A backslash inside a raw HTML tag spanning two lines is kept verbatim and does not create a hard break.<br>Suite: scoped<br>Cite: sources/spec.txt:9353-9359<br>Probe: --dump-tests<br>Probe Count: json</p>
+<p>import os import subprocess import sys</p>
+<p>result = subprocess.run( [sys.executable, &quot;sources/spec_tests.py&quot;, &quot;--program&quot;, os.path.abspath(&quot;commonmark&quot;), &quot;--spec&quot;, &quot;sources/spec.txt&quot;, &quot;--pattern&quot;, &quot;^Hard line breaks$&quot;, &quot;--number&quot;, &quot;646&quot;], capture_output=True, text=True, ) print(result.stdout) print(result.stderr, file=sys.stderr) assert result.returncode == 0 === END AC inl011-ex646 ===</p>
+<p>=== AC inl011-ex647 ===<br>Intent: A backslash at the very end of a paragraph stays a literal backslash.<br>Suite: scoped<br>Cite: sources/spec.txt:9366-9370<br>Probe: --dump-tests<br>Probe Count: json</p>
+<p>import os import subprocess import sys</p>
+<p>result = subprocess.run( [sys.executable, &quot;sources/spec_tests.py&quot;, &quot;--program&quot;, os.path.abspath(&quot;commonmark&quot;), &quot;--spec&quot;, &quot;sources/spec.txt&quot;, &quot;--pattern&quot;, &quot;^Hard line breaks$&quot;, &quot;--number&quot;, &quot;647&quot;], capture_output=True, text=True, ) print(result.stdout) print(result.stderr, file=sys.stderr) assert result.returncode == 0 === END AC inl011-ex647 ===</p>
+<p>=== AC inl011-ex648 ===<br>Intent: Trailing spaces at the very end of a paragraph are stripped without producing a break.<br>Suite: scoped<br>Cite: sources/spec.txt:9373-9377<br>Probe: --dump-tests<br>Probe Count: json</p>
+<p>import os import subprocess import sys</p>
+<p>result = subprocess.run( [sys.executable, &quot;sources/spec_tests.py&quot;, &quot;--program&quot;, os.path.abspath(&quot;commonmark&quot;), &quot;--spec&quot;, &quot;sources/spec.txt&quot;, &quot;--pattern&quot;, &quot;^Hard line breaks$&quot;, &quot;--number&quot;, &quot;648&quot;], capture_output=True, text=True, ) print(result.stdout) print(result.stderr, file=sys.stderr) assert result.returncode == 0 === END AC inl011-ex648 ===</p>
+<p>=== AC inl011-ex649 ===<br>Intent: A backslash at the end of an ATX heading stays literal.<br>Suite: scoped<br>Cite: sources/spec.txt:9380-9384<br>Probe: --dump-tests<br>Probe Count: json</p>
+<p>import os import subprocess import sys</p>
+<p>result = subprocess.run( [sys.executable, &quot;sources/spec_tests.py&quot;, &quot;--program&quot;, os.path.abspath(&quot;commonmark&quot;), &quot;--spec&quot;, &quot;sources/spec.txt&quot;, &quot;--pattern&quot;, &quot;^Hard line breaks$&quot;, &quot;--number&quot;, &quot;649&quot;], capture_output=True, text=True, ) print(result.stdout) print(result.stderr, file=sys.stderr) assert result.returncode == 0 === END AC inl011-ex649 ===</p>
+<p>=== AC inl011-ex650 ===<br>Intent: Trailing spaces at the end of an ATX heading are stripped without producing a break.<br>Suite: scoped<br>Cite: sources/spec.txt:9387-9391<br>Probe: --dump-tests<br>Probe Count: json</p>
+<p>import os import subprocess import sys</p>
+<p>result = subprocess.run( [sys.executable, &quot;sources/spec_tests.py&quot;, &quot;--program&quot;, os.path.abspath(&quot;commonmark&quot;), &quot;--spec&quot;, &quot;sources/spec.txt&quot;, &quot;--pattern&quot;, &quot;^Hard line breaks$&quot;, &quot;--number&quot;, &quot;650&quot;], capture_output=True, text=True, ) print(result.stdout) print(result.stderr, file=sys.stderr) assert result.returncode == 0 === END AC inl011-ex650 ===</p>
+<h2>User Acceptance</h2>
+<ul><li>None.</li></ul>
+<h2>Guardrails</h2>
+<ul><li>No hard break at the end of a block; never inside code spans or raw HTML.</li><li>Never edit the supplied read-only sources; never special-case spec examples; use no public Markdown implementation.</li></ul></article>
+</main>
+</body>
+</html>

@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>evidence/commands/06-after-plan-build-status.stdout.log</title>
+<link rel="stylesheet" href="../../../assets/kit.css">
+</head>
+<body>
+<main>
+<header class="fileheader"><div class="kind">Run artifact</div><h1>evidence/commands/06-after-plan-build-status.stdout.log</h1><div class="filenav"><a href="../../../index.html">&larr; Report</a><a href="../../../evidence/commands/06-after-plan-build-status.stdout.log">Raw file</a></div></header>
+<article class="doc"><pre>Drydock 0.9.0  Copyright (c) 2026 Web Cloud Studio. All rights reserved.
+Next: drydock build commonmark
+
+Blueprint: commonmark
+Target: /home/barlo/projects/drydock/uat/CommonMark/runs/20261119.215715/workspace/targets/commonmark
+Rows: &lt;state&gt; &lt;type&gt;  &lt;Name&gt;  [&lt;id&gt;]   — pass [&lt;id&gt;] to --step
+
+Block: Build Block 1 · Foundational  [block-1]   — 0/1 stories complete
+  [pending] story  Scaffold the Python project, environment, launcher layout and the commonmark_core package skeleton with its module contracts.  [foundation]  &lt;- next
+
+Block: Build Block 2 · Service  [block-2]   — 0/1 stories complete
+  [pending] story  Provide the executable `commonmark` that reads UTF-8 Markdown on stdin and writes HTML on stdout, with input normalization and a README.  [cli-001]
+
+Block: Build Block 3 · Service  [block-3]   — 0/3 stories complete
+  [pending] story  Block parser core: paragraphs, blank lines, and the HTML paragraph rendering path.  [leaf-paragraphs]
+  [pending] story  Backslash escapes.  [inl-002]
+  [pending] story  Entity and numeric character references with the full HTML5 entity set.  [inl-003]
+
+Block: Build Block 4 · Service  [block-4]   — 0/6 stories complete
+  [pending] story  Thematic breaks.  [leaf-thematic]
+  [pending] story  Indented code blocks.  [leaf-indented-code]
+  [pending] story  Link reference definitions and the reference map, with shared label/destination/title parsing.  [leaf-linkref]
+  [pending] story  ATX headings.  [leaf-atx]
+  [pending] story  Fenced code blocks.  [leaf-fenced]
+  [pending] story  HTML blocks, all seven start/end condition kinds.  [leaf-html-blocks]
+
+Block: Build Block 5 · Service  [block-5]   — 0/1 stories complete
+  [pending] story  Block quotes with lazy continuation.  [cont-blockquote]
+
+Block: Build Block 6 · Service  [block-6]   — 0/1 stories complete
+  [pending] story  List items: indentation rules, blank-line starts, lazy continuation.  [cont-list-items]
+
+Block: Build Block 7 · Service  [block-7]   — 0/2 stories complete
+  [pending] story  Lists, list types, start numbers, and tight/loose rendering.  [cont-lists]
+  [pending] story  Setext headings.  [leaf-setext]
+
+Block: Build Block 8 · Service  [block-8]   — 0/1 stories complete
+  [pending] story  Tab handling in block structure.  [cont-tabs]
+
+Block: Build Block 9 · Service  [block-9]   — 0/1 stories complete
+  [pending] story  Inline parser framework: text, soft line breaks, and block-over-inline precedence.  [inl-001]
+
+Block: Build Block 10 · Service  [block-10]   — 0/3 stories complete
+  [pending] story  Code spans.  [inl-004]
+  [pending] story  Autolinks.  [inl-009]
+  [pending] story  Raw inline HTML.  [inl-010]
+
+Block: Build Block 11 · Service  [block-11]   — 0/2 stories complete
+  [pending] story  Emphasis and strong emphasis using the delimiter-run algorithm.  [inl-005]
+  [pending] story  Hard line breaks.  [inl-011]
+
+Block: Build Block 12 · Service  [block-12]   — 0/1 stories complete
+  [pending] story  Inline links with destination and title parsing, and the look-for-link procedure.  [inl-006]
+
+Block: Build Block 13 · Service  [block-13]   — 0/1 stories complete
+  [pending] story  Reference links: full, collapsed, shortcut.  [inl-007]
+
+Block: Build Block 14 · Service  [block-14]   — 0/1 stories complete
+  [pending] story  Images.  [inl-008]
+
+Block: Build Block 15 · Feature  [block-15]   — 0/1 stories complete
+  [pending] story  Gate the complete block-level sections of the corpus once inline parsing is available.  [integration-block-sections]
+
+Block: Build Block 16 · Feature  [block-16]   — 0/1 stories complete
+  [pending] story  Gate the complete inline-level sections of the corpus.  [integration-inline-sections]
+
+Block: Build Block 17 · Feature  [block-17]   — 0/1 stories complete
+  [pending] story  Terminal verification: the complete supplied conformance suite passes.  [verify-001]
+
+Steps: 28 total — 0 done, 0 built (await verify), 0 in review, 28 pending, 0 blocked by questions, 0 failed (0% complete)
+Buildable now: block-1
+</pre></article>
+</main>
+</body>
+</html>

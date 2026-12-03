@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>build/commonmark/tests/test_block_quotes.py</title>
+<link rel="stylesheet" href="../../../../assets/kit.css">
+</head>
+<body>
+<main>
+<header class="fileheader"><div class="kind">Run artifact</div><h1>build/commonmark/tests/test_block_quotes.py</h1><div class="filenav"><a href="../../../../index.html">&larr; Report</a><a href="../../../../build/commonmark/tests/test_block_quotes.py">Raw file</a></div></header>
+<article class="doc"><pre>&quot;&quot;&quot;Block quotes: markers, lazy continuation, blank-line separation, nesting and rendering.
+
+Each test acts on ``markdown_to_html`` or ``parse_blocks``, then reads the result back: the HTML
+string or the block tree (child types, parent links, open flags, ``raw_text``).
+&quot;&quot;&quot;
+
+import pytest
+
+from commonmark_core import markdown_to_html
+from commonmark_core.blocks import Document, parse_blocks
+
+
+def quote_children(lines):
+    &quot;&quot;&quot;Return the children of the single top-level block quote.&quot;&quot;&quot;
+    children = parse_blocks(lines).children
+    assert [child.type for child in children] == [&quot;block_quote&quot;]
+    return children[0].children
+
+
+@pytest.mark.parametrize(
+    (&quot;markdown&quot;, &quot;expected&quot;),
+    [
+        (&quot;&gt; foo\n&quot;, &quot;&lt;blockquote&gt;\n&lt;p&gt;foo&lt;/p&gt;\n&lt;/blockquote&gt;\n&quot;),
+        (&quot;&gt;\n&quot;, &quot;&lt;blockquote&gt;\n&lt;/blockquote&gt;\n&quot;),
+        (&quot;&gt;\n&gt;\n&quot;, &quot;&lt;blockquote&gt;\n&lt;/blockquote&gt;\n&quot;),
+        (&quot;&gt; # Foo\n&quot;, &quot;&lt;blockquote&gt;\n&lt;h1&gt;Foo&lt;/h1&gt;\n&lt;/blockquote&gt;\n&quot;),
+        (&quot;&gt;foo\n&quot;, &quot;&lt;blockquote&gt;\n&lt;p&gt;foo&lt;/p&gt;\n&lt;/blockquote&gt;\n&quot;),
+        (&quot;   &gt; foo\n&quot;, &quot;&lt;blockquote&gt;\n&lt;p&gt;foo&lt;/p&gt;\n&lt;/blockquote&gt;\n&quot;),
+        (&quot;&gt;\tfoo\n&quot;, &quot;&lt;blockquote&gt;\n&lt;p&gt;foo&lt;/p&gt;\n&lt;/blockquote&gt;\n&quot;),
+        (&quot;&gt;     code\n&quot;, &quot;&lt;blockquote&gt;\n&lt;pre&gt;&lt;code&gt;code\n&lt;/code&gt;&lt;/pre&gt;\n&lt;/blockquote&gt;\n&quot;),
+    ],
+)
+def test_marker_forms_render_a_quote(markdown, expected):
+    assert markdown_to_html(markdown) == expected
+
+
+@pytest.mark.parametrize(&quot;markdown&quot;, [&quot;    &gt; foo\n&quot;, &quot;\t&gt; foo\n&quot;])
+def test_marker_indented_four_columns_is_code_not_quote(markdown):
+    assert markdown_to_html(markdown) == &quot;&lt;pre&gt;&lt;code&gt;&amp;gt; foo\n&lt;/code&gt;&lt;/pre&gt;\n&quot;
+
+
+def test_consecutive_marked_lines_form_one_quote():
+    assert quote_children([&quot;&gt; aaa&quot;, &quot;&gt; bbb&quot;])[0].raw_text == &quot;aaa\nbbb&quot;
+    assert len(quote_children([&quot;&gt; aaa&quot;, &quot;&gt; bbb&quot;])) == 1
+
+
+def test_bare_marker_line_separates_paragraphs_inside_one_quote():
+    assert markdown_to_html(&quot;&gt; aaa\n&gt;\n&gt; bbb\n&quot;) == (
+        &quot;&lt;blockquote&gt;\n&lt;p&gt;aaa&lt;/p&gt;\n&lt;p&gt;bbb&lt;/p&gt;\n&lt;/blockquote&gt;\n&quot;
+    )
+
+
+def test_blank_line_separates_two_quotes():
+    assert markdown_to_html(&quot;&gt; foo\n\n&gt; bar\n&quot;) == (
+        &quot;&lt;blockquote&gt;\n&lt;p&gt;foo&lt;/p&gt;\n&lt;/blockquote&gt;\n&lt;blockquote&gt;\n&lt;p&gt;bar&lt;/p&gt;\n&lt;/blockquote&gt;\n&quot;
+    )
+
+
+def test_blank_line_ends_quote_and_following_text_is_outside():
+    assert markdown_to_html(&quot;&gt; foo\n\nbar\n&quot;) == (
+        &quot;&lt;blockquote&gt;\n&lt;p&gt;foo&lt;/p&gt;\n&lt;/blockquote&gt;\n&lt;p&gt;bar&lt;/p&gt;\n&quot;
+    )
+
+
+def test_lazy_line_continues_paragraph_inside_quote():
+    assert markdown_to_html(&quot;&gt; foo\nbar\n&quot;) == &quot;&lt;blockquote&gt;\n&lt;p&gt;foo\nbar&lt;/p&gt;\n&lt;/blockquote&gt;\n&quot;
+
+
+def test_lazy_line_may_be_over_indented():
+    assert markdown_to_html(&quot;&gt; foo\n    bar\n&quot;) == (
+        &quot;&lt;blockquote&gt;\n&lt;p&gt;foo\nbar&lt;/p&gt;\n&lt;/blockquote&gt;\n&quot;
+    )
+
+
+def test_marked_and_lazy_lines_join_one_paragraph():
+    assert markdown_to_html(&quot;&gt; foo\nbar\n&gt; baz\n&quot;) == (
+        &quot;&lt;blockquote&gt;\n&lt;p&gt;foo\nbar\nbaz&lt;/p&gt;\n&lt;/blockquote&gt;\n&quot;
+    )
+
+
+def test_lazy_line_does_not_extend_indented_code():
+    assert markdown_to_html(&quot;&gt;     code\nbaz\n&quot;) == (
+        &quot;&lt;blockquote&gt;\n&lt;pre&gt;&lt;code&gt;code\n&lt;/code&gt;&lt;/pre&gt;\n&lt;/blockquote&gt;\n&lt;p&gt;baz&lt;/p&gt;\n&quot;
+    )
+
+
+def test_lazy_line_does_not_extend_fenced_code_which_closes_with_quote():
+    assert markdown_to_html(&quot;&gt; ```\nfoo\n&quot;) == (
+        &quot;&lt;blockquote&gt;\n&lt;pre&gt;&lt;code&gt;&lt;/code&gt;&lt;/pre&gt;\n&lt;/blockquote&gt;\n&lt;p&gt;foo&lt;/p&gt;\n&quot;
+    )
+
+
+def test_fenced_code_inside_quote_keeps_marker_text_as_content():
+    assert markdown_to_html(&quot;&gt; ```\n&gt; &gt; foo\n&gt; ```\n&quot;) == (
+        &quot;&lt;blockquote&gt;\n&lt;pre&gt;&lt;code&gt;&amp;gt; foo\n&lt;/code&gt;&lt;/pre&gt;\n&lt;/blockquote&gt;\n&quot;
+    )
+
+
+def test_thematic_break_is_not_lazy_and_ends_quote():
+    assert markdown_to_html(&quot;&gt; foo\n***\n&quot;) == (
+        &quot;&lt;blockquote&gt;\n&lt;p&gt;foo&lt;/p&gt;\n&lt;/blockquote&gt;\n&lt;hr /&gt;\n&quot;
+    )
+
+
+def test_quote_interrupts_paragraph():
+    assert markdown_to_html(&quot;foo\n&gt; bar\n&quot;) == &quot;&lt;p&gt;foo&lt;/p&gt;\n&lt;blockquote&gt;\n&lt;p&gt;bar&lt;/p&gt;\n&lt;/blockquote&gt;\n&quot;
+
+
+def test_empty_quote_followed_by_text_renders_both():
+    assert markdown_to_html(&quot;&gt;\nfoo\n&quot;) == &quot;&lt;blockquote&gt;\n&lt;/blockquote&gt;\n&lt;p&gt;foo&lt;/p&gt;\n&quot;
+
+
+def test_quote_with_only_reference_definition_has_no_paragraph():
+    document = parse_blocks([&quot;&gt; [foo]: /url&quot;])
+    quote = document.children[0]
+    assert quote.type == &quot;block_quote&quot;
+    assert quote.children == []
+    assert document.refmap[&quot;foo&quot;] == (&quot;/url&quot;, &quot;&quot;)
+    assert markdown_to_html(&quot;&gt; [foo]: /url\n&quot;) == &quot;&lt;blockquote&gt;\n&lt;/blockquote&gt;\n&quot;
+
+
+def test_nested_quote_renders_inside_outer_quote():
+    assert markdown_to_html(&quot;&gt; &gt; foo\n&quot;) == (
+        &quot;&lt;blockquote&gt;\n&lt;blockquote&gt;\n&lt;p&gt;foo&lt;/p&gt;\n&lt;/blockquote&gt;\n&lt;/blockquote&gt;\n&quot;
+    )
+
+
+def test_nested_quote_may_omit_inner_markers_lazily():
+    assert markdown_to_html(&quot;&gt; &gt; foo\n&gt; bar\n&quot;) == (
+        &quot;&lt;blockquote&gt;\n&lt;blockquote&gt;\n&lt;p&gt;foo\nbar&lt;/p&gt;\n&lt;/blockquote&gt;\n&lt;/blockquote&gt;\n&quot;
+    )
+
+
+def test_nested_quote_joins_mixed_depth_lines_into_one_paragraph():
+    assert markdown_to_html(&quot;&gt; &gt; a\n&gt; b\n&gt; &gt; c\n&quot;) == (
+        &quot;&lt;blockquote&gt;\n&lt;blockquote&gt;\n&lt;p&gt;a\nb\nc&lt;/p&gt;\n&lt;/blockquote&gt;\n&lt;/blockquote&gt;\n&quot;
+    )
+
+
+def test_nested_quote_closes_when_outer_quote_ends():
+    assert markdown_to_html(&quot;&gt; &gt; a\n\nb\n&quot;) == (
+        &quot;&lt;blockquote&gt;\n&lt;blockquote&gt;\n&lt;p&gt;a&lt;/p&gt;\n&lt;/blockquote&gt;\n&lt;/blockquote&gt;\n&lt;p&gt;b&lt;/p&gt;\n&quot;
+    )
+
+
+def test_quote_block_is_closed_with_document_parent():
+    document = parse_blocks([&quot;&gt; foo&quot;])
+    quote = document.children[0]
+    assert isinstance(document, Document)
+    assert quote.parent is document
+    assert quote.is_open is False
+    assert quote.children[0].parent is quote
+
+
+def test_quote_children_are_paragraph_blocks_with_raw_text():
+    children = quote_children([&quot;&gt; aaa&quot;, &quot;bbb&quot;])
+    assert [child.type for child in children] == [&quot;paragraph&quot;]
+    assert children[0].raw_text == &quot;aaa\nbbb&quot;
+
+
+def test_quote_with_nested_quote_has_block_quote_child():
+    children = quote_children([&quot;&gt; &gt; aaa&quot;])
+    assert [child.type for child in children] == [&quot;block_quote&quot;]
+
+
+def test_quote_without_content_has_no_children():
+    assert quote_children([&quot;&gt;&quot;]) == []
+
+
+def test_parsing_same_quote_twice_gives_same_html():
+    text = &quot;&gt; foo\nbar\n\n&gt; baz\n&quot;
+    assert markdown_to_html(text) == markdown_to_html(text)
+</pre></article>
+</main>
+</body>
+</html>

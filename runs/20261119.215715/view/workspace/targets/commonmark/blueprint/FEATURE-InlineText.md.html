@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>workspace/targets/commonmark/blueprint/FEATURE-InlineText.md</title>
+<link rel="stylesheet" href="../../../../../assets/kit.css">
+</head>
+<body>
+<main>
+<header class="fileheader"><div class="kind">Run artifact</div><h1>workspace/targets/commonmark/blueprint/FEATURE-InlineText.md</h1><div class="filenav"><a href="../../../../../index.html">&larr; Report</a><a href="../../../../../workspace/targets/commonmark/blueprint/FEATURE-InlineText.md">Raw file</a></div></header>
+<article class="doc"><hr>
+<p>drydock_blueprint_id: ccd4ee22-d097-42fb-af06-7d6cf095ecf6 drydock_core_id: ccd4ee22-d097-42fb-af06-7d6cf095ecf6</p>
+<hr>
+<h1>FEATURE: Inline Text</h1>
+<div class="scroll"><table><thead><tr><th>Field</th><th>Value</th></tr></thead><tbody><tr><td>Version</td><td>20261119 V1</td></tr><tr><td>Description</td><td>Inline parser framework: left-to-right scanner, literal text, escapes and entities, soft line breaks, and HTML text escaping.</td></tr></tbody></table></div>
+<h2>Purpose</h2>
+<p>Provide <code>commonmark_core.inlines.parse_inlines(text, refmap)</code>, the second-phase entry point that turns the raw content of one paragraph or heading into a list of inline nodes. It also provides the renderer for those nodes. Later stories (code spans, autolinks, raw HTML, delimiter runs, brackets, hard breaks) plug into the scanner through registered handlers.</p>
+<h2>Status</h2>
+<p>Planned. Phase 2 (inline parsing).</p>
+<h2>Trigger</h2>
+<p>The block renderer calls <code>parse_inlines</code> for the raw content of every paragraph and every ATX or setext heading. No other block type receives inline parsing. Block structure always takes precedence over inline structure: the scanner only ever sees the raw content of one leaf block.</p>
+<h2>Sequence</h2>
+<ol><li>The block phase supplies the raw content string (already stripped of leading and trailing</li></ol>
+<p>spaces and tabs) and the reference map built in phase 1.</p>
+<ol><li><code>InlineParser</code> holds <code>subject</code>, <code>pos</code>, <code>refmap</code>, and the node list. It scans left to right.</li><li>A character-class table maps each special trigger character to a registered handler. The</li></ol>
+<p>triggers are line feed, backslash, backtick, <code>&amp;</code>, <code>&lt;</code>, <code>*</code>, <code>_</code>, <code>[</code>, <code>]</code> and <code>!</code>. Stories after this one register handlers via <code>register_handler(char, fn)</code>. A handler returns whether it consumed input; if not, the character becomes literal text.</p>
+<ol><li>Any run of characters that are not triggers becomes a single text node.</li><li>This story implements the handlers for backslash escapes, entity and numeric references (using</li></ol>
+<p>the escape_processing and entity_decoding modules from the stories that provide them), and line endings. Until a later story registers a handler, its trigger character is emitted as literal text.</p>
+<ol><li>A line ending becomes a soft break node. Spaces and tabs at the end of the line before the</li></ol>
+<p>line ending, and leading spaces on the following line, are removed.</p>
+<ol><li>Rendering escapes <code>&amp;</code>, <code>&lt;</code>, <code>&gt;</code> and <code>&quot;</code> in text nodes. A soft break renders as a newline.</li></ol>
+<h2>Interface</h2>
+<ul><li><code>parse_inlines(text: str, refmap) -&gt; list[Node]</code></li><li><code>render_inlines(nodes) -&gt; str</code></li><li><code>register_handler(char: str, fn)</code> for later stories.</li><li>Node kinds in this story: text and softbreak. Later stories add code, html, emph, strong, link,</li></ul>
+<p>image and hardbreak.</p>
+<h2>Routes</h2>
+<ul><li>None.</li></ul>
+<h2>Reads</h2>
+<ul><li>Raw leaf-block content and the reference map.</li></ul>
+<h2>Writes</h2>
+<ul><li>Standard output only, through the existing renderer.</li></ul>
+<h2>Programmatic Acceptance</h2>
+<p>=== AC inl001-ex651 ===<br>Intent: A plain line ending inside a paragraph is kept as a line ending (spec example 651).<br>Suite: scoped<br>Probe: --dump-tests<br>Probe Count: json<br>Cite: sources/spec.txt:9402-9408</p>
+<p>import subprocess import sys</p>
+<p>result = subprocess.run( [sys.executable, &quot;sources/spec_tests.py&quot;, &quot;--program&quot;, &quot;./commonmark&quot;, &quot;--spec&quot;, &quot;sources/spec.txt&quot;, &quot;--pattern&quot;, &quot;Soft line breaks&quot;, &quot;--number&quot;, &quot;651&quot;], capture_output=True, text=True, ) print(result.stdout) print(result.stderr, file=sys.stderr) assert result.returncode == 0 === END AC inl001-ex651 ===</p>
+<p>=== AC inl001-ex652 ===<br>Intent: Spaces at the end of a line and at the start of the next line are removed around a soft break (spec example 652).<br>Suite: scoped<br>Probe: --dump-tests<br>Probe Count: json<br>Cite: sources/spec.txt:9414-9420</p>
+<p>import subprocess import sys</p>
+<p>result = subprocess.run( [sys.executable, &quot;sources/spec_tests.py&quot;, &quot;--program&quot;, &quot;./commonmark&quot;, &quot;--spec&quot;, &quot;sources/spec.txt&quot;, &quot;--pattern&quot;, &quot;Soft line breaks&quot;, &quot;--number&quot;, &quot;652&quot;], capture_output=True, text=True, ) print(result.stdout) print(result.stderr, file=sys.stderr) assert result.returncode == 0 === END AC inl001-ex652 ===</p>
+<p>=== AC inl001-ex653 ===<br>Intent: Ordinary punctuation without markdown meaning is passed through as text (spec example 653).<br>Suite: scoped<br>Probe: --dump-tests<br>Probe Count: json<br>Cite: sources/spec.txt:9434-9438</p>
+<p>import subprocess import sys</p>
+<p>result = subprocess.run( [sys.executable, &quot;sources/spec_tests.py&quot;, &quot;--program&quot;, &quot;./commonmark&quot;, &quot;--spec&quot;, &quot;sources/spec.txt&quot;, &quot;--pattern&quot;, &quot;Textual content&quot;, &quot;--number&quot;, &quot;653&quot;], capture_output=True, text=True, ) print(result.stdout) print(result.stderr, file=sys.stderr) assert result.returncode == 0 === END AC inl001-ex653 ===</p>
+<p>=== AC inl001-ex654 ===<br>Intent: Non-ASCII text is preserved in paragraph output (spec example 654).<br>Suite: scoped<br>Probe: --dump-tests<br>Probe Count: json<br>Cite: sources/spec.txt:9441-9445</p>
+<p>import subprocess import sys</p>
+<p>result = subprocess.run( [sys.executable, &quot;sources/spec_tests.py&quot;, &quot;--program&quot;, &quot;./commonmark&quot;, &quot;--spec&quot;, &quot;sources/spec.txt&quot;, &quot;--pattern&quot;, &quot;Textual content&quot;, &quot;--number&quot;, &quot;654&quot;], capture_output=True, text=True, ) print(result.stdout) print(result.stderr, file=sys.stderr) assert result.returncode == 0 === END AC inl001-ex654 ===</p>
+<p>=== AC inl001-ex655 ===<br>Intent: Internal runs of spaces inside a line are preserved verbatim (spec example 655).<br>Suite: scoped<br>Probe: --dump-tests<br>Probe Count: json<br>Cite: sources/spec.txt:9450-9454</p>
+<p>import subprocess import sys</p>
+<p>result = subprocess.run( [sys.executable, &quot;sources/spec_tests.py&quot;, &quot;--program&quot;, &quot;./commonmark&quot;, &quot;--spec&quot;, &quot;sources/spec.txt&quot;, &quot;--pattern&quot;, &quot;Textual content&quot;, &quot;--number&quot;, &quot;655&quot;], capture_output=True, text=True, ) print(result.stdout) print(result.stderr, file=sys.stderr) assert result.returncode == 0 === END AC inl001-ex655 ===</p>
+<h2>User Acceptance</h2>
+<ul><li>None.</li></ul>
+<h2>Guardrails</h2>
+<ul><li>Never use a public Markdown implementation.</li><li>Do not special-case spec examples or edit the supplied runner assets under <code>sources/</code>.</li><li>Inline parsing only receives the raw content of a single leaf block; it never alters block structure.</li><li>Text nodes are HTML-escaped on output; no raw input reaches output except through the raw HTML story.</li></ul></article>
+</main>
+</body>
+</html>

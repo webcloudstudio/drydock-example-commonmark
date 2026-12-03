@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>workspace/targets/commonmark/blueprint/FEATURE-Cli.md</title>
+<link rel="stylesheet" href="../../../../../assets/kit.css">
+</head>
+<body>
+<main>
+<header class="fileheader"><div class="kind">Run artifact</div><h1>workspace/targets/commonmark/blueprint/FEATURE-Cli.md</h1><div class="filenav"><a href="../../../../../index.html">&larr; Report</a><a href="../../../../../workspace/targets/commonmark/blueprint/FEATURE-Cli.md">Raw file</a></div></header>
+<article class="doc"><hr>
+<p>drydock_blueprint_id: 734f2eec-2c11-4b91-9a18-e5f2e53327f5 drydock_core_id: 734f2eec-2c11-4b91-9a18-e5f2e53327f5</p>
+<hr>
+<h1>FEATURE: Command-Line Interface</h1>
+<div class="scroll"><table><thead><tr><th>Field</th><th>Value</th></tr></thead><tbody><tr><td>Version</td><td>20261119 V1</td></tr><tr><td>Description</td><td>The <code>commonmark</code> executable reads UTF-8 Markdown on stdin, writes HTML on stdout, and normalizes input per the spec.</td></tr></tbody></table></div>
+<h2>Purpose</h2>
+<p>Provide the single deliverable executable <code>commonmark</code> at the application root, plus input normalization (<code>U+0000</code> replacement and line-ending splitting) and a concise README.</p>
+<h2>Interface</h2>
+<ul><li>Invocation: <code>./commonmark</code> with no arguments; input on stdin, HTML on stdout.</li><li>The launcher is a POSIX shell script that resolves its own directory (it is run from arbitrary working directories), activates <code>.venv</code> when present, and executes <code>python3 -m commonmark_core</code>.</li><li><code>__main__.main</code> reads all of stdin as bytes, decodes UTF-8 with undecodable bytes replaced by U+FFFD, runs <code>markdown_to_html</code>, and writes UTF-8 bytes to stdout.</li><li>Exit status 0 on success, including for empty input, which yields empty output.</li><li>Stderr stays empty on success.</li></ul>
+<h2>Preprocess API (<code>commonmark_core.preprocess</code>)</h2>
+<ul><li><code>normalize_input(text: str) -&gt; str</code>: replaces every U+0000 with U+FFFD and changes nothing else.</li><li><code>split_lines(text: str) -&gt; list[str]</code>: splits on LF, CR not followed by LF, or CRLF. Line endings are not included in the returned lines. A final line ending does not produce an extra empty line; empty text yields an empty list.</li></ul>
+<h2>README</h2>
+<p><code>README.md</code> concisely describes the stdin/stdout interface: run <code>./commonmark &lt; input.md &gt; output.html</code>, UTF-8 in and out, exit status 0 on success, CommonMark 0.31.2.</p>
+<h2>Decisions</h2>
+<ul><li>Undecodable input bytes are replaced rather than rejected so that exit status stays 0.</li><li>Soft line breaks render as newlines (see ARCHITECTURE.md).</li></ul>
+<h2>Programmatic Acceptance</h2>
+<p>=== AC cli-nul-replacement ===<br>Intent: Every U+0000 in the input becomes U+FFFD and no other character changes.<br>Requires: executable=python3; scope=test</p>
+<p>import os import sys</p>
+<p>sys.path.insert(0, os.getcwd()) from commonmark_core.preprocess import normalize_input</p>
+<p>nul = chr(0) repl = chr(0xFFFD) source = &quot;a&quot; + nul + &quot;b&quot; + nul + nul + &quot;c&quot; result = normalize_input(source) assert result == source.replace(nul, repl) assert nul not in result assert len(result) == len(source) === END AC cli-nul-replacement ===</p>
+<p>=== AC cli-line-endings ===<br>Intent: LF, CR, and CRLF each end a line, and the lines come back without their endings.<br>Requires: executable=python3; scope=test</p>
+<p>import os import sys</p>
+<p>sys.path.insert(0, os.getcwd()) from commonmark_core.preprocess import split_lines</p>
+<p>parts = [&quot;one&quot;, &quot;two&quot;, &quot;three&quot;, &quot;four&quot;] source = parts[0] + &quot;\r\n&quot; + parts[1] + &quot;\r&quot; + parts[2] + &quot;\n&quot; + parts[3] assert split_lines(source) == parts</p>
+<h1>a final line ending adds no extra empty line</h1>
+<p>assert split_lines(&quot;\n&quot;.join(parts) + &quot;\n&quot;) == parts assert split_lines(&quot;&quot;) == [] === END AC cli-line-endings ===</p>
+<p>=== AC cli-empty-input ===<br>Intent: Empty standard input produces empty standard output and exit status 0.<br>Requires: executable=python3; scope=test</p>
+<p>import os import subprocess import sys</p>
+<p>payload = b&quot;&quot; result = subprocess.run([os.path.abspath(&quot;commonmark&quot;)], input=payload, capture_output=True) print(result.stdout) print(result.stderr, file=sys.stderr) assert result.returncode == 0 assert result.stdout == payload === END AC cli-empty-input ===</p>
+<p>=== AC cli-utf8-input-exit-zero ===<br>Intent: Valid UTF-8 input including a non-ASCII character is accepted and yields UTF-8 output with exit status 0.<br>Requires: executable=python3; scope=test</p>
+<p>import os import subprocess import sys</p>
+<p>source = &quot;caf&quot; + chr(0xE9) + &quot;\n&quot; result = subprocess.run( [os.path.abspath(&quot;commonmark&quot;)], input=source.encode(&quot;utf-8&quot;), capture_output=True ) print(result.stdout) print(result.stderr, file=sys.stderr) assert result.returncode == 0 result.stdout.decode(&quot;utf-8&quot;) === END AC cli-utf8-input-exit-zero ===</p>
+<p>=== AC cli-nul-input-exit-zero ===<br>Intent: Input containing a NUL byte is processed successfully with exit status 0.<br>Requires: executable=python3; scope=test</p>
+<p>import os import subprocess import sys</p>
+<p>payload = b&quot;a&quot; + bytes([0]) + b&quot;b\n&quot; result = subprocess.run([os.path.abspath(&quot;commonmark&quot;)], input=payload, capture_output=True) print(result.stdout) print(result.stderr, file=sys.stderr) assert result.returncode == 0 result.stdout.decode(&quot;utf-8&quot;) === END AC cli-nul-input-exit-zero ===</p>
+<h2>User Acceptance</h2>
+<ul><li>None.</li></ul>
+<h2>Guardrails</h2>
+<ul><li>Do not modify any file under <code>sources/</code>.</li><li>The executable is named <code>commonmark</code> and lives at the application root.</li><li>No public Markdown implementation may be used.</li><li>Input is UTF-8; U+0000 becomes U+FFFD.</li></ul></article>
+</main>
+</body>
+</html>

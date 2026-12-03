@@ -1,0 +1,19 @@
+[project]
+name = "commonmark"
+version = "0.1.0"
+description = "CommonMark 0.31.2 parser: UTF-8 Markdown on stdin, HTML on stdout."
+requires-python = ">=3.11"
+dependencies = []
+
+[tool.uv]
+# Application project, not an installable distribution: runtime is the standard library only.
+package = false
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+
+[dependency-groups]
+dev = [
+    "pytest>=9.2.0",
+]

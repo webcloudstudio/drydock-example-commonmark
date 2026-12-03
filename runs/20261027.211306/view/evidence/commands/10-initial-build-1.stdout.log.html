@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>evidence/commands/10-initial-build-1.stdout.log</title>
+<link rel="stylesheet" href="../../../assets/kit.css">
+</head>
+<body>
+<main>
+<header class="fileheader"><div class="kind">Run artifact</div><h1>evidence/commands/10-initial-build-1.stdout.log</h1><div class="filenav"><a href="../../../index.html">&larr; Report</a><a href="../../../evidence/commands/10-initial-build-1.stdout.log">Raw file</a></div></header>
+<article class="doc"><pre>Drydock 0.8.0  Copyright (c) 2026 Web Cloud Studio. All rights reserved.
+Target - setup project workspace git store
+Target - committed project workspace git store
+Build: commonmark
+scope: entire project
+frontier: resume block-13
+git: baseline commonmark b949659044ec
+git: baseline commonmark c0ceba7d6805
+
+BLOCK block-13  name=&quot;Block 13 · Service&quot;  calls_max=7
+  story=conformance-integration  &quot;Exercise all scoped CommonMark examples against the integrated parser.&quot;
+
+  [call 1/7]  kind=resume  llm=codex/gpt-6.1-terra
+    result=ok  rc=0  execution=20261028.021500.992Z-f67c91b1
+    status  3/4 checks passed
+      story=conformance-integration  3/4 checks passed
+        check=conformance-preliminaries  PASS  cases=12/12 passed  change=+0
+        check=conformance-blocks  PASS  cases=187/187 passed  change=+3
+        check=conformance-containers  PASS  cases=99/99 passed  change=+0
+        check=conformance-inlines  FAIL  cases=318/356 passed  change=+45
+      Case counts are per check; scopes may overlap and are not additive.
+git: block-13 | FEATURE-ConformanceIntegration.md | call=1 | app=21b9fd6949ba target=278671d3a6f7
+
+  [call 2/7]  kind=repair(1/6)  llm=codex/gpt-6.1-terra
+    result=ok  rc=0  execution=20261028.022034.143Z-4de320c1
+    status  4/4 checks passed
+      story=conformance-integration  4/4 checks passed
+        check=conformance-preliminaries  PASS  cases=12/12 passed  change=+0
+        check=conformance-blocks  PASS  cases=187/187 passed  change=+0
+        check=conformance-containers  PASS  cases=99/99 passed  change=+0
+        check=conformance-inlines  PASS  cases=356/356 passed  change=+38
+      Case counts are per check; scopes may overlap and are not additive.
+git: block-13 | FEATURE-ConformanceIntegration.md | call=2 | app=f13f7ee041bd target=6537ec3c20d5
+
+  [call 3/7]  kind=repair(2/6)  llm=codex/gpt-6.1-terra
+    result=ok  rc=0  execution=20261028.022711.708Z-054d2a6b
+    status  4/4 checks passed
+      story=conformance-integration  4/4 checks passed
+        check=conformance-preliminaries  PASS  cases=12/12 passed  change=+0
+        check=conformance-blocks  PASS  cases=187/187 passed  change=+0
+        check=conformance-containers  PASS  cases=99/99 passed  change=+0
+        check=conformance-inlines  PASS  cases=356/356 passed  change=+0
+      Case counts are per check; scopes may overlap and are not additive.
+git: block-13 | FEATURE-ConformanceIntegration.md | call=3 | app=6261ab8cbee9 target=7892e12db9d6
+
+  DONE  story=conformance-integration  state=closed/implemented  execution=20261028.022711.708Z-054d2a6b  elapsed=23m21s
+git: block-13 | FEATURE-ConformanceIntegration.md | step_completed | app=unchanged target=7e8fce1bd331
+
+BLOCK block-14  name=&quot;Block 14 · Service&quot;  calls_max=7
+  story=verification  &quot;Verify the complete supplied conformance suite.&quot;
+
+  [call 1/7]  kind=initial  llm=codex/gpt-6.1-terra
+    result=ok  rc=0  execution=20261028.023530.374Z-2ac3c3fc
+    status  1/1 checks passed
+      story=verification  1/1 checks passed
+        check=complete-conformance  PASS  cases=655/655 passed
+      Case counts are per check; scopes may overlap and are not additive.
+git: block-14 | VERIFICATION.md | call=1 | app=unchanged target=33adca8cd682
+
+  DONE  story=verification  state=closed/implemented  execution=20261028.023530.374Z-2ac3c3fc  elapsed=12m50s
+git: block-14 | VERIFICATION.md | step_completed | app=unchanged target=55f1b45bcb0b
+git: build complete commonmark 57cfa8992ad7
+git: build complete commonmark ed2b085caedc
+
+result: 2 built, 0 failed, 0 unchanged
+elapsed: 36 minutes 43 seconds
+Target - committed project workspace git store
+</pre></article>
+</main>
+</body>
+</html>

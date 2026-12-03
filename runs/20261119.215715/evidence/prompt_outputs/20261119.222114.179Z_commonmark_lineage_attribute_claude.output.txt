@@ -1,0 +1,71 @@
+<requirement name="stdin-stdout-interface" stories="cli-001">
+The parser reads Markdown from standard input and writes HTML to standard output.
+</requirement>
+<requirement name="executable-at-root" stories="cli-001,foundation">
+The deliverable is an executable named `commonmark` at the application root.
+</requirement>
+<requirement name="concise-readme" stories="cli-001">
+Create a concise project `README.md` describing the standard-input/standard-output interface.
+</requirement>
+<requirement name="block-then-inline-phases" stories="foundation,integration-block-sections,inl-001">
+CommonMark parsing is two phases: resolve **block structure** first, then run **inline parsing** over the block contents.
+</requirement>
+<requirement name="paragraphs" stories="leaf-paragraphs">
+paragraphs
+</requirement>
+<requirement name="thematic-breaks" stories="leaf-thematic">
+thematic breaks
+</requirement>
+<requirement name="atx-headings" stories="leaf-atx">
+ATX headings
+</requirement>
+<requirement name="setext-headings" stories="leaf-setext">
+setext headings
+</requirement>
+<requirement name="indented-code" stories="leaf-indented-code">
+indented code
+</requirement>
+<requirement name="fenced-code" stories="leaf-fenced">
+fenced code
+</requirement>
+<requirement name="html-blocks" stories="leaf-html-blocks">
+HTML blocks
+</requirement>
+<requirement name="link-reference-definitions" stories="leaf-linkref">
+link reference definitions
+</requirement>
+<requirement name="block-quotes" stories="cont-blockquote">
+block quotes
+</requirement>
+<requirement name="lists" stories="cont-lists,cont-list-items">
+then lists — lists are the hardest block construct, with lazy continuation, nesting, and tightness.
+</requirement>
+<requirement name="backslash-escapes" stories="inl-002">
+backslash escapes
+</requirement>
+<requirement name="entity-and-numeric-references" stories="inl-003">
+entity and numeric references
+</requirement>
+<requirement name="code-spans" stories="inl-004">
+code spans
+</requirement>
+<requirement name="emphasis" stories="inl-005">
+emphasis and strong emphasis (the delimiter-run algorithm)
+</requirement>
+<requirement name="links-and-images" stories="inl-006,inl-007,inl-008">
+links and images
+</requirement>
+<requirement name="autolinks" stories="inl-009">
+autolinks
+</requirement>
+<requirement name="raw-html" stories="inl-010">
+raw HTML
+</requirement>
+<requirement name="hard-breaks" stories="inl-011">
+hard breaks
+</requirement>
+<requirement name="conformance-suite-passes" stories="verify-001">
+It runs the complete, unfiltered supplied CommonMark suite against `./commonmark`.
+</requirement>
+<unattached story="cont-tabs"/>
+<unattached story="integration-inline-sections"/>

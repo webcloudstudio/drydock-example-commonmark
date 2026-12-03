@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>inputs/DECISIONS.json</title>
+<link rel="stylesheet" href="../../assets/kit.css">
+</head>
+<body>
+<main>
+<header class="fileheader"><div class="kind">Run artifact</div><h1>inputs/DECISIONS.json</h1><div class="filenav"><a href="../../index.html">&larr; Report</a><a href="../../inputs/DECISIONS.json">Raw file</a></div></header>
+<article class="doc"><pre>[
+  {
+    &quot;id&quot;: &quot;Q-001&quot;,
+    &quot;type&quot;: &quot;choice&quot;,
+    &quot;severity&quot;: &quot;low&quot;,
+    &quot;origin&quot;: &quot;plan&quot;,
+    &quot;blueprint&quot;: &quot;FEATURE-Entities.md&quot;,
+    &quot;story&quot;: &quot;inl-003&quot;,
+    &quot;status&quot;: &quot;recommended&quot;,
+    &quot;archived&quot;: false,
+    &quot;title&quot;: &quot;Source of the HTML5 entity table&quot;,
+    &quot;description&quot;: &quot;The spec names entities.json as authority. No network or Markdown library may be used, so the table must come from somewhere local.&quot;,
+    &quot;options&quot;: [
+      {
+        &quot;value&quot;: &quot;stdlib&quot;,
+        &quot;label&quot;: &quot;Python standard library html.entities.html5&quot;
+      },
+      {
+        &quot;value&quot;: &quot;vendored&quot;,
+        &quot;label&quot;: &quot;Vendored copy of entities.json&quot;
+      }
+    ],
+    &quot;system_choice&quot;: &quot;stdlib&quot;
+  },
+  {
+    &quot;id&quot;: &quot;Q-002&quot;,
+    &quot;type&quot;: &quot;text&quot;,
+    &quot;severity&quot;: &quot;material&quot;,
+    &quot;origin&quot;: &quot;plan&quot;,
+    &quot;blueprint&quot;: &quot;FEATURE-BlockSectionsIntegration.md&quot;,
+    &quot;story&quot;: &quot;integration-block-sections&quot;,
+    &quot;status&quot;: &quot;recommended&quot;,
+    &quot;archived&quot;: false,
+    &quot;title&quot;: &quot;Whole-section gating through integration stories&quot;,
+    &quot;description&quot;: &quot;Most corpus sections mix block and inline constructs, so an early block story cannot pass its complete section. Individual stories gate only the examples their own capability can pass, and two scoped integration stories (block sections, inline sections) gate every complete section before the terminal full-suite story.&quot;,
+    &quot;options&quot;: [],
+    &quot;system_choice&quot;: &quot;Per-story scoped checks cover implementable examples; integration-block-sections and integration-inline-sections run complete section slices; verify-001 runs the full suite.&quot;
+  },
+  {
+    &quot;id&quot;: &quot;Q-003&quot;,
+    &quot;type&quot;: &quot;text&quot;,
+    &quot;severity&quot;: &quot;low&quot;,
+    &quot;origin&quot;: &quot;plan&quot;,
+    &quot;blueprint&quot;: &quot;ARCHITECTURE.md&quot;,
+    &quot;story&quot;: &quot;foundation&quot;,
+    &quot;status&quot;: &quot;recommended&quot;,
+    &quot;archived&quot;: false,
+    &quot;title&quot;: &quot;Executable form of commonmark&quot;,
+    &quot;description&quot;: &quot;The deliverable must be an executable at the application root; the implementation language is Python per TECHNOLOGY_STACK.md.&quot;,
+    &quot;options&quot;: [],
+    &quot;system_choice&quot;: &quot;A POSIX shell launcher named commonmark activating .venv and running the commonmark_core entry point, with soft line breaks rendered as newlines.&quot;
+  },
+  {
+    &quot;id&quot;: &quot;build-architecture.md-depth-of-skeleton-implementations&quot;,
+    &quot;type&quot;: &quot;text&quot;,
+    &quot;severity&quot;: &quot;low&quot;,
+    &quot;origin&quot;: &quot;build&quot;,
+    &quot;blueprint&quot;: &quot;ARCHITECTURE.md&quot;,
+    &quot;story&quot;: null,
+    &quot;status&quot;: &quot;recommended&quot;,
+    &quot;archived&quot;: false,
+    &quot;title&quot;: &quot;Depth of skeleton implementations&quot;,
+    &quot;description&quot;: &quot;parse_blocks, parse_inlines and render_html are pass-throughs as the spec requires. I fully implemented preprocess (normalize_input, split_lines) and textutil (escape_html, encode_url) because their declared round-trip behavior is small and fully specified; the AC checks depend on textutil. Acceptable, or should these revert to pass-throughs on replan?&quot;,
+    &quot;options&quot;: [],
+    &quot;system_choice&quot;: &quot;parse_blocks, parse_inlines and render_html are pass-throughs as the spec requires. I fully implemented preprocess (normalize_input, split_lines) and textutil (escape_html, encode_url) because their declared round-trip behavior is small and fully specified; the AC checks depend on textutil. Acceptable, or should these revert to pass-throughs on replan?&quot;
+  },
+  {
+    &quot;id&quot;: &quot;build-architecture.md-launcher-environment-activation&quot;,
+    &quot;type&quot;: &quot;text&quot;,
+    &quot;severity&quot;: &quot;low&quot;,
+    &quot;origin&quot;: &quot;build&quot;,
+    &quot;blueprint&quot;: &quot;ARCHITECTURE.md&quot;,
+    &quot;story&quot;: null,
+    &quot;status&quot;: &quot;recommended&quot;,
+    &quot;archived&quot;: false,
+    &quot;title&quot;: &quot;Launcher environment activation&quot;,
+    &quot;description&quot;: &quot;The launcher activates .venv by prepending .venv/bin to PATH and setting VIRTUAL_ENV, rather than sourcing activate, to stay safe under set -u. Behavior is equivalent for python3 resolution.&quot;,
+    &quot;options&quot;: [],
+    &quot;system_choice&quot;: &quot;The launcher activates .venv by prepending .venv/bin to PATH and setting VIRTUAL_ENV, rather than sourcing activate, to stay safe under set -u. Behavior is equivalent for python3 resolution.&quot;
+  },
+  {
+    &quot;id&quot;: &quot;build-feature-autolinks.md-bracket-percent-encoding-in-shared-encode_url&quot;,
+    &quot;type&quot;: &quot;text&quot;,
+    &quot;severity&quot;: &quot;low&quot;,
+    &quot;origin&quot;: &quot;build&quot;,
+    &quot;blueprint&quot;: &quot;FEATURE-Autolinks.md&quot;,
+    &quot;story&quot;: null,
+    &quot;status&quot;: &quot;recommended&quot;,
+    &quot;archived&quot;: false,
+    &quot;title&quot;: &quot;Bracket percent-encoding in shared encode_url&quot;,
+    &quot;description&quot;: &quot;The spec&#x27;s example 605 expects [ and ] in autolink hrefs to become %5B and %5D, but textutil.encode_url kept them as safe characters. I removed brackets from its safe set rather than encoding them in the autolink module, so later link stories get the same encoding. No existing test asserted the old behavior. Is that acceptable, or should bracket encoding stay local to autolinks?&quot;,
+    &quot;options&quot;: [],
+    &quot;system_choice&quot;: &quot;The spec&#x27;s example 605 expects [ and ] in autolink hrefs to become %5B and %5D, but textutil.encode_url kept them as safe characters. I removed brackets from its safe set rather than encoding them in the autolink module, so later link stories get the same encoding. No existing test asserted the old behavior. Is that acceptable, or should bracket encoding stay local to autolinks?&quot;
+  },
+  {
+    &quot;id&quot;: &quot;build-feature-hardbreaks.md-existing-unit-test-for-three-trailing-spaces&quot;,
+    &quot;type&quot;: &quot;text&quot;,
+    &quot;severity&quot;: &quot;low&quot;,
+    &quot;origin&quot;: &quot;build&quot;,
+    &quot;blueprint&quot;: &quot;FEATURE-HardBreaks.md&quot;,
+    &quot;story&quot;: null,
+    &quot;status&quot;: &quot;recommended&quot;,
+    &quot;archived&quot;: false,
+    &quot;title&quot;: &quot;Existing unit test for three trailing spaces&quot;,
+    &quot;description&quot;: &quot;tests/test_inlines.py asserted a soft break for three trailing spaces, which contradicts the spec and this feature (two or more spaces make a hard break). I changed that test to expect a hard break and added a one-space soft-break test. Is that acceptable?&quot;,
+    &quot;options&quot;: [],
+    &quot;system_choice&quot;: &quot;tests/test_inlines.py asserted a soft break for three trailing spaces, which contradicts the spec and this feature (two or more spaces make a hard break). I changed that test to expect a hard break and added a one-space soft-break test. Is that acceptable?&quot;
+  },
+  {
+    &quot;id&quot;: &quot;build-feature-images.md-line-endings-inside-image-alt-text&quot;,
+    &quot;type&quot;: &quot;text&quot;,
+    &quot;severity&quot;: &quot;low&quot;,
+    &quot;origin&quot;: &quot;build&quot;,
+    &quot;blueprint&quot;: &quot;FEATURE-Images.md&quot;,
+    &quot;story&quot;: null,
+    &quot;status&quot;: &quot;recommended&quot;,
+    &quot;archived&quot;: false,
+    &quot;title&quot;: &quot;Line endings inside image alt text&quot;,
+    &quot;description&quot;: &quot;Softbreak and hard break nodes in an image description are rendered as a newline in alt. The spec does not say how line endings appear in alt. I chose newline to match the plain-text rendering used by the reference implementations. Is that acceptable?&quot;,
+    &quot;options&quot;: [],
+    &quot;system_choice&quot;: &quot;Softbreak and hard break nodes in an image description are rendered as a newline in alt. The spec does not say how line endings appear in alt. I chose newline to match the plain-text rendering used by the reference implementations. Is that acceptable?&quot;
+  },
+  {
+    &quot;id&quot;: &quot;build-feature-inlinetext.md-adjacent-text-merging&quot;,
+    &quot;type&quot;: &quot;text&quot;,
+    &quot;severity&quot;: &quot;low&quot;,
+    &quot;origin&quot;: &quot;build&quot;,
+    &quot;blueprint&quot;: &quot;FEATURE-InlineText.md&quot;,
+    &quot;story&quot;: null,
+    &quot;status&quot;: &quot;recommended&quot;,
+    &quot;archived&quot;: false,
+    &quot;title&quot;: &quot;Adjacent text merging&quot;,
+    &quot;description&quot;: &quot;Text produced by escapes, entities and plain runs is merged into one text node. The spec only says a non-trigger run is one node, so I merged everything adjacent. Acceptable, or should escape and entity output stay as separate nodes?&quot;,
+    &quot;options&quot;: [],
+    &quot;system_choice&quot;: &quot;Text produced by escapes, entities and plain runs is merged into one text node. The spec only says a non-trigger run is one node, so I merged everything adjacent. Acceptable, or should escape and entity output stay as separate nodes?&quot;
+  },
+  {
+    &quot;id&quot;: &quot;build-feature-inlinetext.md-trigger-registration-validation&quot;,
+    &quot;type&quot;: &quot;text&quot;,
+    &quot;severity&quot;: &quot;low&quot;,
+    &quot;origin&quot;: &quot;build&quot;,
+    &quot;blueprint&quot;: &quot;FEATURE-InlineText.md&quot;,
+    &quot;story&quot;: null,
+    &quot;status&quot;: &quot;recommended&quot;,
+    &quot;archived&quot;: false,
+    &quot;title&quot;: &quot;Trigger registration validation&quot;,
+    &quot;description&quot;: &quot;register_handler rejects characters outside the trigger table with ValueError. The spec does not say what happens for other characters. Acceptable?&quot;,
+    &quot;options&quot;: [],
+    &quot;system_choice&quot;: &quot;register_handler rejects characters outside the trigger table with ValueError. The spec does not say what happens for other characters. Acceptable?&quot;
+  },
+  {
+    &quot;id&quot;: &quot;build-feature-linkreferencedefinitions.md-reference-map-title-for-a-definition-with-no-title&quot;,
+    &quot;type&quot;: &quot;text&quot;,
+    &quot;severity&quot;: &quot;low&quot;,
+    &quot;origin&quot;: &quot;build&quot;,
+    &quot;blueprint&quot;: &quot;FEATURE-LinkReferenceDefinitions.md&quot;,
+    &quot;story&quot;: null,
+    &quot;status&quot;: &quot;recommended&quot;,
+    &quot;archived&quot;: false,
+    &quot;title&quot;: &quot;Reference map title for a definition with no title&quot;,
+    &quot;description&quot;: &quot;The ARCHITECTURE contract types the reference map as dict[str, tuple[str, str]], so a definition without a title is stored with an empty-string title. A definition with an explicit empty title (\&quot;\&quot;) is stored the same way, so the two cases cannot be told apart. Inline link rendering in a later story will need to distinguish them if the spec examples require it. Is that acceptable, or should the contract allow None for an absent title?&quot;,
+    &quot;options&quot;: [],
+    &quot;system_choice&quot;: &quot;The ARCHITECTURE contract types the reference map as dict[str, tuple[str, str]], so a definition without a title is stored with an empty-string title. A definition with an explicit empty title (\&quot;\&quot;) is stored the same way, so the two cases cannot be told apart. Inline link rendering in a later story will need to distinguish them if the spec examples require it. Is that acceptable, or should the contract allow None for an absent title?&quot;
+  },
+  {
+    &quot;id&quot;: &quot;build-feature-listitems.md-list-item-start-is-not-in-the-block-start-hook-tuple&quot;,
+    &quot;type&quot;: &quot;text&quot;,
+    &quot;severity&quot;: &quot;low&quot;,
+    &quot;origin&quot;: &quot;build&quot;,
+    &quot;blueprint&quot;: &quot;FEATURE-ListItems.md&quot;,
+    &quot;story&quot;: null,
+    &quot;status&quot;: &quot;recommended&quot;,
+    &quot;archived&quot;: false,
+    &quot;title&quot;: &quot;List item start is not in the block-start hook tuple&quot;,
+    &quot;description&quot;: &quot;Block starts are a hook tuple, but list items reuse an open list, which the generic interrupt would close. I handle them in a separate _start_list_item path, checked after the hook tuple so thematic breaks keep precedence. Is that acceptable, or should list items move into the hook tuple on replan?&quot;,
+    &quot;options&quot;: [],
+    &quot;system_choice&quot;: &quot;Block starts are a hook tuple, but list items reuse an open list, which the generic interrupt would close. I handle them in a separate _start_list_item path, checked after the hook tuple so thematic breaks keep precedence. Is that acceptable, or should list items move into the hook tuple on replan?&quot;
+  },
+  {
+    &quot;id&quot;: &quot;build-feature-lists.md-blank-line-after-a-definitions-only-paragraph-inside-an-item&quot;,
+    &quot;type&quot;: &quot;text&quot;,
+    &quot;severity&quot;: &quot;low&quot;,
+    &quot;origin&quot;: &quot;build&quot;,
+    &quot;blueprint&quot;: &quot;FEATURE-Lists.md&quot;,
+    &quot;story&quot;: null,
+    &quot;status&quot;: &quot;recommended&quot;,
+    &quot;archived&quot;: false,
+    &quot;title&quot;: &quot;Blank line after a definitions-only paragraph inside an item&quot;,
+    &quot;description&quot;: &quot;Implemented the feature text literally: the blank line counts toward looseness even though the definition paragraph produces no block. &#x27;- [a]: /u&#x27; followed by a blank line and &#x27;  b&#x27; renders loose.&quot;,
+    &quot;options&quot;: [],
+    &quot;system_choice&quot;: &quot;Implemented the feature text literally: the blank line counts toward looseness even though the definition paragraph produces no block. &#x27;- [a]: /u&#x27; followed by a blank line and &#x27;  b&#x27; renders loose.&quot;
+  },
+  {
+    &quot;id&quot;: &quot;build-feature-lists.md-empty-list-item-followed-by-a-blank-line-and-a-sibling-item&quot;,
+    &quot;type&quot;: &quot;text&quot;,
+    &quot;severity&quot;: &quot;material&quot;,
+    &quot;origin&quot;: &quot;build&quot;,
+    &quot;blueprint&quot;: &quot;FEATURE-Lists.md&quot;,
+    &quot;story&quot;: null,
+    &quot;status&quot;: &quot;recommended&quot;,
+    &quot;archived&quot;: false,
+    &quot;title&quot;: &quot;Empty list item followed by a blank line and a sibling item&quot;,
+    &quot;description&quot;: &quot;Changed the existing expectation for &#x27;-\\n\\n- b&#x27; from tight to loose, matching spec example 317, which has the same structure. Two assertions in tests/test_list_items.py were updated. Is that acceptable, or should the earlier tight expectation be kept?&quot;,
+    &quot;options&quot;: [],
+    &quot;system_choice&quot;: &quot;Changed the existing expectation for &#x27;-\\n\\n- b&#x27; from tight to loose, matching spec example 317, which has the same structure. Two assertions in tests/test_list_items.py were updated. Is that acceptable, or should the earlier tight expectation be kept?&quot;
+  },
+  {
+    &quot;id&quot;: &quot;build-feature-paragraphs.md-first-line-indented-four-or-more-spaces&quot;,
+    &quot;type&quot;: &quot;text&quot;,
+    &quot;severity&quot;: &quot;low&quot;,
+    &quot;origin&quot;: &quot;build&quot;,
+    &quot;blueprint&quot;: &quot;FEATURE-Paragraphs.md&quot;,
+    &quot;story&quot;: null,
+    &quot;status&quot;: &quot;recommended&quot;,
+    &quot;archived&quot;: false,
+    &quot;title&quot;: &quot;First line indented four or more spaces&quot;,
+    &quot;description&quot;: &quot;Indented code is gated by a later story, so a paragraph-starting line indented four or more spaces is treated as paragraph text with its leading whitespace removed. The later indented-code story should register its block start ahead of this path. Is that acceptable?&quot;,
+    &quot;options&quot;: [],
+    &quot;system_choice&quot;: &quot;Indented code is gated by a later story, so a paragraph-starting line indented four or more spaces is treated as paragraph text with its leading whitespace removed. The later indented-code story should register its block start ahead of this path. Is that acceptable?&quot;
+  },
+  {
+    &quot;id&quot;: &quot;build-feature-tabs.md-partially-consumed-tabs&quot;,
+    &quot;type&quot;: &quot;text&quot;,
+    &quot;severity&quot;: &quot;low&quot;,
+    &quot;origin&quot;: &quot;build&quot;,
+    &quot;blueprint&quot;: &quot;FEATURE-Tabs.md&quot;,
+    &quot;story&quot;: null,
+    &quot;status&quot;: &quot;recommended&quot;,
+    &quot;archived&quot;: false,
+    &quot;title&quot;: &quot;Partially consumed tabs&quot;,
+    &quot;description&quot;: &quot;Options were expanding all leading whitespace to spaces or carrying absolute columns through the parser. I carried absolute columns, so whole tabs that remain in code output stay literal and only the consumed part of a tab becomes spaces. This matches the spec&#x27;s no-expansion rule. Accept, or revisit on replan?&quot;,
+    &quot;options&quot;: [],
+    &quot;system_choice&quot;: &quot;Options were expanding all leading whitespace to spaces or carrying absolute columns through the parser. I carried absolute columns, so whole tabs that remain in code output stay literal and only the consumed part of a tab becomes spaces. This matches the spec&#x27;s no-expansion rule. Accept, or revisit on replan?&quot;
+  }
+]
+</pre></article>
+</main>
+</body>
+</html>

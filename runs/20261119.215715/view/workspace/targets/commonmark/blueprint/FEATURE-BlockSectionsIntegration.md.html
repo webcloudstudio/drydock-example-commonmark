@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>workspace/targets/commonmark/blueprint/FEATURE-BlockSectionsIntegration.md</title>
+<link rel="stylesheet" href="../../../../../assets/kit.css">
+</head>
+<body>
+<main>
+<header class="fileheader"><div class="kind">Run artifact</div><h1>workspace/targets/commonmark/blueprint/FEATURE-BlockSectionsIntegration.md</h1><div class="filenav"><a href="../../../../../index.html">&larr; Report</a><a href="../../../../../workspace/targets/commonmark/blueprint/FEATURE-BlockSectionsIntegration.md">Raw file</a></div></header>
+<article class="doc"><hr>
+<p>drydock_blueprint_id: 75d09723-751a-4f89-acb4-b8a9256110bf drydock_core_id: 75d09723-751a-4f89-acb4-b8a9256110bf</p>
+<hr>
+<h1>FEATURE: Block Sections Integration</h1>
+<div class="scroll"><table><thead><tr><th>Field</th><th>Value</th></tr></thead><tbody><tr><td>Version</td><td>20261119 V1</td></tr><tr><td>Description</td><td>Integration gate running complete block-level corpus sections once all block and inline capabilities exist.</td></tr><tr><td>Phase</td><td>3</td></tr></tbody></table></div>
+<h2>Purpose</h2>
+<p>Block-level sections of the corpus contain examples that also need inline features built in later stories. This assembly story runs each such section in full against <code>./commonmark</code> and fixes any cross-feature defects it exposes. It adds no new capability.</p>
+<h2>Behavior</h2>
+<ul><li>Each section below is run complete through <code>sources/spec_tests.py</code> with an anchored section selector.</li><li>Defects revealed are fixed in the product code; <code>sources/</code> is never edited.</li></ul>
+<h2>Programmatic Acceptance</h2>
+<p>Sections gated here: Tabs, ATX headings, Paragraphs, Blank lines, Block quotes, Lists, HTML blocks.</p>
+<p>=== AC block-tabs ===<br>Intent: Every example in the Tabs section renders correctly, including tabs in code blocks, block quotes, list items and headings.<br>Suite: scoped<br>Probe: --dump-tests<br>Probe Count: json</p>
+<p>import os import subprocess import sys</p>
+<p>result = subprocess.run( [sys.executable, &quot;sources/spec_tests.py&quot;, &quot;--program&quot;, os.path.abspath(&quot;commonmark&quot;), &quot;--spec&quot;, &quot;sources/spec.txt&quot;, &quot;--pattern&quot;, &quot;^Tabs$&quot;], capture_output=True, text=True, ) print(result.stdout) print(result.stderr, file=sys.stderr) assert result.returncode == 0 === END AC block-tabs ===</p>
+<p>=== AC block-atx ===<br>Intent: Every example in the ATX headings section renders correctly, including inline content in headings and closing sequences.<br>Suite: scoped<br>Probe: --dump-tests<br>Probe Count: json</p>
+<p>import os import subprocess import sys</p>
+<p>result = subprocess.run( [sys.executable, &quot;sources/spec_tests.py&quot;, &quot;--program&quot;, os.path.abspath(&quot;commonmark&quot;), &quot;--spec&quot;, &quot;sources/spec.txt&quot;, &quot;--pattern&quot;, &quot;^ATX headings$&quot;], capture_output=True, text=True, ) print(result.stdout) print(result.stderr, file=sys.stderr) assert result.returncode == 0 === END AC block-atx ===</p>
+<p>=== AC block-paragraphs ===<br>Intent: Every example in the Paragraphs section renders correctly, including indentation and hard breaks inside paragraphs.<br>Suite: scoped<br>Probe: --dump-tests<br>Probe Count: json</p>
+<p>import os import subprocess import sys</p>
+<p>result = subprocess.run( [sys.executable, &quot;sources/spec_tests.py&quot;, &quot;--program&quot;, os.path.abspath(&quot;commonmark&quot;), &quot;--spec&quot;, &quot;sources/spec.txt&quot;, &quot;--pattern&quot;, &quot;^Paragraphs$&quot;], capture_output=True, text=True, ) print(result.stdout) print(result.stderr, file=sys.stderr) assert result.returncode == 0 === END AC block-paragraphs ===</p>
+<p>=== AC block-blank-lines ===<br>Intent: Every example in the Blank lines section renders correctly, including leading and trailing blank lines being ignored.<br>Suite: scoped<br>Probe: --dump-tests<br>Probe Count: json</p>
+<p>import os import subprocess import sys</p>
+<p>result = subprocess.run( [sys.executable, &quot;sources/spec_tests.py&quot;, &quot;--program&quot;, os.path.abspath(&quot;commonmark&quot;), &quot;--spec&quot;, &quot;sources/spec.txt&quot;, &quot;--pattern&quot;, &quot;^Blank lines$&quot;], capture_output=True, text=True, ) print(result.stdout) print(result.stderr, file=sys.stderr) assert result.returncode == 0 === END AC block-blank-lines ===</p>
+<p>=== AC block-quotes ===<br>Intent: Every example in the Block quotes section renders correctly, including lazy continuation and nesting.<br>Suite: scoped<br>Probe: --dump-tests<br>Probe Count: json</p>
+<p>import os import subprocess import sys</p>
+<p>result = subprocess.run( [sys.executable, &quot;sources/spec_tests.py&quot;, &quot;--program&quot;, os.path.abspath(&quot;commonmark&quot;), &quot;--spec&quot;, &quot;sources/spec.txt&quot;, &quot;--pattern&quot;, &quot;^Block quotes$&quot;], capture_output=True, text=True, ) print(result.stdout) print(result.stderr, file=sys.stderr) assert result.returncode == 0 === END AC block-quotes ===</p>
+<p>=== AC block-lists ===<br>Intent: Every example in the Lists section renders correctly, including list types, start numbers and tight versus loose rendering.<br>Suite: scoped<br>Probe: --dump-tests<br>Probe Count: json</p>
+<p>import os import subprocess import sys</p>
+<p>result = subprocess.run( [sys.executable, &quot;sources/spec_tests.py&quot;, &quot;--program&quot;, os.path.abspath(&quot;commonmark&quot;), &quot;--spec&quot;, &quot;sources/spec.txt&quot;, &quot;--pattern&quot;, &quot;^Lists$&quot;], capture_output=True, text=True, ) print(result.stdout) print(result.stderr, file=sys.stderr) assert result.returncode == 0 === END AC block-lists ===</p>
+<p>=== AC block-html-blocks ===<br>Intent: Every example in the HTML blocks section renders correctly across all seven start and end condition kinds, including inline content after blocks end.<br>Suite: scoped<br>Probe: --dump-tests<br>Probe Count: json</p>
+<p>import os import subprocess import sys</p>
+<p>result = subprocess.run( [sys.executable, &quot;sources/spec_tests.py&quot;, &quot;--program&quot;, os.path.abspath(&quot;commonmark&quot;), &quot;--spec&quot;, &quot;sources/spec.txt&quot;, &quot;--pattern&quot;, &quot;^HTML blocks$&quot;], capture_output=True, text=True, ) print(result.stdout) print(result.stderr, file=sys.stderr) assert result.returncode == 0 === END AC block-html-blocks ===</p>
+<h2>User Acceptance</h2>
+<ul><li>None.</li></ul>
+<h2>Guardrails</h2>
+<ul><li>Do not edit anything under <code>sources/</code>; fix defects in the product code only.</li><li>Do not filter or special-case spec examples.</li><li>Each selector must be anchored to a heading that owns examples.</li></ul></article>
+</main>
+</body>
+</html>

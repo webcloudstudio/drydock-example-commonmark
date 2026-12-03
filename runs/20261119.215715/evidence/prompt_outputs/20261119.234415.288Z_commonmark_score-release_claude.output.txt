@@ -1,0 +1,20 @@
+```json
+{
+  "criteria": [
+    {
+      "id": "st-001",
+      "verdict": "MET",
+      "rationale": "The governed full gate ran `sh sources/full_test.sh` against the tree and returned 0 with 655 passed, 0 failed, 0 errored, and 0 skipped.",
+      "evidence": [
+        "governed_gate full: outcome PASS, argv [sh, sources/full_test.sh], return_code 0, timed_out false",
+        "governed_gate stdout: \"655 passed, 0 failed, 0 errored, 0 skipped\"",
+        "code identity 515309651d79a67d2d12d64d6cf57a7a0cd22e92, dirty false (tree is clean against the identity the gate ran on)"
+      ]
+    }
+  ],
+  "improvements": [
+    "Add observable criteria for the parts of the CommonMark deliverable the conformance suite does not cover, such as a CLI or library entry point that renders a given Markdown string to the expected HTML, each with a command or probe a grader can run.",
+    "Add a criterion that the full gate was run against the release tree itself, so the pass is tied to the artifact being shipped and not only to the code identity recorded in the facts."
+  ]
+}
+```

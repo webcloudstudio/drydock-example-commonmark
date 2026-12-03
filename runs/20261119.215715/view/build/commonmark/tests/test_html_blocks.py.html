@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>build/commonmark/tests/test_html_blocks.py</title>
+<link rel="stylesheet" href="../../../../assets/kit.css">
+</head>
+<body>
+<main>
+<header class="fileheader"><div class="kind">Run artifact</div><h1>build/commonmark/tests/test_html_blocks.py</h1><div class="filenav"><a href="../../../../index.html">&larr; Report</a><a href="../../../../build/commonmark/tests/test_html_blocks.py">Raw file</a></div></header>
+<article class="doc"><pre>&quot;&quot;&quot;HTML blocks: the seven start and end condition kinds, raw output and interruption rules.&quot;&quot;&quot;
+
+import pytest
+
+from commonmark_core import markdown_to_html
+from commonmark_core.blocks import parse_blocks
+
+
+def html_blocks(lines):
+    return [child for child in parse_blocks(lines).children if child.type == &quot;html_block&quot;]
+
+
+def kinds(lines):
+    return [child.type for child in parse_blocks(lines).children]
+
+
+# Kind 1: &lt;pre&gt;, &lt;script&gt;, &lt;style&gt;, &lt;textarea&gt;; ends at the matching closing tag.
+@pytest.mark.parametrize(&quot;tag&quot;, [&quot;pre&quot;, &quot;script&quot;, &quot;style&quot;, &quot;textarea&quot;, &quot;PRE&quot;])
+def test_kind1_start_tags_are_html_blocks(tag):
+    assert kinds([f&quot;&lt;{tag}&gt;&quot;, &quot;x&quot;]) == [&quot;html_block&quot;]
+
+
+def test_kind1_block_may_contain_blank_lines_until_end_tag():
+    assert markdown_to_html(&quot;&lt;pre&gt;\n\nx\n&lt;/pre&gt;\nafter\n&quot;) == &quot;&lt;pre&gt;\n\nx\n&lt;/pre&gt;\n&lt;p&gt;after&lt;/p&gt;\n&quot;
+
+
+def test_kind1_end_tag_on_same_line_closes_immediately():
+    assert markdown_to_html(&quot;&lt;script&gt;a&lt;/script&gt;\nb\n&quot;) == &quot;&lt;script&gt;a&lt;/script&gt;\n&lt;p&gt;b&lt;/p&gt;\n&quot;
+
+
+def test_kind1_end_tag_need_not_match_start_tag():
+    assert markdown_to_html(&quot;&lt;style&gt;\na\n&lt;/pre&gt;\n\nb\n&quot;) == &quot;&lt;style&gt;\na\n&lt;/pre&gt;\n&lt;p&gt;b&lt;/p&gt;\n&quot;
+
+
+def test_kind1_without_end_runs_to_document_end():
+    assert markdown_to_html(&quot;&lt;style&gt;\na\n\nb\n&quot;) == &quot;&lt;style&gt;\na\n\nb\n&quot;
+
+
+def test_kind1_requires_separator_after_tag_name():
+    # &quot;&lt;prefix&gt;&quot; is not kind 1, so it is a kind 7 block that ends at the blank line.
+    assert markdown_to_html(&quot;&lt;prefix&gt;\n\nx\n&quot;) == &quot;&lt;prefix&gt;\n&lt;p&gt;x&lt;/p&gt;\n&quot;
+
+
+# Kind 2: comments; ends at --&gt;.
+def test_kind2_comment_may_span_blank_lines():
+    assert markdown_to_html(&quot;&lt;!-- a\n\nb --&gt;\nc\n&quot;) == &quot;&lt;!-- a\n\nb --&gt;\n&lt;p&gt;c&lt;/p&gt;\n&quot;
+
+
+def test_kind2_comment_on_one_line_is_single_line_block():
+    assert markdown_to_html(&quot;&lt;!-- foo --&gt;\nbar\n&quot;) == &quot;&lt;!-- foo --&gt;\n&lt;p&gt;bar&lt;/p&gt;\n&quot;
+
+
+# Kind 3: processing instructions; ends at ?&gt;.
+def test_kind3_processing_instruction_ends_at_terminator():
+    assert markdown_to_html(&quot;&lt;?php\n\necho 1;\n?&gt;\nx\n&quot;) == &quot;&lt;?php\n\necho 1;\n?&gt;\n&lt;p&gt;x&lt;/p&gt;\n&quot;
+
+
+# Kind 4: declarations; ends at &gt;.
+def test_kind4_declaration_is_one_line_block():
+    assert markdown_to_html(&quot;&lt;!DOCTYPE html&gt;\nx\n&quot;) == &quot;&lt;!DOCTYPE html&gt;\n&lt;p&gt;x&lt;/p&gt;\n&quot;
+
+
+def test_kind4_needs_letter_after_bang():
+    assert kinds([&quot;&lt;! foo&gt;&quot;]) == [&quot;paragraph&quot;]
+
+
+# Kind 5: CDATA; ends at ]]&gt;.
+def test_kind5_cdata_may_span_blank_lines_until_terminator():
+    assert markdown_to_html(&quot;&lt;![CDATA[\na\n\nb ]]&gt;\nc\n&quot;) == (
+        &quot;&lt;![CDATA[\na\n\nb ]]&gt;\n&lt;p&gt;c&lt;/p&gt;\n&quot;
+    )
+
+
+def test_kind5_is_not_treated_as_kind4():
+    assert markdown_to_html(&quot;&lt;![CDATA[x]]&gt;\n&quot;) == &quot;&lt;![CDATA[x]]&gt;\n&quot;
+
+
+# Kind 6: block-level tag names; ends at a blank line.
+@pytest.mark.parametrize(&quot;tag&quot;, [&quot;div&quot;, &quot;table&quot;, &quot;h1&quot;, &quot;/div&quot;, &quot;DIV&quot;, &quot;p&quot;, &quot;section&quot;])
+def test_kind6_block_level_tags_start_blocks(tag):
+    assert kinds([f&quot;&lt;{tag}&gt;&quot;, &quot;x&quot;]) == [&quot;html_block&quot;]
+
+
+def test_kind6_block_ends_at_blank_line_which_is_not_included():
+    assert markdown_to_html(&quot;&lt;div&gt;\nfoo\n\nbar\n&quot;) == &quot;&lt;div&gt;\nfoo\n&lt;p&gt;bar&lt;/p&gt;\n&quot;
+
+
+def test_kind6_tag_may_be_followed_by_self_closing_marker():
+    assert kinds([&quot;&lt;hr/&gt;&quot;, &quot;x&quot;]) == [&quot;html_block&quot;]
+
+
+def test_kind6_tag_name_must_end_at_separator():
+    # &quot;&lt;divx&gt;&quot; is not kind 6, and as a kind 7 tag it cannot interrupt a paragraph.
+    assert kinds([&quot;foo&quot;, &quot;&lt;divx&gt;&quot;]) == [&quot;paragraph&quot;]
+
+
+def test_kind6_non_block_tag_cannot_interrupt_paragraph():
+    # &quot;&lt;span&gt;&quot; is only a kind 7 start, which cannot interrupt a paragraph.
+    assert kinds([&quot;foo&quot;, &quot;&lt;span&gt;&quot;]) == [&quot;paragraph&quot;]
+
+
+def test_kind6_can_interrupt_paragraph():
+    assert markdown_to_html(&quot;foo\n&lt;div&gt;\nbar\n&quot;) == &quot;&lt;p&gt;foo&lt;/p&gt;\n&lt;div&gt;\nbar\n&quot;
+
+
+# Kind 7: complete open or closing tag alone on its line; ends at a blank line.
+def test_kind7_open_tag_alone_starts_block():
+    assert markdown_to_html(&#x27;&lt;a href=&quot;x&quot;&gt;\nfoo\n&#x27;) == &#x27;&lt;a href=&quot;x&quot;&gt;\nfoo\n&#x27;
+
+
+def test_kind7_closing_tag_alone_starts_block():
+    assert markdown_to_html(&quot;&lt;/a&gt;\nfoo\n&quot;) == &quot;&lt;/a&gt;\nfoo\n&quot;
+
+
+def test_kind7_any_tag_name_may_start_block():
+    assert kinds([&quot;&lt;Warning&gt;&quot;, &quot;x&quot;]) == [&quot;html_block&quot;]
+
+
+def test_kind7_attributes_with_quoted_and_bare_values():
+    assert kinds([&quot;&lt;a b=c d=&#x27;e&#x27; f=\&quot;g\&quot;&gt;&quot;, &quot;x&quot;]) == [&quot;html_block&quot;]
+
+
+def test_kind7_trailing_text_on_line_is_not_a_tag_block():
+    assert kinds([&#x27;&lt;a href=&quot;x&quot;&gt; foo&#x27;, &quot;x&quot;]) == [&quot;paragraph&quot;]
+
+
+def test_kind7_cannot_interrupt_paragraph():
+    assert kinds([&quot;foo&quot;, &#x27;&lt;a href=&quot;x&quot;&gt;&#x27;]) == [&quot;paragraph&quot;]
+
+
+def test_kind7_excludes_raw_text_tag_names():
+    # &quot;&lt;script&gt;&quot; is kind 1, so it runs to its end tag, not to the blank line that would end kind 7.
+    assert markdown_to_html(&quot;&lt;script&gt;\na\n\nb\n&quot;) == &quot;&lt;script&gt;\na\n\nb\n&quot;
+    # &quot;&lt;/style&gt;&quot; is not a kind 1 start and is excluded from kind 7, so it is paragraph text.
+    assert kinds([&quot;&lt;/style&gt;&quot;, &quot;x&quot;]) == [&quot;paragraph&quot;]
+
+
+# Start rules shared by kinds.
+def test_html_block_with_four_spaces_of_indentation_is_indented_code():
+    assert kinds([&quot;    &lt;div&gt;&quot;]) == [&quot;code_block&quot;]
+    assert &quot;html_block&quot; not in kinds([&quot;    &lt;div&gt;&quot;, &quot;x&quot;])
+
+
+def test_html_start_with_three_spaces_is_html_and_keeps_indentation():
+    assert markdown_to_html(&quot;   &lt;div&gt;\nx\n&quot;) == &quot;   &lt;div&gt;\nx\n&quot;
+
+
+def test_html_block_content_is_emitted_unescaped():
+    assert markdown_to_html(&#x27;&lt;div title=&quot;a&amp;b&quot;&gt;\n&lt;x&gt;\n\n&#x27;) == &#x27;&lt;div title=&quot;a&amp;b&quot;&gt;\n&lt;x&gt;\n&#x27;
+
+
+def test_html_block_keeps_leading_indentation_of_inner_lines():
+    assert markdown_to_html(&quot;&lt;div&gt;\n    &lt;span&gt;\n\n&quot;) == &quot;&lt;div&gt;\n    &lt;span&gt;\n&quot;
+
+
+def test_markdown_inside_html_block_stays_raw():
+    assert markdown_to_html(&quot;&lt;div&gt;\n# not heading\n```\n&quot;) == &quot;&lt;div&gt;\n# not heading\n```\n&quot;
+
+
+def test_html_block_is_closed_and_typed_with_kind():
+    block = html_blocks([&quot;&lt;!-- x --&gt;&quot;])[0]
+    assert block.attrs[&quot;kind&quot;] == 2
+    assert block.is_open is False
+</pre></article>
+</main>
+</body>
+</html>

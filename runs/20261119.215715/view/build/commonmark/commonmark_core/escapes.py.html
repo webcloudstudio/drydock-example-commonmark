@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>build/commonmark/commonmark_core/escapes.py</title>
+<link rel="stylesheet" href="../../../../assets/kit.css">
+</head>
+<body>
+<main>
+<header class="fileheader"><div class="kind">Run artifact</div><h1>build/commonmark/commonmark_core/escapes.py</h1><div class="filenav"><a href="../../../../index.html">&larr; Report</a><a href="../../../../build/commonmark/commonmark_core/escapes.py">Raw file</a></div></header>
+<article class="doc"><pre>&quot;&quot;&quot;Backslash escape helpers shared by the inline scanner, link parsing and info strings.&quot;&quot;&quot;
+
+from __future__ import annotations
+
+import string
+
+BACKSLASH = &quot;\\&quot;
+ASCII_PUNCTUATION = frozenset(string.punctuation)
+
+
+def unescape_backslashes(s: str) -&gt; str:
+    &quot;&quot;&quot;Replace each backslash-escaped ASCII punctuation character with that character.
+
+    A backslash before anything else, or at the end of the string, stays literal. An escaped
+    backslash consumes the escaping, so the character after it is not escaped.
+    &quot;&quot;&quot;
+    result: list[str] = []
+    index = 0
+    length = len(s)
+    while index &lt; length:
+        char = s[index]
+        if char == BACKSLASH and index + 1 &lt; length and s[index + 1] in ASCII_PUNCTUATION:
+            result.append(s[index + 1])
+            index += 2
+        else:
+            result.append(char)
+            index += 1
+    return &quot;&quot;.join(result)
+
+
+def is_escaped(text: str, pos: int) -&gt; bool:
+    &quot;&quot;&quot;Return True iff ``text[pos]`` is ASCII punctuation preceded by an odd-length backslash run.&quot;&quot;&quot;
+    if not 0 &lt;= pos &lt; len(text) or text[pos] not in ASCII_PUNCTUATION:
+        return False
+    run = 0
+    index = pos - 1
+    while index &gt;= 0 and text[index] == BACKSLASH:
+        run += 1
+        index -= 1
+    return run % 2 == 1
+</pre></article>
+</main>
+</body>
+</html>

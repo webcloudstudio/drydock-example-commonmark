@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>evidence/prompt_outputs/20261119.222141.199Z_commonmark_lineage_attribute_claude.output.txt</title>
+<link rel="stylesheet" href="../../../assets/kit.css">
+</head>
+<body>
+<main>
+<header class="fileheader"><div class="kind">Run artifact</div><h1>evidence/prompt_outputs/20261119.222141.199Z_commonmark_lineage_attribute_claude.output.txt</h1><div class="filenav"><a href="../../../index.html">&larr; Report</a><a href="../../../evidence/prompt_outputs/20261119.222141.199Z_commonmark_lineage_attribute_claude.output.txt">Raw file</a></div></header>
+<article class="doc"><pre>&lt;requirement name=&quot;convert-markdown-via-program&quot; stories=&quot;&quot;&gt;
+    self.to_html = lambda x: pipe_through_prog(prog, x)
+&lt;/requirement&gt;
+&lt;requirement name=&quot;convert-markdown-via-library&quot; stories=&quot;&quot;&gt;
+    self.to_html = lambda x: use_library(markdown, x)
+&lt;/requirement&gt;
+&lt;requirement name=&quot;locate-library-per-platform&quot; stories=&quot;&quot;&gt;
+            if sysname == &#x27;Darwin&#x27;:
+                libname = &quot;libcmark.dylib&quot;
+            elif sysname == &#x27;Windows&#x27;:
+                libname = &quot;cmark.dll&quot;
+            else:
+                libname = &quot;libcmark.so&quot;
+            if library_dir:
+                libpath = os.path.join(library_dir, libname)
+            else:
+                libpath = os.path.join(&quot;build&quot;, &quot;src&quot;, libname)
+&lt;/requirement&gt;
+&lt;unattached story=&quot;foundation&quot;/&gt;
+&lt;unattached story=&quot;cli-001&quot;/&gt;
+&lt;unattached story=&quot;leaf-paragraphs&quot;/&gt;
+&lt;unattached story=&quot;inl-002&quot;/&gt;
+&lt;unattached story=&quot;inl-003&quot;/&gt;
+&lt;unattached story=&quot;leaf-thematic&quot;/&gt;
+&lt;unattached story=&quot;leaf-indented-code&quot;/&gt;
+&lt;unattached story=&quot;leaf-linkref&quot;/&gt;
+&lt;unattached story=&quot;leaf-atx&quot;/&gt;
+&lt;unattached story=&quot;leaf-fenced&quot;/&gt;
+&lt;unattached story=&quot;leaf-html-blocks&quot;/&gt;
+&lt;unattached story=&quot;cont-blockquote&quot;/&gt;
+&lt;unattached story=&quot;cont-list-items&quot;/&gt;
+&lt;unattached story=&quot;cont-lists&quot;/&gt;
+&lt;unattached story=&quot;leaf-setext&quot;/&gt;
+&lt;unattached story=&quot;cont-tabs&quot;/&gt;
+&lt;unattached story=&quot;inl-001&quot;/&gt;
+&lt;unattached story=&quot;inl-004&quot;/&gt;
+&lt;unattached story=&quot;inl-009&quot;/&gt;
+&lt;unattached story=&quot;inl-010&quot;/&gt;
+&lt;unattached story=&quot;inl-005&quot;/&gt;
+&lt;unattached story=&quot;inl-011&quot;/&gt;
+&lt;unattached story=&quot;inl-006&quot;/&gt;
+&lt;unattached story=&quot;inl-007&quot;/&gt;
+&lt;unattached story=&quot;inl-008&quot;/&gt;
+&lt;unattached story=&quot;integration-block-sections&quot;/&gt;
+&lt;unattached story=&quot;integration-inline-sections&quot;/&gt;
+&lt;unattached story=&quot;verify-001&quot;/&gt;</pre></article>
+</main>
+</body>
+</html>

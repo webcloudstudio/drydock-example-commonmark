@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>build/commonmark/tests/test_hard_breaks.py</title>
+<link rel="stylesheet" href="../../../../assets/kit.css">
+</head>
+<body>
+<main>
+<header class="fileheader"><div class="kind">Run artifact</div><h1>build/commonmark/tests/test_hard_breaks.py</h1><div class="filenav"><a href="../../../../index.html">&larr; Report</a><a href="../../../../build/commonmark/tests/test_hard_breaks.py">Raw file</a></div></header>
+<article class="doc"><pre>&quot;&quot;&quot;Hard line breaks: two trailing spaces or a trailing backslash before a line ending.
+
+Read-back is through ``markdown_to_html`` (the HTML string) and ``parse_inlines`` (the node tree).
+Expected values come from the specification and the hard-break feature.
+&quot;&quot;&quot;
+
+import pytest
+
+from commonmark_core import markdown_to_html
+from commonmark_core.inlines import parse_inlines
+
+REFMAP: dict[str, tuple[str, str]] = {}
+
+
+def shape(nodes):
+    return [(node.type, node.text, shape(node.children)) for node in nodes]
+
+
+def para(inner):
+    return f&quot;&lt;p&gt;{inner}&lt;/p&gt;\n&quot;
+
+
+@pytest.mark.parametrize(
+    (&quot;source&quot;, &quot;expected&quot;),
+    [
+        (&quot;foo  \nbar&quot;, &quot;foo&lt;br /&gt;\nbar&quot;),  # spec 636: two trailing spaces
+        (&quot;foo\\\nbar&quot;, &quot;foo&lt;br /&gt;\nbar&quot;),  # spec 637: trailing backslash
+        (&quot;foo     \nbar&quot;, &quot;foo&lt;br /&gt;\nbar&quot;),  # spec 638: more than two spaces, one break
+        (&quot;foo  \n     bar&quot;, &quot;foo&lt;br /&gt;\nbar&quot;),  # spec 639: leading spaces dropped
+        (&quot;foo\\\n     bar&quot;, &quot;foo&lt;br /&gt;\nbar&quot;),  # spec 640: leading spaces dropped after backslash
+        (&quot;*foo  \nbar*&quot;, &quot;&lt;em&gt;foo&lt;br /&gt;\nbar&lt;/em&gt;&quot;),  # break inside emphasis
+        (&quot;*foo\\\nbar*&quot;, &quot;&lt;em&gt;foo&lt;br /&gt;\nbar&lt;/em&gt;&quot;),
+        (&quot;foo\\\\\nbar&quot;, &quot;foo\\\nbar&quot;),  # escaped backslash is not a break: a soft break
+        (&quot;foo\\\\\\\nbar&quot;, &quot;foo\\&lt;br /&gt;\nbar&quot;),  # three backslashes: escape, then a break
+        (&quot;foo \nbar&quot;, &quot;foo\nbar&quot;),  # one trailing space is a soft break
+        (&quot;foo\nbar&quot;, &quot;foo\nbar&quot;),
+        (&quot;foo\t\nbar&quot;, &quot;foo\nbar&quot;),  # tabs never make a hard break
+    ],
+)
+def test_hard_break_end_to_end(source, expected):
+    assert markdown_to_html(source) == para(expected)
+
+
+@pytest.mark.parametrize(
+    (&quot;source&quot;, &quot;expected&quot;),
+    [
+        (&quot;foo\\&quot;, &quot;foo\\&quot;),  # spec 647: a backslash at the end of a paragraph is literal
+        (&quot;foo  &quot;, &quot;foo&quot;),  # spec 648: trailing spaces at the end of a paragraph are stripped
+        (&quot;foo\\\n&quot;, &quot;foo\\&quot;),
+    ],
+)
+def test_no_break_at_the_end_of_a_paragraph(source, expected):
+    assert markdown_to_html(source) == para(expected)
+
+
+def test_backslash_at_end_of_atx_heading_stays_literal():
+    # Spec 649.
+    assert markdown_to_html(&quot;# foo\\&quot;) == &quot;&lt;h1&gt;foo\\&lt;/h1&gt;\n&quot;
+
+
+def test_trailing_spaces_at_end_of_atx_heading_are_stripped():
+    # Spec 650.
+    assert markdown_to_html(&quot;## foo  &quot;) == &quot;&lt;h2&gt;foo&lt;/h2&gt;\n&quot;
+
+
+def test_code_span_line_ending_with_spaces_is_a_space_not_a_break():
+    # Spec 643: the line ending becomes a space inside a code span.
+    assert markdown_to_html(&quot;`foo  \nbar`&quot;) == para(&quot;&lt;code&gt;foo   bar&lt;/code&gt;&quot;)
+
+
+def test_code_span_trailing_backslash_stays_literal():
+    # Spec 644.
+    assert markdown_to_html(&quot;`foo\\\nbar`&quot;) == para(&quot;&lt;code&gt;foo\\ bar&lt;/code&gt;&quot;)
+
+
+def test_raw_html_tag_spanning_two_lines_keeps_its_trailing_spaces_verbatim():
+    # Spec 645: the tag is passed through unchanged and no break is made.
+    assert markdown_to_html(&#x27;&lt;a href=&quot;foo  \nbar&quot;&gt;&#x27;) == para(&#x27;&lt;a href=&quot;foo  \nbar&quot;&gt;&#x27;)
+
+
+def test_raw_html_tag_spanning_two_lines_keeps_its_backslash_verbatim():
+    # Spec 646.
+    assert markdown_to_html(&#x27;&lt;a href=&quot;foo\\\nbar&quot;&gt;&#x27;) == para(&#x27;&lt;a href=&quot;foo\\\nbar&quot;&gt;&#x27;)
+
+
+def test_hard_break_node_is_a_node_between_its_text():
+    assert shape(parse_inlines(&quot;ab  \ncd&quot;, REFMAP)) == [
+        (&quot;text&quot;, &quot;ab&quot;, []),
+        (&quot;hard_break&quot;, &quot;&quot;, []),
+        (&quot;text&quot;, &quot;cd&quot;, []),
+    ]
+
+
+def test_backslash_hard_break_removes_the_backslash_from_text():
+    assert shape(parse_inlines(&quot;ab\\\ncd&quot;, REFMAP)) == [
+        (&quot;text&quot;, &quot;ab&quot;, []),
+        (&quot;hard_break&quot;, &quot;&quot;, []),
+        (&quot;text&quot;, &quot;cd&quot;, []),
+    ]
+
+
+def test_backslash_alone_before_line_ending_leaves_no_empty_text_node():
+    assert shape(parse_inlines(&quot;\\\ncd&quot;, REFMAP)) == [
+        (&quot;hard_break&quot;, &quot;&quot;, []),
+        (&quot;text&quot;, &quot;cd&quot;, []),
+    ]
+
+
+def test_soft_break_node_is_kept_for_a_single_space():
+    assert shape(parse_inlines(&quot;ab \ncd&quot;, REFMAP)) == [
+        (&quot;text&quot;, &quot;ab&quot;, []),
+        (&quot;softbreak&quot;, &quot;\n&quot;, []),
+        (&quot;text&quot;, &quot;cd&quot;, []),
+    ]
+</pre></article>
+</main>
+</body>
+</html>

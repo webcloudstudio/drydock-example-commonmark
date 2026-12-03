@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>workspace/targets/commonmark/blueprint/VERIFICATION.md</title>
+<link rel="stylesheet" href="../../../../../assets/kit.css">
+</head>
+<body>
+<main>
+<header class="fileheader"><div class="kind">Run artifact</div><h1>workspace/targets/commonmark/blueprint/VERIFICATION.md</h1><div class="filenav"><a href="../../../../../index.html">&larr; Report</a><a href="../../../../../workspace/targets/commonmark/blueprint/VERIFICATION.md">Raw file</a></div></header>
+<article class="doc"><hr>
+<p>drydock_blueprint_id: 6495d3ff-dfd9-456e-8ea9-2c7a6ceba379 drydock_core_id: 6495d3ff-dfd9-456e-8ea9-2c7a6ceba379</p>
+<hr>
+<h1>FEATURE: Verification</h1>
+<div class="scroll"><table><thead><tr><th>Field</th><th>Value</th></tr></thead><tbody><tr><td>Version</td><td>20261119 V1</td></tr><tr><td>Description</td><td>Terminal release gate that runs the complete supplied CommonMark conformance suite.</td></tr></tbody></table></div>
+<h2>Purpose</h2>
+<p>This is the terminal story. Every block, inline and integration story precedes it. It confirms that <code>./commonmark</code> passes the complete unfiltered conformance suite through the supplied scoring entry point <code>sh sources/full_test.sh</code>.</p>
+<p>Sea Trials: st-001</p>
+<h2>Behavior</h2>
+<ul><li><code>sh sources/full_test.sh</code> runs from the application root with the inherited environment.</li><li>The script and every other file under <code>sources/</code> are supplied and read-only. They are neither authored nor modified here.</li></ul>
+<h2>Programmatic Acceptance</h2>
+<p>=== AC full-conformance ===<br>Intent: The completed parser passes the entire supplied conformance suite when run through the supplied scoring script.<br>Suite: full<br>Requires: executable=sh; scope=test</p>
+<p>import subprocess import sys</p>
+<p>result = subprocess.run([&quot;sh&quot;, &quot;sources/full_test.sh&quot;], capture_output=True, text=True) print(result.stdout) print(result.stderr, file=sys.stderr) assert result.returncode == 0 === END AC full-conformance ===</p>
+<h2>User Acceptance</h2>
+<ul><li>None.</li></ul>
+<h2>Guardrails</h2>
+<ul><li>Never modify <code>sources/full_test.sh</code>, <code>sources/spec_tests.py</code>, <code>sources/cmark.py</code>, <code>sources/normalize.py</code> or <code>sources/spec.txt</code>.</li><li>Never filter tests or special-case spec examples to pass the suite.</li><li>No public Markdown implementation may be used.</li></ul></article>
+</main>
+</body>
+</html>

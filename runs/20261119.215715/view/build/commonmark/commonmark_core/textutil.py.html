@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>build/commonmark/commonmark_core/textutil.py</title>
+<link rel="stylesheet" href="../../../../assets/kit.css">
+</head>
+<body>
+<main>
+<header class="fileheader"><div class="kind">Run artifact</div><h1>build/commonmark/commonmark_core/textutil.py</h1><div class="filenav"><a href="../../../../index.html">&larr; Report</a><a href="../../../../build/commonmark/commonmark_core/textutil.py">Raw file</a></div></header>
+<article class="doc"><pre>&quot;&quot;&quot;HTML escaping and URL percent-encoding helpers.&quot;&quot;&quot;
+
+from __future__ import annotations
+
+import urllib.parse
+
+# Characters left as-is by encode_url: ASCII letters, digits and the URL delimiters that carry
+# structure. Space, backslash, brackets, backtick, control characters, quotes, angle brackets, a
+# lone &quot;%&quot; and non-ASCII characters are percent-encoded, as the specification&#x27;s autolink examples
+# show (for example &quot;[&quot; becomes &quot;%5B&quot;).
+_URL_SAFE = frozenset(
+    &quot;ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789&quot;
+    &quot;-._~:/?#@!$&amp;&#x27;()*+,;=&quot;
+)
+_HEX_DIGITS = frozenset(&quot;0123456789abcdefABCDEF&quot;)
+
+
+def escape_html(text: str) -&gt; str:
+    &quot;&quot;&quot;Escape ``&amp;``, ``&lt;``, ``&gt;`` and ``&quot;`` for use in HTML text and attribute values.&quot;&quot;&quot;
+    return (
+        text.replace(&quot;&amp;&quot;, &quot;&amp;amp;&quot;)
+        .replace(&quot;&lt;&quot;, &quot;&amp;lt;&quot;)
+        .replace(&quot;&gt;&quot;, &quot;&amp;gt;&quot;)
+        .replace(&#x27;&quot;&#x27;, &quot;&amp;quot;&quot;)
+    )
+
+
+def encode_url(url: str) -&gt; str:
+    &quot;&quot;&quot;Percent-encode characters outside the safe set as UTF-8 bytes.
+
+    Existing ``%XX`` escapes (two hex digits after ``%``) are left unchanged; any other ``%`` is
+    encoded as ``%25``.
+    &quot;&quot;&quot;
+    result: list[str] = []
+    index = 0
+    length = len(url)
+    while index &lt; length:
+        char = url[index]
+        if char == &quot;%&quot; and _is_hex_pair(url, index + 1):
+            result.append(url[index : index + 3])
+            index += 3
+            continue
+        if char in _URL_SAFE:
+            result.append(char)
+        else:
+            result.append(urllib.parse.quote(char, safe=&quot;&quot;))
+        index += 1
+    return &quot;&quot;.join(result)
+
+
+def _is_hex_pair(url: str, start: int) -&gt; bool:
+    pair = url[start : start + 2]
+    return len(pair) == 2 and all(c in _HEX_DIGITS for c in pair)
+</pre></article>
+</main>
+</body>
+</html>

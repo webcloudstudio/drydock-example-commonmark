@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>build/commonmark/tests/test_emphasis.py</title>
+<link rel="stylesheet" href="../../../../assets/kit.css">
+</head>
+<body>
+<main>
+<header class="fileheader"><div class="kind">Run artifact</div><h1>build/commonmark/tests/test_emphasis.py</h1><div class="filenav"><a href="../../../../index.html">&larr; Report</a><a href="../../../../build/commonmark/tests/test_emphasis.py">Raw file</a></div></header>
+<article class="doc"><pre>&quot;&quot;&quot;Emphasis and strong emphasis: delimiter flanking, the delimiter stack and process emphasis.
+
+End-to-end cases read back the HTML from ``markdown_to_html``; structural cases read back the
+inline node tree from ``parse_inlines``. Expected values come from the specification.
+&quot;&quot;&quot;
+
+import pytest
+
+from commonmark_core import markdown_to_html
+from commonmark_core.emphasis import Delimiter, DelimiterStack, delimiter_flags, process_emphasis
+from commonmark_core.inlines import Inline, parse_inlines
+
+REFMAP: dict[str, tuple[str, str]] = {}
+
+
+def shape(nodes):
+    &quot;&quot;&quot;Recursive read-back view of inline nodes as (type, text, children) tuples.&quot;&quot;&quot;
+    return [(node.type, node.text, shape(node.children)) for node in nodes]
+
+
+def html(text):
+    return markdown_to_html(text)
+
+
+def para(inner):
+    return f&quot;&lt;p&gt;{inner}&lt;/p&gt;\n&quot;
+
+
+# Flanking flags for a single run, straight from the rules in the feature specification.
+
+
+@pytest.mark.parametrize(
+    (&quot;char&quot;, &quot;before&quot;, &quot;after&quot;, &quot;expected&quot;),
+    [
+        (&quot;*&quot;, None, &quot;a&quot;, (True, False)),  # start of text counts as whitespace
+        (&quot;*&quot;, &quot;a&quot;, None, (False, True)),  # end of text counts as whitespace
+        (&quot;*&quot;, &quot; &quot;, &quot;a&quot;, (True, False)),
+        (&quot;*&quot;, &quot;a&quot;, &quot; &quot;, (False, True)),
+        (&quot;*&quot;, &quot;a&quot;, &quot;a&quot;, (True, True)),
+        (&quot;*&quot;, &quot;a&quot;, &quot;!&quot;, (False, True)),  # followed by punctuation, preceded by a letter: not left
+        (&quot;*&quot;, &quot;!&quot;, &quot;a&quot;, (True, False)),
+        (&quot;*&quot;, &quot; &quot;, &quot;!&quot;, (True, False)),  # followed by punctuation but preceded by whitespace
+        (&quot;*&quot;, &quot; &quot;, &quot;a&quot;, (True, False)),  # non-breaking space is Unicode whitespace
+        (&quot;*&quot;, &quot;a&quot;, &quot;→&quot;, (False, True)),  # arrow is a Unicode symbol, i.e. punctuation
+        (&quot;_&quot;, &quot;a&quot;, &quot;a&quot;, (False, False)),  # intraword underscore neither opens nor closes
+        (&quot;_&quot;, None, &quot;a&quot;, (True, False)),
+        (&quot;_&quot;, &quot;a&quot;, None, (False, True)),
+        (&quot;_&quot;, &quot;!&quot;, &quot;a&quot;, (True, False)),  # both flanking, preceded by punctuation: can open
+        (&quot;_&quot;, &quot;a&quot;, &quot;!&quot;, (False, True)),  # both flanking, followed by punctuation: can close
+    ],
+)
+def test_flanking_flags(char, before, after, expected):
+    assert delimiter_flags(char, before, after) == expected
+
+
+# End-to-end emphasis from the specification examples and their close relatives.
+
+
+@pytest.mark.parametrize(
+    (&quot;source&quot;, &quot;expected&quot;),
+    [
+        (&quot;*foo bar*&quot;, &quot;&lt;em&gt;foo bar&lt;/em&gt;&quot;),  # spec 352
+        (&quot;a * foo bar*&quot;, &quot;a * foo bar*&quot;),  # spec 353: opener followed by whitespace
+        (&quot;a*\&quot;foo\&quot;*&quot;, &quot;a*&amp;quot;foo&amp;quot;*&quot;),  # spec 354: not left-flanking
+        (&quot;foo*bar*&quot;, &quot;foo&lt;em&gt;bar&lt;/em&gt;&quot;),  # spec 357: intraword with asterisks
+        (&quot;5*6*78&quot;, &quot;5&lt;em&gt;6&lt;/em&gt;78&quot;),  # spec 358
+        (&quot;_foo bar_&quot;, &quot;&lt;em&gt;foo bar&lt;/em&gt;&quot;),  # spec 359
+        (&quot;foo_bar_&quot;, &quot;foo_bar_&quot;),  # spec 362: no underscore emphasis inside a word
+        (&quot;_foo*&quot;, &quot;_foo*&quot;),  # mismatched delimiter characters never pair
+        (&quot;**foo bar**&quot;, &quot;&lt;strong&gt;foo bar&lt;/strong&gt;&quot;),  # spec 380
+        (&quot;***foo***&quot;, &quot;&lt;em&gt;&lt;strong&gt;foo&lt;/strong&gt;&lt;/em&gt;&quot;),  # spec 469
+        (&quot;*foo **bar** baz*&quot;, &quot;&lt;em&gt;foo &lt;strong&gt;bar&lt;/strong&gt; baz&lt;/em&gt;&quot;),  # nested strong
+        (&quot;*foo**bar*&quot;, &quot;&lt;em&gt;foo**bar&lt;/em&gt;&quot;),  # the multiple-of-3 rule defers a bad pair
+        (&quot;*foo\nbar*&quot;, &quot;&lt;em&gt;foo\nbar&lt;/em&gt;&quot;),  # spec 407: emphasis across a line ending
+        (&quot;*foo*bar&quot;, &quot;&lt;em&gt;foo&lt;/em&gt;bar&quot;),
+        (&quot;foo ** bar&quot;, &quot;foo ** bar&quot;),  # no closer, no emphasis
+        (&quot;*foo&quot;, &quot;*foo&quot;),  # unmatched opener is literal text
+        (&quot;foo***&quot;, &quot;foo***&quot;),  # leftover delimiters are literal text
+    ],
+)
+def test_emphasis_end_to_end(source, expected):
+    assert html(source) == para(expected)
+
+
+@pytest.mark.parametrize(
+    (&quot;source&quot;, &quot;expected&quot;),
+    [
+        (&quot;*foo &lt;a&gt;x&lt;/a&gt;*&quot;, &quot;&lt;em&gt;foo &lt;a&gt;x&lt;/a&gt;&lt;/em&gt;&quot;),  # raw HTML binds tighter than emphasis
+        (&quot;*a `*` b*&quot;, &quot;&lt;em&gt;a &lt;code&gt;*&lt;/code&gt; b&lt;/em&gt;&quot;),  # code span binds tighter than emphasis
+        (&quot;*foo&amp;ast;bar*&quot;, &quot;&lt;em&gt;foo*bar&lt;/em&gt;&quot;),  # an entity is text, not a delimiter
+        (&quot;\\*not*&quot;, &quot;*not*&quot;),  # an escaped asterisk is not a delimiter
+    ],
+)
+def test_tighter_constructs_are_not_delimiters(source, expected):
+    assert html(source) == para(expected)
+
+
+def test_strong_span_nests_inside_emphasis_across_adjacent_runs():
+    # The double run pairs with the adjacent double run, leaving the single outer pair intact.
+    assert html(&quot;*foo**bar**baz*&quot;) == para(&quot;&lt;em&gt;foo&lt;strong&gt;bar&lt;/strong&gt;baz&lt;/em&gt;&quot;)
+
+
+def test_four_openers_and_one_closer_leave_three_literal_asterisks():
+    # Spec 447: the closer uses one of the four openers; three remain literal.
+    assert html(&quot;****foo*&quot;) == para(&quot;***&lt;em&gt;foo&lt;/em&gt;&quot;)
+
+
+def test_triple_asterisks_nest_emphasis_around_strong_emphasis():
+    assert shape(parse_inlines(&quot;***foo***&quot;, REFMAP)) == [
+        (&quot;emph&quot;, &quot;&quot;, [(&quot;strong&quot;, &quot;&quot;, [(&quot;text&quot;, &quot;foo&quot;, [])])])
+    ]
+
+
+def test_strong_emphasis_has_a_strong_node_with_children():
+    assert shape(parse_inlines(&quot;**ab**&quot;, REFMAP)) == [(&quot;strong&quot;, &quot;&quot;, [(&quot;text&quot;, &quot;ab&quot;, [])])]
+
+
+def test_leftover_delimiters_are_text_nodes_with_their_characters():
+    assert shape(parse_inlines(&quot;a*b&quot;, REFMAP)) == [(&quot;text&quot;, &quot;a*b&quot;, [])]
+
+
+def test_plain_text_without_delimiters_is_unchanged_by_emphasis_processing():
+    assert shape(parse_inlines(&quot;plain words&quot;, REFMAP)) == [(&quot;text&quot;, &quot;plain words&quot;, [])]
+
+
+def test_emphasis_node_is_built_after_its_opener_text():
+    nodes = parse_inlines(&quot;x*y*&quot;, REFMAP)
+    assert shape(nodes) == [(&quot;text&quot;, &quot;x&quot;, []), (&quot;emph&quot;, &quot;&quot;, [(&quot;text&quot;, &quot;y&quot;, [])])]
+
+
+# The delimiter stack and the process emphasis procedure, exercised directly.
+
+
+def _entry(char, original, can_open, can_close):
+    node = Inline(type=&quot;text&quot;, text=char * original)
+    return Delimiter(
+        char=char,
+        node=node,
+        original=original,
+        count=original,
+        can_open=can_open,
+        can_close=can_close,
+    )
+
+
+def _wrap(kind, children):
+    return Inline(type=kind, children=children)
+
+
+def test_delimiter_stack_push_keeps_input_order():
+    stack = DelimiterStack()
+    first = stack.push(_entry(&quot;*&quot;, 1, True, False))
+    second = stack.push(_entry(&quot;_&quot;, 1, False, True))
+    assert list(stack) == [first, second]
+
+
+def test_delimiter_stack_remove_unlinks_from_either_end():
+    stack = DelimiterStack()
+    first = stack.push(_entry(&quot;*&quot;, 1, True, False))
+    middle = stack.push(_entry(&quot;*&quot;, 1, True, True))
+    last = stack.push(_entry(&quot;*&quot;, 1, False, True))
+    stack.remove(middle)
+    assert list(stack) == [first, last]
+    stack.remove(first)
+    stack.remove(last)
+    assert list(stack) == []
+
+
+def test_process_emphasis_with_no_closer_leaves_nodes_unchanged():
+    stack = DelimiterStack()
+    opener = _entry(&quot;*&quot;, 1, True, False)
+    opener.node = Inline(type=&quot;text&quot;, text=&quot;*&quot;)
+    nodes = [opener.node, Inline(type=&quot;text&quot;, text=&quot;a&quot;)]
+    stack.push(opener)
+    process_emphasis(stack, nodes, None, _wrap)
+    assert [(node.type, node.text) for node in nodes] == [(&quot;text&quot;, &quot;*&quot;), (&quot;text&quot;, &quot;a&quot;)]
+    assert list(stack) == []
+
+
+def test_process_emphasis_wraps_matched_pair_and_empties_the_stack():
+    stack = DelimiterStack()
+    open_node = Inline(type=&quot;text&quot;, text=&quot;*&quot;)
+    text_node = Inline(type=&quot;text&quot;, text=&quot;a&quot;)
+    close_node = Inline(type=&quot;text&quot;, text=&quot;*&quot;)
+    nodes = [open_node, text_node, close_node]
+    stack.push(Delimiter(&quot;*&quot;, open_node, 1, 1, True, False))
+    stack.push(Delimiter(&quot;*&quot;, close_node, 1, 1, False, True))
+    process_emphasis(stack, nodes, None, _wrap)
+    assert shape(nodes) == [(&quot;emph&quot;, &quot;&quot;, [(&quot;text&quot;, &quot;a&quot;, [])])]
+    assert list(stack) == []
+
+
+def test_process_emphasis_above_a_bottom_leaves_the_bottom_on_the_stack():
+    # The link story calls process_emphasis with a bracket entry as the bottom of the stack.
+    stack = DelimiterStack()
+    bracket_node = Inline(type=&quot;text&quot;, text=&quot;[&quot;)
+    bracket = stack.push(Delimiter(&quot;[&quot;, bracket_node, 1, 1, False, False))
+    open_node = Inline(type=&quot;text&quot;, text=&quot;*&quot;)
+    close_node = Inline(type=&quot;text&quot;, text=&quot;*&quot;)
+    nodes = [bracket_node, open_node, Inline(type=&quot;text&quot;, text=&quot;a&quot;), close_node]
+    stack.push(Delimiter(&quot;*&quot;, open_node, 1, 1, True, False))
+    stack.push(Delimiter(&quot;*&quot;, close_node, 1, 1, False, True))
+    process_emphasis(stack, nodes, bracket, _wrap)
+    assert shape(nodes) == [(&quot;text&quot;, &quot;[&quot;, []), (&quot;emph&quot;, &quot;&quot;, [(&quot;text&quot;, &quot;a&quot;, [])])]
+    assert list(stack) == [bracket]
+
+
+def test_process_emphasis_never_pairs_across_a_bottom_bracket():
+    stack = DelimiterStack()
+    open_node = Inline(type=&quot;text&quot;, text=&quot;*&quot;)
+    bracket_node = Inline(type=&quot;text&quot;, text=&quot;[&quot;)
+    close_node = Inline(type=&quot;text&quot;, text=&quot;*&quot;)
+    nodes = [open_node, bracket_node, close_node]
+    stack.push(Delimiter(&quot;*&quot;, open_node, 1, 1, True, False))
+    bracket = stack.push(Delimiter(&quot;[&quot;, bracket_node, 1, 1, False, False))
+    stack.push(Delimiter(&quot;*&quot;, close_node, 1, 1, False, True))
+    process_emphasis(stack, nodes, bracket, _wrap)
+    assert shape(nodes) == [(&quot;text&quot;, &quot;*&quot;, []), (&quot;text&quot;, &quot;[&quot;, []), (&quot;text&quot;, &quot;*&quot;, [])]
+</pre></article>
+</main>
+</body>
+</html>

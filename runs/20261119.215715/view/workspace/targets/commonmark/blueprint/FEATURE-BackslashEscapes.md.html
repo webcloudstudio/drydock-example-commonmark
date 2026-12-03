@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>workspace/targets/commonmark/blueprint/FEATURE-BackslashEscapes.md</title>
+<link rel="stylesheet" href="../../../../../assets/kit.css">
+</head>
+<body>
+<main>
+<header class="fileheader"><div class="kind">Run artifact</div><h1>workspace/targets/commonmark/blueprint/FEATURE-BackslashEscapes.md</h1><div class="filenav"><a href="../../../../../index.html">&larr; Report</a><a href="../../../../../workspace/targets/commonmark/blueprint/FEATURE-BackslashEscapes.md">Raw file</a></div></header>
+<article class="doc"><hr>
+<p>drydock_blueprint_id: aa4dd378-905b-4db7-8b5e-e4f5dd625dc2 drydock_core_id: aa4dd378-905b-4db7-8b5e-e4f5dd625dc2</p>
+<hr>
+<h1>FEATURE: Backslash Escapes</h1>
+<div class="scroll"><table><thead><tr><th>Field</th><th>Value</th></tr></thead><tbody><tr><td>Version</td><td>20261119 V1</td></tr><tr><td>Description</td><td>Backslash escape helpers shared by the inline scanner, link parsing, and info strings.</td></tr><tr><td>Depends On</td><td>FEATURE-Cli.md</td></tr><tr><td>Provides</td><td>escape_processing</td></tr><tr><td>Phase</td><td>1</td></tr></tbody></table></div>
+<h2>Purpose</h2>
+<p>Provide <code>commonmark_core.escapes</code>. The helpers are tested directly here because rendering the full <code>Backslash escapes</code> section needs the inline parser. A later integration story runs those examples through the executable.</p>
+<h2>Interface</h2>
+<ul><li><code>escapes.unescape_backslashes(s: str) -&gt; str</code>: a backslash followed by an ASCII punctuation character is replaced by that character. A backslash followed by anything else, or at the end of the string, stays literal. An escaped backslash consumes the following character&#x27;s escaping, so <code>\\*</code> becomes <code>\*</code>.</li><li><code>escapes.is_escaped(text: str, pos: int) -&gt; bool</code>: true iff <code>text[pos]</code> is ASCII punctuation and is immediately preceded by an odd-length run of backslashes.</li></ul>
+<p>ASCII punctuation is <code>!&quot;#$%&amp;&#x27;()*+,-./:;&lt;=&gt;?@[\]^_</code>{|}~`.</p>
+<h2>Behavior</h2>
+<ul><li>Escaped characters never act as markup.</li><li>Escapes do not apply in code spans, code blocks, autolinks, or raw HTML. Those features do not call these helpers.</li><li>A backslash at the end of a line is a hard break and is owned by FEATURE-HardBreaks.md.</li></ul>
+<h2>Programmatic Acceptance</h2>
+<p>=== AC escapes-punctuation ===<br>Intent: Every ASCII punctuation character preceded by a backslash unescapes to itself.</p>
+<p>import string from commonmark_core import escapes</p>
+<p>bs = chr(92) assert len(string.punctuation) == 32 for p in string.punctuation: src = bs + p assert escapes.unescape_backslashes(src) == p, p === END AC escapes-punctuation ===</p>
+<p>=== AC escapes-non-punctuation ===<br>Intent: A backslash before a letter, digit, space, or tab stays a literal backslash, as does a trailing backslash.</p>
+<p>import string from commonmark_core import escapes</p>
+<p>bs = chr(92) for c in string.ascii_letters + string.digits + &quot; &quot; + chr(9): src = bs + c assert escapes.unescape_backslashes(src) == src, repr(c) assert escapes.unescape_backslashes(bs) == bs === END AC escapes-non-punctuation ===</p>
+<p>=== AC escapes-escaped-backslash ===<br>Intent: An escaped backslash yields one backslash and does not escape the next character.</p>
+<p>from commonmark_core import escapes</p>
+<p>bs = chr(92) src = bs + bs + &quot;*&quot; assert escapes.unescape_backslashes(src) == src[1:] === END AC escapes-escaped-backslash ===</p>
+<p>=== AC escapes-embedded ===<br>Intent: Escapes are applied inside longer text and text without backslashes is unchanged.</p>
+<p>from commonmark_core import escapes</p>
+<p>bs = chr(92) src = &quot;foo&quot; + bs + &quot;*&quot; + &quot;bar&quot; assert escapes.unescape_backslashes(src) == src.replace(bs, &quot;&quot;) plain = &quot;no escapes here&quot; assert escapes.unescape_backslashes(plain) == plain === END AC escapes-embedded ===</p>
+<p>=== AC escapes-is-escaped ===<br>Intent: is_escaped reports escaped punctuation by counting the backslash run before a position.</p>
+<p>from commonmark_core import escapes</p>
+<p>bs = chr(92) single = &quot;a&quot; + bs + &quot;<em>&quot; + &quot;b&quot; assert escapes.is_escaped(single, 2) is True assert escapes.is_escaped(single, 3) is False double = bs + bs + &quot;</em>&quot; assert escapes.is_escaped(double, 2) is False assert escapes.is_escaped(double, 1) is True letter = bs + &quot;a&quot; assert escapes.is_escaped(letter, 1) is False === END AC escapes-is-escaped ===</p>
+<h2>User Acceptance</h2>
+<ul><li>None.</li></ul>
+<h2>Guardrails</h2>
+<ul><li>No public Markdown implementation is used.</li><li>This story does not implement the hard-break rule for a trailing backslash.</li><li>The <code>Backslash escapes</code> section examples that need inline parsing are gated by the inline integration story. No case is dropped.</li><li>Staged assets under <code>sources/</code> are never modified.</li></ul></article>
+</main>
+</body>
+</html>

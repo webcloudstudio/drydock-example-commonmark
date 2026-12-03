@@ -1,0 +1,1942 @@
+=== BEGIN ARTIFACT FEATURE-IndentedCode.md ===
+# FEATURE: Indented Code
+
+| Field | Value |
+|-------|-------|
+| Version | 20261119 V1 |
+| Description | Indented code blocks: literal code chunks indented four columns, rendered as pre/code. |
+
+## Purpose
+
+Adds indented code blocks to the block parser (`commonmark_core.blocks`). The `commonmark` executable renders them for the CommonMark 0.31.2 "Indented code blocks" section.
+
+## Behavior
+
+- A line with four or more columns of indentation, counting tabs to 4-column stops, starts an indented chunk when it is not paragraph continuation text. An indented code block cannot interrupt a paragraph.
+- A block is one or more chunks separated by blank lines. Each content line has four columns of indentation removed. Extra indentation, trailing spaces and tabs, and interior blank lines are preserved. Blank-line indentation beyond four columns is kept inside the block.
+- Leading and trailing blank lines are not part of the block.
+- A non-blank line with fewer than four columns of indentation ends the block immediately. A paragraph may follow with no blank line.
+- The block has no info string. Content is literal, so it is not parsed as Markdown or inlines. Entities and escapes are not processed.
+- Content is HTML-escaped (`&`, `<`, `>`, `"`). Output is `<pre><code>` followed by the content, with each line ending in a newline, followed by `</code></pre>`.
+- Interactions are checked by later integration stories, not here. These include list-item indentation precedence, setext headings (example 115) and tab-expanded containers. Only examples that need no inline parsing, lists, setext headings or containers are gated by this story's criteria. Example 115 and the remaining list examples are gated by `integration-block-sections`.
+
+## Programmatic Acceptance
+
+=== AC indented-code-ex107 ===
+Intent: Example 107 of the Indented code blocks section renders as the specification states.
+Suite: scoped
+Requires: executable=python3; scope=test
+Cite: sources/spec.txt:1749-1756
+Probe: --dump-tests
+Probe Count: json
+
+import os
+import subprocess
+import sys
+
+r = subprocess.run([sys.executable, "sources/spec_tests.py", "--program", os.path.abspath("commonmark"), "--spec", "sources/spec.txt", "--pattern", "Indented code blocks", "--number", "107"], capture_output=True, text=True)
+print(r.stdout)
+print(r.stderr, file=sys.stderr)
+assert r.returncode == 0
+=== END AC indented-code-ex107 ===
+
+=== AC indented-code-ex110 ===
+Intent: Example 110 of the Indented code blocks section renders as the specification states; code content is literal and escaped.
+Suite: scoped
+Requires: executable=python3; scope=test
+Cite: sources/spec.txt:1797-1808
+Probe: --dump-tests
+Probe Count: json
+
+import os
+import subprocess
+import sys
+
+r = subprocess.run([sys.executable, "sources/spec_tests.py", "--program", os.path.abspath("commonmark"), "--spec", "sources/spec.txt", "--pattern", "Indented code blocks", "--number", "110"], capture_output=True, text=True)
+print(r.stdout)
+print(r.stderr, file=sys.stderr)
+assert r.returncode == 0
+=== END AC indented-code-ex110 ===
+
+=== AC indented-code-ex111 ===
+Intent: Example 111 of the Indented code blocks section renders as the specification states; chunks separated by blank lines merge.
+Suite: scoped
+Requires: executable=python3; scope=test
+Cite: sources/spec.txt:1813-1830
+Probe: --dump-tests
+Probe Count: json
+
+import os
+import subprocess
+import sys
+
+r = subprocess.run([sys.executable, "sources/spec_tests.py", "--program", os.path.abspath("commonmark"), "--spec", "sources/spec.txt", "--pattern", "Indented code blocks", "--number", "111"], capture_output=True, text=True)
+print(r.stdout)
+print(r.stderr, file=sys.stderr)
+assert r.returncode == 0
+=== END AC indented-code-ex111 ===
+
+=== AC indented-code-ex112 ===
+Intent: Example 112 of the Indented code blocks section renders as the specification states; extra indentation is kept in interior blank lines.
+Suite: scoped
+Requires: executable=python3; scope=test
+Cite: sources/spec.txt:1836-1845
+Probe: --dump-tests
+Probe Count: json
+
+import os
+import subprocess
+import sys
+
+r = subprocess.run([sys.executable, "sources/spec_tests.py", "--program", os.path.abspath("commonmark"), "--spec", "sources/spec.txt", "--pattern", "Indented code blocks", "--number", "112"], capture_output=True, text=True)
+print(r.stdout)
+print(r.stderr, file=sys.stderr)
+assert r.returncode == 0
+=== END AC indented-code-ex112 ===
+
+=== AC indented-code-ex113 ===
+Intent: Example 113 of the Indented code blocks section renders as the specification states; indented code cannot interrupt a paragraph.
+Suite: scoped
+Requires: executable=python3; scope=test
+Cite: sources/spec.txt:1851-1858
+Probe: --dump-tests
+Probe Count: json
+
+import os
+import subprocess
+import sys
+
+r = subprocess.run([sys.executable, "sources/spec_tests.py", "--program", os.path.abspath("commonmark"), "--spec", "sources/spec.txt", "--pattern", "Indented code blocks", "--number", "113"], capture_output=True, text=True)
+print(r.stdout)
+print(r.stderr, file=sys.stderr)
+assert r.returncode == 0
+=== END AC indented-code-ex113 ===
+
+=== AC indented-code-ex114 ===
+Intent: Example 114 of the Indented code blocks section renders as the specification states; a paragraph may directly follow code.
+Suite: scoped
+Requires: executable=python3; scope=test
+Cite: sources/spec.txt:1865-1872
+Probe: --dump-tests
+Probe Count: json
+
+import os
+import subprocess
+import sys
+
+r = subprocess.run([sys.executable, "sources/spec_tests.py", "--program", os.path.abspath("commonmark"), "--spec", "sources/spec.txt", "--pattern", "Indented code blocks", "--number", "114"], capture_output=True, text=True)
+print(r.stdout)
+print(r.stderr, file=sys.stderr)
+assert r.returncode == 0
+=== END AC indented-code-ex114 ===
+
+=== AC indented-code-ex116 ===
+Intent: Example 116 of the Indented code blocks section renders as the specification states; the first line may carry more than four spaces.
+Suite: scoped
+Requires: executable=python3; scope=test
+Cite: sources/spec.txt:1898-1905
+Probe: --dump-tests
+Probe Count: json
+
+import os
+import subprocess
+import sys
+
+r = subprocess.run([sys.executable, "sources/spec_tests.py", "--program", os.path.abspath("commonmark"), "--spec", "sources/spec.txt", "--pattern", "Indented code blocks", "--number", "116"], capture_output=True, text=True)
+print(r.stdout)
+print(r.stderr, file=sys.stderr)
+assert r.returncode == 0
+=== END AC indented-code-ex116 ===
+
+=== AC indented-code-ex117 ===
+Intent: Example 117 of the Indented code blocks section renders as the specification states; surrounding blank lines are excluded.
+Suite: scoped
+Requires: executable=python3; scope=test
+Cite: sources/spec.txt:1911-1920
+Probe: --dump-tests
+Probe Count: json
+
+import os
+import subprocess
+import sys
+
+r = subprocess.run([sys.executable, "sources/spec_tests.py", "--program", os.path.abspath("commonmark"), "--spec", "sources/spec.txt", "--pattern", "Indented code blocks", "--number", "117"], capture_output=True, text=True)
+print(r.stdout)
+print(r.stderr, file=sys.stderr)
+assert r.returncode == 0
+=== END AC indented-code-ex117 ===
+
+=== AC indented-code-ex118 ===
+Intent: Example 118 of the Indented code blocks section renders as the specification states; trailing spaces are kept in the code content.
+Suite: scoped
+Requires: executable=python3; scope=test
+Cite: sources/spec.txt:1925-1930
+Probe: --dump-tests
+Probe Count: json
+
+import os
+import subprocess
+import sys
+
+r = subprocess.run([sys.executable, "sources/spec_tests.py", "--program", os.path.abspath("commonmark"), "--spec", "sources/spec.txt", "--pattern", "Indented code blocks", "--number", "118"], capture_output=True, text=True)
+print(r.stdout)
+print(r.stderr, file=sys.stderr)
+assert r.returncode == 0
+=== END AC indented-code-ex118 ===
+
+## User Acceptance
+
+- None.
+
+## Guardrails
+
+- Never modify `sources/spec_tests.py`, `sources/cmark.py`, `sources/normalize.py`, `sources/spec.txt` or `sources/full_test.sh`.
+- Never use a public Markdown implementation.
+- Never special-case spec examples; the rules are implemented generally.
+- Do not require inline, list, setext or container support for this story's behavior.
+=== END ARTIFACT ===
+=== BEGIN ARTIFACT FEATURE-FencedCode.md ===
+# FEATURE: Fenced Code
+
+| Field | Value |
+|-------|-------|
+| Version | 20261119 V1 |
+| Description | Fenced code blocks with backtick or tilde fences, info strings and language classes. |
+
+## Purpose
+
+Adds fenced code blocks to the block parser (`commonmark_core.blocks`). The info string is processed through the backslash-escape and entity-decoding modules provided by `inl-002` and `inl-003`.
+
+## Behavior
+
+- An opening fence is three or more consecutive backticks or tildes, preceded by up to three spaces of indentation. Backticks and tildes cannot be mixed.
+- The rest of the opening line is the info string, trimmed of leading and trailing spaces and tabs. For a backtick fence the info string must not contain a backtick. Otherwise the line is not a fence and is parsed as a paragraph with inlines.
+- The info string has backslash escapes and entity references processed. Its first word, when nonempty, is rendered as `class="language-WORD"` on the `<code>` element.
+- A closing fence uses the same character as the opening fence and is at least as long. It has up to three spaces of indentation and only spaces or tabs after it. It never has an info string. Four or more spaces of indentation means it is content.
+- If the opening fence is indented N spaces (up to 3), up to N spaces of leading indentation are removed from each content line. Lines indented N spaces or fewer lose all of their indentation. Unindented lines are unchanged.
+- An unclosed fence runs to the end of the document or the enclosing container.
+- A fenced block can interrupt a paragraph and needs no blank line before or after.
+- Content is literal, so it is not parsed as inlines. It is HTML-escaped. An empty block renders as `<pre><code></code></pre>`.
+- Interactions are gated by later integration stories, not here. These include code-span and info-string interplay, block quote and list containers, and setext headings. Examples 121, 128, 138, 141, 145 are gated by `integration-block-sections`.
+
+## Programmatic Acceptance
+
+=== AC fenced-ex119 ===
+Intent: Example 119 of the Fenced code blocks section renders as the specification states.
+Suite: scoped
+Requires: executable=python3; scope=test
+Cite: sources/spec.txt:1980-1989
+Probe: --dump-tests
+Probe Count: json
+
+import os
+import subprocess
+import sys
+
+r = subprocess.run([sys.executable, "sources/spec_tests.py", "--program", os.path.abspath("commonmark"), "--spec", "sources/spec.txt", "--pattern", "Fenced code blocks", "--number", "119"], capture_output=True, text=True)
+print(r.stdout)
+print(r.stderr, file=sys.stderr)
+assert r.returncode == 0
+=== END AC fenced-ex119 ===
+
+=== AC fenced-ex120 ===
+Intent: Example 120 of the Fenced code blocks section renders as the specification states; tilde fences work.
+Suite: scoped
+Requires: executable=python3; scope=test
+Cite: sources/spec.txt:1994-2003
+Probe: --dump-tests
+Probe Count: json
+
+import os
+import subprocess
+import sys
+
+r = subprocess.run([sys.executable, "sources/spec_tests.py", "--program", os.path.abspath("commonmark"), "--spec", "sources/spec.txt", "--pattern", "Fenced code blocks", "--number", "120"], capture_output=True, text=True)
+print(r.stdout)
+print(r.stderr, file=sys.stderr)
+assert r.returncode == 0
+=== END AC fenced-ex120 ===
+
+=== AC fenced-ex122 ===
+Intent: Example 122 of the Fenced code blocks section renders as the specification states; a different fence character does not close.
+Suite: scoped
+Requires: executable=python3; scope=test
+Cite: sources/spec.txt:2018-2027
+Probe: --dump-tests
+Probe Count: json
+
+import os
+import subprocess
+import sys
+
+r = subprocess.run([sys.executable, "sources/spec_tests.py", "--program", os.path.abspath("commonmark"), "--spec", "sources/spec.txt", "--pattern", "Fenced code blocks", "--number", "122"], capture_output=True, text=True)
+print(r.stdout)
+print(r.stderr, file=sys.stderr)
+assert r.returncode == 0
+=== END AC fenced-ex122 ===
+
+=== AC fenced-ex123 ===
+Intent: Example 123 of the Fenced code blocks section renders as the specification states; backticks do not close a tilde fence.
+Suite: scoped
+Requires: executable=python3; scope=test
+Cite: sources/spec.txt:2030-2039
+Probe: --dump-tests
+Probe Count: json
+
+import os
+import subprocess
+import sys
+
+r = subprocess.run([sys.executable, "sources/spec_tests.py", "--program", os.path.abspath("commonmark"), "--spec", "sources/spec.txt", "--pattern", "Fenced code blocks", "--number", "123"], capture_output=True, text=True)
+print(r.stdout)
+print(r.stderr, file=sys.stderr)
+assert r.returncode == 0
+=== END AC fenced-ex123 ===
+
+=== AC fenced-ex124 ===
+Intent: Example 124 of the Fenced code blocks section renders as the specification states; the closing fence must be at least as long.
+Suite: scoped
+Requires: executable=python3; scope=test
+Cite: sources/spec.txt:2044-2053
+Probe: --dump-tests
+Probe Count: json
+
+import os
+import subprocess
+import sys
+
+r = subprocess.run([sys.executable, "sources/spec_tests.py", "--program", os.path.abspath("commonmark"), "--spec", "sources/spec.txt", "--pattern", "Fenced code blocks", "--number", "124"], capture_output=True, text=True)
+print(r.stdout)
+print(r.stderr, file=sys.stderr)
+assert r.returncode == 0
+=== END AC fenced-ex124 ===
+
+=== AC fenced-ex125 ===
+Intent: Example 125 of the Fenced code blocks section renders as the specification states; a shorter tilde fence does not close.
+Suite: scoped
+Requires: executable=python3; scope=test
+Cite: sources/spec.txt:2056-2065
+Probe: --dump-tests
+Probe Count: json
+
+import os
+import subprocess
+import sys
+
+r = subprocess.run([sys.executable, "sources/spec_tests.py", "--program", os.path.abspath("commonmark"), "--spec", "sources/spec.txt", "--pattern", "Fenced code blocks", "--number", "125"], capture_output=True, text=True)
+print(r.stdout)
+print(r.stderr, file=sys.stderr)
+assert r.returncode == 0
+=== END AC fenced-ex125 ===
+
+=== AC fenced-ex126 ===
+Intent: Example 126 of the Fenced code blocks section renders as the specification states; an unclosed empty fence ends at the document end.
+Suite: scoped
+Requires: executable=python3; scope=test
+Cite: sources/spec.txt:2071-2075
+Probe: --dump-tests
+Probe Count: json
+
+import os
+import subprocess
+import sys
+
+r = subprocess.run([sys.executable, "sources/spec_tests.py", "--program", os.path.abspath("commonmark"), "--spec", "sources/spec.txt", "--pattern", "Fenced code blocks", "--number", "126"], capture_output=True, text=True)
+print(r.stdout)
+print(r.stderr, file=sys.stderr)
+assert r.returncode == 0
+=== END AC fenced-ex126 ===
+
+=== AC fenced-ex127 ===
+Intent: Example 127 of the Fenced code blocks section renders as the specification states; a shorter fence inside an unclosed block is content.
+Suite: scoped
+Requires: executable=python3; scope=test
+Cite: sources/spec.txt:2078-2088
+Probe: --dump-tests
+Probe Count: json
+
+import os
+import subprocess
+import sys
+
+r = subprocess.run([sys.executable, "sources/spec_tests.py", "--program", os.path.abspath("commonmark"), "--spec", "sources/spec.txt", "--pattern", "Fenced code blocks", "--number", "127"], capture_output=True, text=True)
+print(r.stdout)
+print(r.stderr, file=sys.stderr)
+assert r.returncode == 0
+=== END AC fenced-ex127 ===
+
+=== AC fenced-ex129 ===
+Intent: Example 129 of the Fenced code blocks section renders as the specification states; blank lines alone are valid content.
+Suite: scoped
+Requires: executable=python3; scope=test
+Cite: sources/spec.txt:2107-2116
+Probe: --dump-tests
+Probe Count: json
+
+import os
+import subprocess
+import sys
+
+r = subprocess.run([sys.executable, "sources/spec_tests.py", "--program", os.path.abspath("commonmark"), "--spec", "sources/spec.txt", "--pattern", "Fenced code blocks", "--number", "129"], capture_output=True, text=True)
+print(r.stdout)
+print(r.stderr, file=sys.stderr)
+assert r.returncode == 0
+=== END AC fenced-ex129 ===
+
+=== AC fenced-ex130 ===
+Intent: Example 130 of the Fenced code blocks section renders as the specification states; an empty closed block is allowed.
+Suite: scoped
+Requires: executable=python3; scope=test
+Cite: sources/spec.txt:2121-2126
+Probe: --dump-tests
+Probe Count: json
+
+import os
+import subprocess
+import sys
+
+r = subprocess.run([sys.executable, "sources/spec_tests.py", "--program", os.path.abspath("commonmark"), "--spec", "sources/spec.txt", "--pattern", "Fenced code blocks", "--number", "130"], capture_output=True, text=True)
+print(r.stdout)
+print(r.stderr, file=sys.stderr)
+assert r.returncode == 0
+=== END AC fenced-ex130 ===
+
+=== AC fenced-ex131 ===
+Intent: Example 131 of the Fenced code blocks section renders as the specification states; one space of fence indentation is removed.
+Suite: scoped
+Requires: executable=python3; scope=test
+Cite: sources/spec.txt:2133-2142
+Probe: --dump-tests
+Probe Count: json
+
+import os
+import subprocess
+import sys
+
+r = subprocess.run([sys.executable, "sources/spec_tests.py", "--program", os.path.abspath("commonmark"), "--spec", "sources/spec.txt", "--pattern", "Fenced code blocks", "--number", "131"], capture_output=True, text=True)
+print(r.stdout)
+print(r.stderr, file=sys.stderr)
+assert r.returncode == 0
+=== END AC fenced-ex131 ===
+
+=== AC fenced-ex132 ===
+Intent: Example 132 of the Fenced code blocks section renders as the specification states; two spaces of fence indentation are removed.
+Suite: scoped
+Requires: executable=python3; scope=test
+Cite: sources/spec.txt:2145-2156
+Probe: --dump-tests
+Probe Count: json
+
+import os
+import subprocess
+import sys
+
+r = subprocess.run([sys.executable, "sources/spec_tests.py", "--program", os.path.abspath("commonmark"), "--spec", "sources/spec.txt", "--pattern", "Fenced code blocks", "--number", "132"], capture_output=True, text=True)
+print(r.stdout)
+print(r.stderr, file=sys.stderr)
+assert r.returncode == 0
+=== END AC fenced-ex132 ===
+
+=== AC fenced-ex133 ===
+Intent: Example 133 of the Fenced code blocks section renders as the specification states; at most the fence indentation is removed.
+Suite: scoped
+Requires: executable=python3; scope=test
+Cite: sources/spec.txt:2159-2170
+Probe: --dump-tests
+Probe Count: json
+
+import os
+import subprocess
+import sys
+
+r = subprocess.run([sys.executable, "sources/spec_tests.py", "--program", os.path.abspath("commonmark"), "--spec", "sources/spec.txt", "--pattern", "Fenced code blocks", "--number", "133"], capture_output=True, text=True)
+print(r.stdout)
+print(r.stderr, file=sys.stderr)
+assert r.returncode == 0
+=== END AC fenced-ex133 ===
+
+=== AC fenced-ex134 ===
+Intent: Example 134 of the Fenced code blocks section renders as the specification states; four spaces of indentation make indented code.
+Suite: scoped
+Requires: executable=python3; scope=test
+Cite: sources/spec.txt:2175-2184
+Probe: --dump-tests
+Probe Count: json
+
+import os
+import subprocess
+import sys
+
+r = subprocess.run([sys.executable, "sources/spec_tests.py", "--program", os.path.abspath("commonmark"), "--spec", "sources/spec.txt", "--pattern", "Fenced code blocks", "--number", "134"], capture_output=True, text=True)
+print(r.stdout)
+print(r.stderr, file=sys.stderr)
+assert r.returncode == 0
+=== END AC fenced-ex134 ===
+
+=== AC fenced-ex135 ===
+Intent: Example 135 of the Fenced code blocks section renders as the specification states; a closing fence may be indented.
+Suite: scoped
+Requires: executable=python3; scope=test
+Cite: sources/spec.txt:2190-2197
+Probe: --dump-tests
+Probe Count: json
+
+import os
+import subprocess
+import sys
+
+r = subprocess.run([sys.executable, "sources/spec_tests.py", "--program", os.path.abspath("commonmark"), "--spec", "sources/spec.txt", "--pattern", "Fenced code blocks", "--number", "135"], capture_output=True, text=True)
+print(r.stdout)
+print(r.stderr, file=sys.stderr)
+assert r.returncode == 0
+=== END AC fenced-ex135 ===
+
+=== AC fenced-ex136 ===
+Intent: Example 136 of the Fenced code blocks section renders as the specification states; closing indentation need not match opening.
+Suite: scoped
+Requires: executable=python3; scope=test
+Cite: sources/spec.txt:2200-2207
+Probe: --dump-tests
+Probe Count: json
+
+import os
+import subprocess
+import sys
+
+r = subprocess.run([sys.executable, "sources/spec_tests.py", "--program", os.path.abspath("commonmark"), "--spec", "sources/spec.txt", "--pattern", "Fenced code blocks", "--number", "136"], capture_output=True, text=True)
+print(r.stdout)
+print(r.stderr, file=sys.stderr)
+assert r.returncode == 0
+=== END AC fenced-ex136 ===
+
+=== AC fenced-ex137 ===
+Intent: Example 137 of the Fenced code blocks section renders as the specification states; a closing fence indented four spaces is content.
+Suite: scoped
+Requires: executable=python3; scope=test
+Cite: sources/spec.txt:2212-2220
+Probe: --dump-tests
+Probe Count: json
+
+import os
+import subprocess
+import sys
+
+r = subprocess.run([sys.executable, "sources/spec_tests.py", "--program", os.path.abspath("commonmark"), "--spec", "sources/spec.txt", "--pattern", "Fenced code blocks", "--number", "137"], capture_output=True, text=True)
+print(r.stdout)
+print(r.stderr, file=sys.stderr)
+assert r.returncode == 0
+=== END AC fenced-ex137 ===
+
+=== AC fenced-ex139 ===
+Intent: Example 139 of the Fenced code blocks section renders as the specification states; a closing fence has no internal spaces.
+Suite: scoped
+Requires: executable=python3; scope=test
+Cite: sources/spec.txt:2235-2243
+Probe: --dump-tests
+Probe Count: json
+
+import os
+import subprocess
+import sys
+
+r = subprocess.run([sys.executable, "sources/spec_tests.py", "--program", os.path.abspath("commonmark"), "--spec", "sources/spec.txt", "--pattern", "Fenced code blocks", "--number", "139"], capture_output=True, text=True)
+print(r.stdout)
+print(r.stderr, file=sys.stderr)
+assert r.returncode == 0
+=== END AC fenced-ex139 ===
+
+=== AC fenced-ex140 ===
+Intent: Example 140 of the Fenced code blocks section renders as the specification states; fences interrupt and precede paragraphs.
+Suite: scoped
+Requires: executable=python3; scope=test
+Cite: sources/spec.txt:2249-2260
+Probe: --dump-tests
+Probe Count: json
+
+import os
+import subprocess
+import sys
+
+r = subprocess.run([sys.executable, "sources/spec_tests.py", "--program", os.path.abspath("commonmark"), "--spec", "sources/spec.txt", "--pattern", "Fenced code blocks", "--number", "140"], capture_output=True, text=True)
+print(r.stdout)
+print(r.stderr, file=sys.stderr)
+assert r.returncode == 0
+=== END AC fenced-ex140 ===
+
+=== AC fenced-ex142 ===
+Intent: Example 142 of the Fenced code blocks section renders as the specification states; the language class is emitted.
+Suite: scoped
+Requires: executable=python3; scope=test
+Cite: sources/spec.txt:2288-2299
+Probe: --dump-tests
+Probe Count: json
+
+import os
+import subprocess
+import sys
+
+r = subprocess.run([sys.executable, "sources/spec_tests.py", "--program", os.path.abspath("commonmark"), "--spec", "sources/spec.txt", "--pattern", "Fenced code blocks", "--number", "142"], capture_output=True, text=True)
+print(r.stdout)
+print(r.stderr, file=sys.stderr)
+assert r.returncode == 0
+=== END AC fenced-ex142 ===
+
+=== AC fenced-ex143 ===
+Intent: Example 143 of the Fenced code blocks section renders as the specification states; only the first info word becomes the class.
+Suite: scoped
+Requires: executable=python3; scope=test
+Cite: sources/spec.txt:2302-2313
+Probe: --dump-tests
+Probe Count: json
+
+import os
+import subprocess
+import sys
+
+r = subprocess.run([sys.executable, "sources/spec_tests.py", "--program", os.path.abspath("commonmark"), "--spec", "sources/spec.txt", "--pattern", "Fenced code blocks", "--number", "143"], capture_output=True, text=True)
+print(r.stdout)
+print(r.stderr, file=sys.stderr)
+assert r.returncode == 0
+=== END AC fenced-ex143 ===
+
+=== AC fenced-ex144 ===
+Intent: Example 144 of the Fenced code blocks section renders as the specification states; an unusual info string still yields a class.
+Suite: scoped
+Requires: executable=python3; scope=test
+Cite: sources/spec.txt:2316-2321
+Probe: --dump-tests
+Probe Count: json
+
+import os
+import subprocess
+import sys
+
+r = subprocess.run([sys.executable, "sources/spec_tests.py", "--program", os.path.abspath("commonmark"), "--spec", "sources/spec.txt", "--pattern", "Fenced code blocks", "--number", "144"], capture_output=True, text=True)
+print(r.stdout)
+print(r.stderr, file=sys.stderr)
+assert r.returncode == 0
+=== END AC fenced-ex144 ===
+
+=== AC fenced-ex146 ===
+Intent: Example 146 of the Fenced code blocks section renders as the specification states; tilde info strings may contain backticks.
+Suite: scoped
+Requires: executable=python3; scope=test
+Cite: sources/spec.txt:2337-2344
+Probe: --dump-tests
+Probe Count: json
+
+import os
+import subprocess
+import sys
+
+r = subprocess.run([sys.executable, "sources/spec_tests.py", "--program", os.path.abspath("commonmark"), "--spec", "sources/spec.txt", "--pattern", "Fenced code blocks", "--number", "146"], capture_output=True, text=True)
+print(r.stdout)
+print(r.stderr, file=sys.stderr)
+assert r.returncode == 0
+=== END AC fenced-ex146 ===
+
+=== AC fenced-ex147 ===
+Intent: Example 147 of the Fenced code blocks section renders as the specification states; a closing fence cannot carry an info string.
+Suite: scoped
+Requires: executable=python3; scope=test
+Cite: sources/spec.txt:2349-2356
+Probe: --dump-tests
+Probe Count: json
+
+import os
+import subprocess
+import sys
+
+r = subprocess.run([sys.executable, "sources/spec_tests.py", "--program", os.path.abspath("commonmark"), "--spec", "sources/spec.txt", "--pattern", "Fenced code blocks", "--number", "147"], capture_output=True, text=True)
+print(r.stdout)
+print(r.stderr, file=sys.stderr)
+assert r.returncode == 0
+=== END AC fenced-ex147 ===
+
+=== AC fenced-escape-info-ex24 ===
+Intent: Example 24 of the Backslash escapes section renders as the specification states; a backslash escape in an info string is applied.
+Suite: scoped
+Requires: executable=python3; scope=test
+Cite: sources/spec.txt:613-620
+Probe: --dump-tests
+Probe Count: json
+
+import os
+import subprocess
+import sys
+
+r = subprocess.run([sys.executable, "sources/spec_tests.py", "--program", os.path.abspath("commonmark"), "--spec", "sources/spec.txt", "--pattern", "Backslash escapes", "--number", "24"], capture_output=True, text=True)
+print(r.stdout)
+print(r.stderr, file=sys.stderr)
+assert r.returncode == 0
+=== END AC fenced-escape-info-ex24 ===
+
+=== AC fenced-entity-info-ex34 ===
+Intent: Example 34 of the Entity and numeric character references section renders as the specification states; an entity in an info string is decoded.
+Suite: scoped
+Requires: executable=python3; scope=test
+Cite: sources/spec.txt:751-758
+Probe: --dump-tests
+Probe Count: json
+
+import os
+import subprocess
+import sys
+
+r = subprocess.run([sys.executable, "sources/spec_tests.py", "--program", os.path.abspath("commonmark"), "--spec", "sources/spec.txt", "--pattern", "Entity and numeric character references", "--number", "34"], capture_output=True, text=True)
+print(r.stdout)
+print(r.stderr, file=sys.stderr)
+assert r.returncode == 0
+=== END AC fenced-entity-info-ex34 ===
+
+## User Acceptance
+
+- None.
+
+## Guardrails
+
+- Never modify `sources/spec_tests.py`, `sources/cmark.py`, `sources/normalize.py`, `sources/spec.txt` or `sources/full_test.sh`.
+- Never use a public Markdown implementation.
+- Never special-case spec examples; the rules are implemented generally.
+- Fenced content is never parsed as inlines and never has entities or escapes processed.
+=== END ARTIFACT ===
+=== BEGIN ARTIFACT FEATURE-HtmlBlocks.md ===
+# FEATURE: HTML Blocks
+
+| Field | Value |
+|-------|-------|
+| Version | 20261119 V1 |
+| Description | The seven kinds of HTML block, emitted raw and unescaped. |
+
+## Purpose
+
+Adds HTML blocks to the block parser (`commonmark_core.blocks`), following the CommonMark 0.31.2 "HTML blocks" section.
+
+## Behavior
+
+A block starts on a line that meets a start condition after up to three spaces of indentation. Four or more spaces means indented code, not an HTML block.
+
+| Kind | Start condition | End condition |
+|------|-----------------|---------------|
+| 1 | line begins with `<pre`, `<script`, `<style` or `<textarea` (case-insensitive), followed by a space, tab, `>` or end of line | line contains `</pre>`, `</script>`, `</style>` or `</textarea>` (case-insensitive; need not match the start tag) |
+| 2 | line begins with `<!--` | line contains `-->` |
+| 3 | line begins with `<?` | line contains `?>` |
+| 4 | line begins with `<!` followed by an ASCII letter | line contains `>` |
+| 5 | line begins with `<![CDATA[` | line contains `]]>` |
+| 6 | line begins with `<` or `</` followed by a block-level tag name from the spec list (case-insensitive), then a space, tab, end of line, `>` or `/>` | the next blank line |
+| 7 | line is a complete open tag (any tag name except pre, script, style, textarea) or a complete closing tag, followed only by spaces and tabs to end of line | the next blank line |
+
+- Kind 6 tag names: address, article, aside, base, basefont, blockquote, body, caption, center, col, colgroup, dd, details, dialog, dir, div, dl, dt, fieldset, figcaption, figure, footer, form, frame, frameset, h1-h6, head, header, hr, html, iframe, legend, li, link, main, menu, menuitem, nav, noframes, ol, optgroup, option, p, param, search, section, summary, table, tbody, td, tfoot, th, thead, title, tr, track, ul.
+- The complete-tag test for kind 7 follows the spec's tag name, attribute, open tag and closing tag grammar. The tag must be complete on a single line.
+- Kinds 1 through 6 may interrupt a paragraph. Kind 7 may not.
+- If the first line also meets the end condition, the block is that one line only. For kinds 1 to 5 the end line is included whole, including any text after the end marker. Kinds 6 and 7 do not include the blank line.
+- A block with no end line runs to the end of the document or the enclosing container.
+- Lines are emitted raw and unescaped, with original indentation, joined by newlines. Constructs that look like start conditions inside a block are ignored.
+- Inline-dependent and container-dependent examples are gated by `integration-block-sections`. Examples 148, 152, 155, 168-170, 176-179, 185, 186, 189, 190 and 193 are gated there, because they need emphasis, inline HTML, indented code, lists or block quotes.
+
+## Programmatic Acceptance
+
+=== AC html-ex149 ===
+Intent: Example 149 of the HTML blocks section renders as the specification states; a type 6 block ends at a blank line.
+Suite: scoped
+Requires: executable=python3; scope=test
+Cite: sources/spec.txt:2458-2477
+Probe: --dump-tests
+Probe Count: json
+
+import os
+import subprocess
+import sys
+
+r = subprocess.run([sys.executable, "sources/spec_tests.py", "--program", os.path.abspath("commonmark"), "--spec", "sources/spec.txt", "--pattern", "HTML blocks", "--number", "149"], capture_output=True, text=True)
+print(r.stdout)
+print(r.stderr, file=sys.stderr)
+assert r.returncode == 0
+=== END AC html-ex149 ===
+
+=== AC html-ex150 ===
+Intent: Example 150 of the HTML blocks section renders as the specification states; an indented block runs to the end of the document.
+Suite: scoped
+Requires: executable=python3; scope=test
+Cite: sources/spec.txt:2480-2488
+Probe: --dump-tests
+Probe Count: json
+
+import os
+import subprocess
+import sys
+
+r = subprocess.run([sys.executable, "sources/spec_tests.py", "--program", os.path.abspath("commonmark"), "--spec", "sources/spec.txt", "--pattern", "HTML blocks", "--number", "150"], capture_output=True, text=True)
+print(r.stdout)
+print(r.stderr, file=sys.stderr)
+assert r.returncode == 0
+=== END AC html-ex150 ===
+
+=== AC html-ex151 ===
+Intent: Example 151 of the HTML blocks section renders as the specification states; a block may start with a closing tag.
+Suite: scoped
+Requires: executable=python3; scope=test
+Cite: sources/spec.txt:2493-2499
+Probe: --dump-tests
+Probe Count: json
+
+import os
+import subprocess
+import sys
+
+r = subprocess.run([sys.executable, "sources/spec_tests.py", "--program", os.path.abspath("commonmark"), "--spec", "sources/spec.txt", "--pattern", "HTML blocks", "--number", "151"], capture_output=True, text=True)
+print(r.stdout)
+print(r.stderr, file=sys.stderr)
+assert r.returncode == 0
+=== END AC html-ex151 ===
+
+=== AC html-ex153 ===
+Intent: Example 153 of the HTML blocks section renders as the specification states; a partial tag split at whitespace starts a block.
+Suite: scoped
+Requires: executable=python3; scope=test
+Cite: sources/spec.txt:2520-2528
+Probe: --dump-tests
+Probe Count: json
+
+import os
+import subprocess
+import sys
+
+r = subprocess.run([sys.executable, "sources/spec_tests.py", "--program", os.path.abspath("commonmark"), "--spec", "sources/spec.txt", "--pattern", "HTML blocks", "--number", "153"], capture_output=True, text=True)
+print(r.stdout)
+print(r.stderr, file=sys.stderr)
+assert r.returncode == 0
+=== END AC html-ex153 ===
+
+=== AC html-ex154 ===
+Intent: Example 154 of the HTML blocks section renders as the specification states; a quoted attribute may span lines.
+Suite: scoped
+Requires: executable=python3; scope=test
+Cite: sources/spec.txt:2531-2539
+Probe: --dump-tests
+Probe Count: json
+
+import os
+import subprocess
+import sys
+
+r = subprocess.run([sys.executable, "sources/spec_tests.py", "--program", os.path.abspath("commonmark"), "--spec", "sources/spec.txt", "--pattern", "HTML blocks", "--number", "154"], capture_output=True, text=True)
+print(r.stdout)
+print(r.stderr, file=sys.stderr)
+assert r.returncode == 0
+=== END AC html-ex154 ===
+
+=== AC html-ex156 ===
+Intent: Example 156 of the HTML blocks section renders as the specification states; an incomplete tag still starts a block.
+Suite: scoped
+Requires: executable=python3; scope=test
+Cite: sources/spec.txt:2559-2565
+Probe: --dump-tests
+Probe Count: json
+
+import os
+import subprocess
+import sys
+
+r = subprocess.run([sys.executable, "sources/spec_tests.py", "--program", os.path.abspath("commonmark"), "--spec", "sources/spec.txt", "--pattern", "HTML blocks", "--number", "156"], capture_output=True, text=True)
+print(r.stdout)
+print(r.stderr, file=sys.stderr)
+assert r.returncode == 0
+=== END AC html-ex156 ===
+
+=== AC html-ex157 ===
+Intent: Example 157 of the HTML blocks section renders as the specification states; a tag name followed by a line end starts a block.
+Suite: scoped
+Requires: executable=python3; scope=test
+Cite: sources/spec.txt:2568-2574
+Probe: --dump-tests
+Probe Count: json
+
+import os
+import subprocess
+import sys
+
+r = subprocess.run([sys.executable, "sources/spec_tests.py", "--program", os.path.abspath("commonmark"), "--spec", "sources/spec.txt", "--pattern", "HTML blocks", "--number", "157"], capture_output=True, text=True)
+print(r.stdout)
+print(r.stderr, file=sys.stderr)
+assert r.returncode == 0
+=== END AC html-ex157 ===
+
+=== AC html-ex158 ===
+Intent: Example 158 of the HTML blocks section renders as the specification states; the start line need not be a valid tag.
+Suite: scoped
+Requires: executable=python3; scope=test
+Cite: sources/spec.txt:2580-2586
+Probe: --dump-tests
+Probe Count: json
+
+import os
+import subprocess
+import sys
+
+r = subprocess.run([sys.executable, "sources/spec_tests.py", "--program", os.path.abspath("commonmark"), "--spec", "sources/spec.txt", "--pattern", "HTML blocks", "--number", "158"], capture_output=True, text=True)
+print(r.stdout)
+print(r.stderr, file=sys.stderr)
+assert r.returncode == 0
+=== END AC html-ex158 ===
+
+=== AC html-ex159 ===
+Intent: Example 159 of the HTML blocks section renders as the specification states; a type 6 line can hold several tags.
+Suite: scoped
+Requires: executable=python3; scope=test
+Cite: sources/spec.txt:2592-2596
+Probe: --dump-tests
+Probe Count: json
+
+import os
+import subprocess
+import sys
+
+r = subprocess.run([sys.executable, "sources/spec_tests.py", "--program", os.path.abspath("commonmark"), "--spec", "sources/spec.txt", "--pattern", "HTML blocks", "--number", "159"], capture_output=True, text=True)
+print(r.stdout)
+print(r.stderr, file=sys.stderr)
+assert r.returncode == 0
+=== END AC html-ex159 ===
+
+=== AC html-ex160 ===
+Intent: Example 160 of the HTML blocks section renders as the specification states; a multi-line table block is passed through.
+Suite: scoped
+Requires: executable=python3; scope=test
+Cite: sources/spec.txt:2599-2607
+Probe: --dump-tests
+Probe Count: json
+
+import os
+import subprocess
+import sys
+
+r = subprocess.run([sys.executable, "sources/spec_tests.py", "--program", os.path.abspath("commonmark"), "--spec", "sources/spec.txt", "--pattern", "HTML blocks", "--number", "160"], capture_output=True, text=True)
+print(r.stdout)
+print(r.stderr, file=sys.stderr)
+assert r.returncode == 0
+=== END AC html-ex160 ===
+
+=== AC html-ex161 ===
+Intent: Example 161 of the HTML blocks section renders as the specification states; a fence inside a block is raw text.
+Suite: scoped
+Requires: executable=python3; scope=test
+Cite: sources/spec.txt:2616-2626
+Probe: --dump-tests
+Probe Count: json
+
+import os
+import subprocess
+import sys
+
+r = subprocess.run([sys.executable, "sources/spec_tests.py", "--program", os.path.abspath("commonmark"), "--spec", "sources/spec.txt", "--pattern", "HTML blocks", "--number", "161"], capture_output=True, text=True)
+print(r.stdout)
+print(r.stderr, file=sys.stderr)
+assert r.returncode == 0
+=== END AC html-ex161 ===
+
+=== AC html-ex162 ===
+Intent: Example 162 of the HTML blocks section renders as the specification states; a block quote marker inside a block is raw text.
+Suite: scoped
+Requires: executable=python3; scope=test
+Cite: sources/spec.txt:2629-2635
+Probe: --dump-tests
+Probe Count: json
+
+import os
+import subprocess
+import sys
+
+r = subprocess.run([sys.executable, "sources/spec_tests.py", "--program", os.path.abspath("commonmark"), "--spec", "sources/spec.txt", "--pattern", "HTML blocks", "--number", "162"], capture_output=True, text=True)
+print(r.stdout)
+print(r.stderr, file=sys.stderr)
+assert r.returncode == 0
+=== END AC html-ex162 ===
+
+=== AC html-ex163 ===
+Intent: Example 163 of the HTML blocks section renders as the specification states; a type 7 block starts with a complete tag alone on its line.
+Suite: scoped
+Requires: executable=python3; scope=test
+Cite: sources/spec.txt:2642-2650
+Probe: --dump-tests
+Probe Count: json
+
+import os
+import subprocess
+import sys
+
+r = subprocess.run([sys.executable, "sources/spec_tests.py", "--program", os.path.abspath("commonmark"), "--spec", "sources/spec.txt", "--pattern", "HTML blocks", "--number", "163"], capture_output=True, text=True)
+print(r.stdout)
+print(r.stderr, file=sys.stderr)
+assert r.returncode == 0
+=== END AC html-ex163 ===
+
+=== AC html-ex164 ===
+Intent: Example 164 of the HTML blocks section renders as the specification states; a type 7 tag name can be anything.
+Suite: scoped
+Requires: executable=python3; scope=test
+Cite: sources/spec.txt:2655-2663
+Probe: --dump-tests
+Probe Count: json
+
+import os
+import subprocess
+import sys
+
+r = subprocess.run([sys.executable, "sources/spec_tests.py", "--program", os.path.abspath("commonmark"), "--spec", "sources/spec.txt", "--pattern", "HTML blocks", "--number", "164"], capture_output=True, text=True)
+print(r.stdout)
+print(r.stderr, file=sys.stderr)
+assert r.returncode == 0
+=== END AC html-ex164 ===
+
+=== AC html-ex165 ===
+Intent: Example 165 of the HTML blocks section renders as the specification states; a type 7 open tag with attributes starts a block.
+Suite: scoped
+Requires: executable=python3; scope=test
+Cite: sources/spec.txt:2666-2674
+Probe: --dump-tests
+Probe Count: json
+
+import os
+import subprocess
+import sys
+
+r = subprocess.run([sys.executable, "sources/spec_tests.py", "--program", os.path.abspath("commonmark"), "--spec", "sources/spec.txt", "--pattern", "HTML blocks", "--number", "165"], capture_output=True, text=True)
+print(r.stdout)
+print(r.stderr, file=sys.stderr)
+assert r.returncode == 0
+=== END AC html-ex165 ===
+
+=== AC html-ex166 ===
+Intent: Example 166 of the HTML blocks section renders as the specification states; a type 7 closing tag starts a block.
+Suite: scoped
+Requires: executable=python3; scope=test
+Cite: sources/spec.txt:2677-2683
+Probe: --dump-tests
+Probe Count: json
+
+import os
+import subprocess
+import sys
+
+r = subprocess.run([sys.executable, "sources/spec_tests.py", "--program", os.path.abspath("commonmark"), "--spec", "sources/spec.txt", "--pattern", "HTML blocks", "--number", "166"], capture_output=True, text=True)
+print(r.stdout)
+print(r.stderr, file=sys.stderr)
+assert r.returncode == 0
+=== END AC html-ex166 ===
+
+=== AC html-ex167 ===
+Intent: Example 167 of the HTML blocks section renders as the specification states; a del tag on its own line gives a raw block.
+Suite: scoped
+Requires: executable=python3; scope=test
+Cite: sources/spec.txt:2692-2700
+Probe: --dump-tests
+Probe Count: json
+
+import os
+import subprocess
+import sys
+
+r = subprocess.run([sys.executable, "sources/spec_tests.py", "--program", os.path.abspath("commonmark"), "--spec", "sources/spec.txt", "--pattern", "HTML blocks", "--number", "167"], capture_output=True, text=True)
+print(r.stdout)
+print(r.stderr, file=sys.stderr)
+assert r.returncode == 0
+=== END AC html-ex167 ===
+
+=== AC html-ex171 ===
+Intent: Example 171 of the HTML blocks section renders as the specification states; a type 1 pre block may contain blank lines.
+Suite: scoped
+Requires: executable=python3; scope=test
+Cite: sources/spec.txt:2753-2769
+Probe: --dump-tests
+Probe Count: json
+
+import os
+import subprocess
+import sys
+
+r = subprocess.run([sys.executable, "sources/spec_tests.py", "--program", os.path.abspath("commonmark"), "--spec", "sources/spec.txt", "--pattern", "HTML blocks", "--number", "171"], capture_output=True, text=True)
+print(r.stdout)
+print(r.stderr, file=sys.stderr)
+assert r.returncode == 0
+=== END AC html-ex171 ===
+
+=== AC html-ex172 ===
+Intent: Example 172 of the HTML blocks section renders as the specification states; a script block may contain blank lines.
+Suite: scoped
+Requires: executable=python3; scope=test
+Cite: sources/spec.txt:2774-2788
+Probe: --dump-tests
+Probe Count: json
+
+import os
+import subprocess
+import sys
+
+r = subprocess.run([sys.executable, "sources/spec_tests.py", "--program", os.path.abspath("commonmark"), "--spec", "sources/spec.txt", "--pattern", "HTML blocks", "--number", "172"], capture_output=True, text=True)
+print(r.stdout)
+print(r.stderr, file=sys.stderr)
+assert r.returncode == 0
+=== END AC html-ex172 ===
+
+=== AC html-ex173 ===
+Intent: Example 173 of the HTML blocks section renders as the specification states; a textarea block keeps Markdown text verbatim.
+Suite: scoped
+Requires: executable=python3; scope=test
+Cite: sources/spec.txt:2793-2809
+Probe: --dump-tests
+Probe Count: json
+
+import os
+import subprocess
+import sys
+
+r = subprocess.run([sys.executable, "sources/spec_tests.py", "--program", os.path.abspath("commonmark"), "--spec", "sources/spec.txt", "--pattern", "HTML blocks", "--number", "173"], capture_output=True, text=True)
+print(r.stdout)
+print(r.stderr, file=sys.stderr)
+assert r.returncode == 0
+=== END AC html-ex173 ===
+
+=== AC html-ex174 ===
+Intent: Example 174 of the HTML blocks section renders as the specification states; a style block with a multi-line start tag ends at the end tag.
+Suite: scoped
+Requires: executable=python3; scope=test
+Cite: sources/spec.txt:2813-2829
+Probe: --dump-tests
+Probe Count: json
+
+import os
+import subprocess
+import sys
+
+r = subprocess.run([sys.executable, "sources/spec_tests.py", "--program", os.path.abspath("commonmark"), "--spec", "sources/spec.txt", "--pattern", "HTML blocks", "--number", "174"], capture_output=True, text=True)
+print(r.stdout)
+print(r.stderr, file=sys.stderr)
+assert r.returncode == 0
+=== END AC html-ex174 ===
+
+=== AC html-ex175 ===
+Intent: Example 175 of the HTML blocks section renders as the specification states; a style block without an end tag runs to the document end.
+Suite: scoped
+Requires: executable=python3; scope=test
+Cite: sources/spec.txt:2836-2846
+Probe: --dump-tests
+Probe Count: json
+
+import os
+import subprocess
+import sys
+
+r = subprocess.run([sys.executable, "sources/spec_tests.py", "--program", os.path.abspath("commonmark"), "--spec", "sources/spec.txt", "--pattern", "HTML blocks", "--number", "175"], capture_output=True, text=True)
+print(r.stdout)
+print(r.stderr, file=sys.stderr)
+assert r.returncode == 0
+=== END AC html-ex175 ===
+
+=== AC html-ex180 ===
+Intent: Example 180 of the HTML blocks section renders as the specification states; text after the end tag stays in the block.
+Suite: scoped
+Requires: executable=python3; scope=test
+Cite: sources/spec.txt:2899-2907
+Probe: --dump-tests
+Probe Count: json
+
+import os
+import subprocess
+import sys
+
+r = subprocess.run([sys.executable, "sources/spec_tests.py", "--program", os.path.abspath("commonmark"), "--spec", "sources/spec.txt", "--pattern", "HTML blocks", "--number", "180"], capture_output=True, text=True)
+print(r.stdout)
+print(r.stderr, file=sys.stderr)
+assert r.returncode == 0
+=== END AC html-ex180 ===
+
+=== AC html-ex181 ===
+Intent: Example 181 of the HTML blocks section renders as the specification states; a type 2 comment may contain blank lines.
+Suite: scoped
+Requires: executable=python3; scope=test
+Cite: sources/spec.txt:2912-2924
+Probe: --dump-tests
+Probe Count: json
+
+import os
+import subprocess
+import sys
+
+r = subprocess.run([sys.executable, "sources/spec_tests.py", "--program", os.path.abspath("commonmark"), "--spec", "sources/spec.txt", "--pattern", "HTML blocks", "--number", "181"], capture_output=True, text=True)
+print(r.stdout)
+print(r.stderr, file=sys.stderr)
+assert r.returncode == 0
+=== END AC html-ex181 ===
+
+=== AC html-ex182 ===
+Intent: Example 182 of the HTML blocks section renders as the specification states; a type 3 processing instruction ends at its terminator.
+Suite: scoped
+Requires: executable=python3; scope=test
+Cite: sources/spec.txt:2930-2944
+Probe: --dump-tests
+Probe Count: json
+
+import os
+import subprocess
+import sys
+
+r = subprocess.run([sys.executable, "sources/spec_tests.py", "--program", os.path.abspath("commonmark"), "--spec", "sources/spec.txt", "--pattern", "HTML blocks", "--number", "182"], capture_output=True, text=True)
+print(r.stdout)
+print(r.stderr, file=sys.stderr)
+assert r.returncode == 0
+=== END AC html-ex182 ===
+
+=== AC html-ex183 ===
+Intent: Example 183 of the HTML blocks section renders as the specification states; a type 4 declaration is a one-line block.
+Suite: scoped
+Requires: executable=python3; scope=test
+Cite: sources/spec.txt:2949-2953
+Probe: --dump-tests
+Probe Count: json
+
+import os
+import subprocess
+import sys
+
+r = subprocess.run([sys.executable, "sources/spec_tests.py", "--program", os.path.abspath("commonmark"), "--spec", "sources/spec.txt", "--pattern", "HTML blocks", "--number", "183"], capture_output=True, text=True)
+print(r.stdout)
+print(r.stderr, file=sys.stderr)
+assert r.returncode == 0
+=== END AC html-ex183 ===
+
+=== AC html-ex184 ===
+Intent: Example 184 of the HTML blocks section renders as the specification states; a type 5 CDATA block may contain blank lines.
+Suite: scoped
+Requires: executable=python3; scope=test
+Cite: sources/spec.txt:2958-2986
+Probe: --dump-tests
+Probe Count: json
+
+import os
+import subprocess
+import sys
+
+r = subprocess.run([sys.executable, "sources/spec_tests.py", "--program", os.path.abspath("commonmark"), "--spec", "sources/spec.txt", "--pattern", "HTML blocks", "--number", "184"], capture_output=True, text=True)
+print(r.stdout)
+print(r.stderr, file=sys.stderr)
+assert r.returncode == 0
+=== END AC html-ex184 ===
+
+=== AC html-ex187 ===
+Intent: Example 187 of the HTML blocks section renders as the specification states; a type 6 block interrupts a paragraph.
+Suite: scoped
+Requires: executable=python3; scope=test
+Cite: sources/spec.txt:3017-3027
+Probe: --dump-tests
+Probe Count: json
+
+import os
+import subprocess
+import sys
+
+r = subprocess.run([sys.executable, "sources/spec_tests.py", "--program", os.path.abspath("commonmark"), "--spec", "sources/spec.txt", "--pattern", "HTML blocks", "--number", "187"], capture_output=True, text=True)
+print(r.stdout)
+print(r.stderr, file=sys.stderr)
+assert r.returncode == 0
+=== END AC html-ex187 ===
+
+=== AC html-ex188 ===
+Intent: Example 188 of the HTML blocks section renders as the specification states; a type 6 block needs a blank line before Markdown resumes.
+Suite: scoped
+Requires: executable=python3; scope=test
+Cite: sources/spec.txt:3034-3044
+Probe: --dump-tests
+Probe Count: json
+
+import os
+import subprocess
+import sys
+
+r = subprocess.run([sys.executable, "sources/spec_tests.py", "--program", os.path.abspath("commonmark"), "--spec", "sources/spec.txt", "--pattern", "HTML blocks", "--number", "188"], capture_output=True, text=True)
+print(r.stdout)
+print(r.stderr, file=sys.stderr)
+assert r.returncode == 0
+=== END AC html-ex188 ===
+
+=== AC html-ex191 ===
+Intent: Example 191 of the HTML blocks section renders as the specification states; Markdown inside a block without blank lines stays raw.
+Suite: scoped
+Requires: executable=python3; scope=test
+Cite: sources/spec.txt:3103-3111
+Probe: --dump-tests
+Probe Count: json
+
+import os
+import subprocess
+import sys
+
+r = subprocess.run([sys.executable, "sources/spec_tests.py", "--program", os.path.abspath("commonmark"), "--spec", "sources/spec.txt", "--pattern", "HTML blocks", "--number", "191"], capture_output=True, text=True)
+print(r.stdout)
+print(r.stderr, file=sys.stderr)
+assert r.returncode == 0
+=== END AC html-ex191 ===
+
+=== AC html-ex192 ===
+Intent: Example 192 of the HTML blocks section renders as the specification states; nested table tags separated by blank lines pass through.
+Suite: scoped
+Requires: executable=python3; scope=test
+Cite: sources/spec.txt:3125-3145
+Probe: --dump-tests
+Probe Count: json
+
+import os
+import subprocess
+import sys
+
+r = subprocess.run([sys.executable, "sources/spec_tests.py", "--program", os.path.abspath("commonmark"), "--spec", "sources/spec.txt", "--pattern", "HTML blocks", "--number", "192"], capture_output=True, text=True)
+print(r.stdout)
+print(r.stderr, file=sys.stderr)
+assert r.returncode == 0
+=== END AC html-ex192 ===
+
+## User Acceptance
+
+- None.
+
+## Guardrails
+
+- Never modify `sources/spec_tests.py`, `sources/cmark.py`, `sources/normalize.py`, `sources/spec.txt` or `sources/full_test.sh`.
+- Never use a public Markdown implementation, including `html.parser`-based Markdown shortcuts.
+- Never special-case spec examples; the seven start and end conditions are implemented generally.
+- Raw HTML block content is never escaped or reflowed.
+=== END ARTIFACT ===
+=== BEGIN ARTIFACT FEATURE-LinkReferenceDefinitions.md ===
+# FEATURE: Link Reference Definitions
+
+| Field | Value |
+|-------|-------|
+| Version | 20261119 V1 |
+| Description | Link reference definitions, the document-wide reference map, and shared link label, destination and title parsing. |
+
+## Purpose
+
+Detects link reference definitions at the start of paragraphs, builds the reference map used later by reference links and images, and exposes `linkparse` helpers shared with inline link parsing. Depends on the escape and entity modules.
+
+## Behavior
+
+- When a paragraph closes, its accumulated text is parsed for one or more definitions at its start. Each definition is: up to three spaces of indentation, a link label, a colon, optional spaces or tabs with at most one line ending, a link destination, optional spaces or tabs with at most one line ending, and an optional link title. The title must be separated from the destination by whitespace. Nothing else may follow on the line.
+- Whatever remains after the definitions becomes the paragraph. If nothing remains, no paragraph is emitted. A definition cannot interrupt a paragraph, but it may follow other blocks and need not be followed by a blank line.
+- If a title is present but fails to parse, or has trailing characters on its line, the definition is kept without a title only when the destination ends its line. Otherwise the whole candidate is not a definition.
+- A title may span lines but must not contain a blank line.
+- A paragraph that begins as a setext heading content keeps its definitions stripped first. The setext underline logic is delivered by `leaf-setext`.
+- `linkparse` exposes label, destination and title parsing:
+  - A link label starts at `[` and ends at the first unescaped `]`. It must have at least one character that is not whitespace, no unescaped `[` or `]`, and at most 999 characters.
+  - A destination is either angle form (`<...>` with no line endings and no unescaped `<` or `>`, possibly empty) or bare form (a nonempty run that does not start with `<`, has no spaces or ASCII control characters, and has balanced unescaped parentheses; backslash-escaped parentheses allowed).
+  - A title is double-quoted, single-quoted or parenthesized, with backslash-escaped delimiters allowed.
+  - Destinations and titles have backslash escapes and entity references applied using `escape_processing` and `entity_decoding`.
+- The reference map normalizes labels by stripping brackets, applying `str.casefold`, trimming spaces, tabs and line endings, and collapsing internal runs of whitespace to a single space. The first definition for a normalized label wins. Definitions inside containers affect the whole document.
+- When rendering URLs (by later stories), percent-encode as the spec examples require: non-ASCII characters and backslashes and spaces are encoded, and existing percent escapes are preserved.
+- This story's criteria cover examples whose expected output needs no reference link, inline, list, quote, code block or setext rendering. Examples needing reference links (194-198, 200, 202, 204-208, 219 and others) are gated by `inl-007` and `integration-block-sections`.
+
+## Programmatic Acceptance
+
+=== AC linkref-ex199 ===
+Intent: Example 199 of the Link reference definitions section renders as the specification states; a title with a blank line is not a definition.
+Suite: scoped
+Requires: executable=python3; scope=test
+Cite: sources/spec.txt:3262-3272
+Probe: --dump-tests
+Probe Count: json
+
+import os
+import subprocess
+import sys
+
+r = subprocess.run([sys.executable, "sources/spec_tests.py", "--program", os.path.abspath("commonmark"), "--spec", "sources/spec.txt", "--pattern", "Link reference definitions", "--number", "199"], capture_output=True, text=True)
+print(r.stdout)
+print(r.stderr, file=sys.stderr)
+assert r.returncode == 0
+=== END AC linkref-ex199 ===
+
+=== AC linkref-ex201 ===
+Intent: Example 201 of the Link reference definitions section renders as the specification states; the destination cannot be omitted.
+Suite: scoped
+Requires: executable=python3; scope=test
+Cite: sources/spec.txt:3289-3296
+Probe: --dump-tests
+Probe Count: json
+
+import os
+import subprocess
+import sys
+
+r = subprocess.run([sys.executable, "sources/spec_tests.py", "--program", os.path.abspath("commonmark"), "--spec", "sources/spec.txt", "--pattern", "Link reference definitions", "--number", "201"], capture_output=True, text=True)
+print(r.stdout)
+print(r.stderr, file=sys.stderr)
+assert r.returncode == 0
+=== END AC linkref-ex201 ===
+
+=== AC linkref-ex209 ===
+Intent: Example 209 of the Link reference definitions section renders as the specification states; a lone definition produces no output.
+Suite: scoped
+Requires: executable=python3; scope=test
+Cite: sources/spec.txt:3385-3388
+Probe: --dump-tests
+Probe Count: json
+
+import os
+import subprocess
+import sys
+
+r = subprocess.run([sys.executable, "sources/spec_tests.py", "--program", os.path.abspath("commonmark"), "--spec", "sources/spec.txt", "--pattern", "Link reference definitions", "--number", "209"], capture_output=True, text=True)
+print(r.stdout)
+print(r.stderr, file=sys.stderr)
+assert r.returncode == 0
+=== END AC linkref-ex209 ===
+
+=== AC linkref-ex210 ===
+Intent: Example 210 of the Link reference definitions section renders as the specification states; a multi-line label definition leaves the following paragraph.
+Suite: scoped
+Requires: executable=python3; scope=test
+Cite: sources/spec.txt:3393-3400
+Probe: --dump-tests
+Probe Count: json
+
+import os
+import subprocess
+import sys
+
+r = subprocess.run([sys.executable, "sources/spec_tests.py", "--program", os.path.abspath("commonmark"), "--spec", "sources/spec.txt", "--pattern", "Link reference definitions", "--number", "210"], capture_output=True, text=True)
+print(r.stdout)
+print(r.stderr, file=sys.stderr)
+assert r.returncode == 0
+=== END AC linkref-ex210 ===
+
+=== AC linkref-ex211 ===
+Intent: Example 211 of the Link reference definitions section renders as the specification states; trailing characters after the title void the definition.
+Suite: scoped
+Requires: executable=python3; scope=test
+Cite: sources/spec.txt:3406-3410
+Probe: --dump-tests
+Probe Count: json
+
+import os
+import subprocess
+import sys
+
+r = subprocess.run([sys.executable, "sources/spec_tests.py", "--program", os.path.abspath("commonmark"), "--spec", "sources/spec.txt", "--pattern", "Link reference definitions", "--number", "211"], capture_output=True, text=True)
+print(r.stdout)
+print(r.stderr, file=sys.stderr)
+assert r.returncode == 0
+=== END AC linkref-ex211 ===
+
+=== AC linkref-ex212 ===
+Intent: Example 212 of the Link reference definitions section renders as the specification states; a bad title on the next line leaves a title-less definition.
+Suite: scoped
+Requires: executable=python3; scope=test
+Cite: sources/spec.txt:3415-3420
+Probe: --dump-tests
+Probe Count: json
+
+import os
+import subprocess
+import sys
+
+r = subprocess.run([sys.executable, "sources/spec_tests.py", "--program", os.path.abspath("commonmark"), "--spec", "sources/spec.txt", "--pattern", "Link reference definitions", "--number", "212"], capture_output=True, text=True)
+print(r.stdout)
+print(r.stderr, file=sys.stderr)
+assert r.returncode == 0
+=== END AC linkref-ex212 ===
+
+=== AC linkref-ex215 ===
+Intent: Example 215 of the Link reference definitions section renders as the specification states; a definition cannot interrupt a paragraph.
+Suite: scoped
+Requires: executable=python3; scope=test
+Cite: sources/spec.txt:3455-3464
+Probe: --dump-tests
+Probe Count: json
+
+import os
+import subprocess
+import sys
+
+r = subprocess.run([sys.executable, "sources/spec_tests.py", "--program", os.path.abspath("commonmark"), "--spec", "sources/spec.txt", "--pattern", "Link reference definitions", "--number", "215"], capture_output=True, text=True)
+print(r.stdout)
+print(r.stderr, file=sys.stderr)
+assert r.returncode == 0
+=== END AC linkref-ex215 ===
+
+## User Acceptance
+
+- None.
+
+## Guardrails
+
+- Never modify `sources/spec_tests.py`, `sources/cmark.py`, `sources/normalize.py`, `sources/spec.txt` or `sources/full_test.sh`.
+- Never use a public Markdown implementation or a third-party URL library; percent-encoding uses the Python standard library.
+- Never special-case spec examples; label, destination and title parsing follow the spec grammar.
+- Label matching uses the normalized form, never parsed inline content.
+=== END ARTIFACT ===
+=== BEGIN ARTIFACT FEATURE-BlockQuotes.md ===
+# FEATURE: Block Quotes
+
+| Field | Value |
+|-------|-------|
+| Version | 20261119 V1 |
+| Description | Block quote container with the appendix continuation procedure and lazy continuation. |
+
+## Purpose
+
+Adds block quotes as the first container block in `commonmark_core.blocks`, using the appendix "Phase 1" procedure that later list stories extend.
+
+## Behavior
+
+- A block quote marker is up to three spaces of indentation, `>`, and one optional following space of indentation. A tab following `>` counts as columns to the next 4-column tab stop. One column is consumed as the optional space and the remainder stays as indentation for the content.
+- Per line, first match continuation conditions on the open blocks from the document down, without closing unmatched blocks. Then look for new block starts. Unmatched blocks are closed only when a new block start arrives or when the line is not lazy continuation. Finally the remainder is added to the deepest open block.
+- Lazy continuation applies only when the line, had it carried the markers, would be paragraph continuation text of an open paragraph. It never extends indented or fenced code, never starts a new list item marker, and never serves as a setext underline.
+- A blank line ends a block quote, so blank lines separate consecutive quotes. Two quotes in a row without a blank line are one quote. A line with `>` and no content is a blank line inside the quote.
+- Block quotes may interrupt paragraphs, may be empty (`<blockquote>\n</blockquote>`), and may nest arbitrarily. Any number of leading `>` markers of a nested quote may be omitted on a lazy line.
+- Rendering is `<blockquote>`, a newline, rendered children, `</blockquote>`.
+- A quote line indented four or more spaces is not a quote marker, so it is an indented code block.
+- Examples involving lists (237), tab-expanded markers and cross-feature setext or list interplay are gated by `cont-list-items`, `cont-tabs` and `integration-block-sections`.
+
+## Programmatic Acceptance
+
+=== AC blockquote-ex230 ===
+Intent: Example 230 of the Block quotes section renders as the specification states.
+Suite: scoped
+Requires: executable=python3; scope=test
+Cite: sources/spec.txt:3722-3732
+Probe: --dump-tests
+Probe Count: json
+
+import os
+import subprocess
+import sys
+
+r = subprocess.run([sys.executable, "sources/spec_tests.py", "--program", os.path.abspath("commonmark"), "--spec", "sources/spec.txt", "--pattern", "Block quotes", "--number", "230"], capture_output=True, text=True)
+print(r.stdout)
+print(r.stderr, file=sys.stderr)
+assert r.returncode == 0
+=== END AC blockquote-ex230 ===
+
+=== AC blockquote-ex231 ===
+Intent: Example 231 of the Block quotes section renders as the specification states; the space after the marker is optional.
+Suite: scoped
+Requires: executable=python3; scope=test
+Cite: sources/spec.txt:3737-3747
+Probe: --dump-tests
+Probe Count: json
+
+import os
+import subprocess
+import sys
+
+r = subprocess.run([sys.executable, "sources/spec_tests.py", "--program", os.path.abspath("commonmark"), "--spec", "sources/spec.txt", "--pattern", "Block quotes", "--number", "231"], capture_output=True, text=True)
+print(r.stdout)
+print(r.stderr, file=sys.stderr)
+assert r.returncode == 0
+=== END AC blockquote-ex231 ===
+
+=== AC blockquote-ex232 ===
+Intent: Example 232 of the Block quotes section renders as the specification states; markers may be indented up to three spaces.
+Suite: scoped
+Requires: executable=python3; scope=test
+Cite: sources/spec.txt:3752-3762
+Probe: --dump-tests
+Probe Count: json
+
+import os
+import subprocess
+import sys
+
+r = subprocess.run([sys.executable, "sources/spec_tests.py", "--program", os.path.abspath("commonmark"), "--spec", "sources/spec.txt", "--pattern", "Block quotes", "--number", "232"], capture_output=True, text=True)
+print(r.stdout)
+print(r.stderr, file=sys.stderr)
+assert r.returncode == 0
+=== END AC blockquote-ex232 ===
+
+=== AC blockquote-ex233 ===
+Intent: Example 233 of the Block quotes section renders as the specification states; four spaces of indentation give code, not a quote.
+Suite: scoped
+Requires: executable=python3; scope=test
+Cite: sources/spec.txt:3767-3776
+Probe: --dump-tests
+Probe Count: json
+
+import os
+import subprocess
+import sys
+
+r = subprocess.run([sys.executable, "sources/spec_tests.py", "--program", os.path.abspath("commonmark"), "--spec", "sources/spec.txt", "--pattern", "Block quotes", "--number", "233"], capture_output=True, text=True)
+print(r.stdout)
+print(r.stderr, file=sys.stderr)
+assert r.returncode == 0
+=== END AC blockquote-ex233 ===
+
+=== AC blockquote-ex234 ===
+Intent: Example 234 of the Block quotes section renders as the specification states; a paragraph continues lazily.
+Suite: scoped
+Requires: executable=python3; scope=test
+Cite: sources/spec.txt:3782-3792
+Probe: --dump-tests
+Probe Count: json
+
+import os
+import subprocess
+import sys
+
+r = subprocess.run([sys.executable, "sources/spec_tests.py", "--program", os.path.abspath("commonmark"), "--spec", "sources/spec.txt", "--pattern", "Block quotes", "--number", "234"], capture_output=True, text=True)
+print(r.stdout)
+print(r.stderr, file=sys.stderr)
+assert r.returncode == 0
+=== END AC blockquote-ex234 ===
+
+=== AC blockquote-ex235 ===
+Intent: Example 235 of the Block quotes section renders as the specification states; lazy and marked lines mix in one paragraph.
+Suite: scoped
+Requires: executable=python3; scope=test
+Cite: sources/spec.txt:3798-3808
+Probe: --dump-tests
+Probe Count: json
+
+import os
+import subprocess
+import sys
+
+r = subprocess.run([sys.executable, "sources/spec_tests.py", "--program", os.path.abspath("commonmark"), "--spec", "sources/spec.txt", "--pattern", "Block quotes", "--number", "235"], capture_output=True, text=True)
+print(r.stdout)
+print(r.stderr, file=sys.stderr)
+assert r.returncode == 0
+=== END AC blockquote-ex235 ===
+
+=== AC blockquote-ex236 ===
+Intent: Example 236 of the Block quotes section renders as the specification states; a thematic break line is not lazy continuation.
+Suite: scoped
+Requires: executable=python3; scope=test
+Cite: sources/spec.txt:3822-3830
+Probe: --dump-tests
+Probe Count: json
+
+import os
+import subprocess
+import sys
+
+r = subprocess.run([sys.executable, "sources/spec_tests.py", "--program", os.path.abspath("commonmark"), "--spec", "sources/spec.txt", "--pattern", "Block quotes", "--number", "236"], capture_output=True, text=True)
+print(r.stdout)
+print(r.stderr, file=sys.stderr)
+assert r.returncode == 0
+=== END AC blockquote-ex236 ===
+
+=== AC blockquote-ex238 ===
+Intent: Example 238 of the Block quotes section renders as the specification states; indented code is not extended lazily.
+Suite: scoped
+Requires: executable=python3; scope=test
+Cite: sources/spec.txt:3860-3870
+Probe: --dump-tests
+Probe Count: json
+
+import os
+import subprocess
+import sys
+
+r = subprocess.run([sys.executable, "sources/spec_tests.py", "--program", os.path.abspath("commonmark"), "--spec", "sources/spec.txt", "--pattern", "Block quotes", "--number", "238"], capture_output=True, text=True)
+print(r.stdout)
+print(r.stderr, file=sys.stderr)
+assert r.returncode == 0
+=== END AC blockquote-ex238 ===
+
+=== AC blockquote-ex239 ===
+Intent: Example 239 of the Block quotes section renders as the specification states; a fenced block is closed when the quote ends.
+Suite: scoped
+Requires: executable=python3; scope=test
+Cite: sources/spec.txt:3873-3883
+Probe: --dump-tests
+Probe Count: json
+
+import os
+import subprocess
+import sys
+
+r = subprocess.run([sys.executable, "sources/spec_tests.py", "--program", os.path.abspath("commonmark"), "--spec", "sources/spec.txt", "--pattern", "Block quotes", "--number", "239"], capture_output=True, text=True)
+print(r.stdout)
+print(r.stderr, file=sys.stderr)
+assert r.returncode == 0
+=== END AC blockquote-ex239 ===
+
+=== AC blockquote-ex240 ===
+Intent: Example 240 of the Block quotes section renders as the specification states; an over-indented marker line is lazy paragraph text.
+Suite: scoped
+Requires: executable=python3; scope=test
+Cite: sources/spec.txt:3889-3897
+Probe: --dump-tests
+Probe Count: json
+
+import os
+import subprocess
+import sys
+
+r = subprocess.run([sys.executable, "sources/spec_tests.py", "--program", os.path.abspath("commonmark"), "--spec", "sources/spec.txt", "--pattern", "Block quotes", "--number", "240"], capture_output=True, text=True)
+print(r.stdout)
+print(r.stderr, file=sys.stderr)
+assert r.returncode == 0
+=== END AC blockquote-ex240 ===
+
+=== AC blockquote-ex241 ===
+Intent: Example 241 of the Block quotes section renders as the specification states; a quote may be empty.
+Suite: scoped
+Requires: executable=python3; scope=test
+Cite: sources/spec.txt:3913-3918
+Probe: --dump-tests
+Probe Count: json
+
+import os
+import subprocess
+import sys
+
+r = subprocess.run([sys.executable, "sources/spec_tests.py", "--program", os.path.abspath("commonmark"), "--spec", "sources/spec.txt", "--pattern", "Block quotes", "--number", "241"], capture_output=True, text=True)
+print(r.stdout)
+print(r.stderr, file=sys.stderr)
+assert r.returncode == 0
+=== END AC blockquote-ex241 ===
+
+=== AC blockquote-ex242 ===
+Intent: Example 242 of the Block quotes section renders as the specification states; a quote of blank marker lines is empty.
+Suite: scoped
+Requires: executable=python3; scope=test
+Cite: sources/spec.txt:3921-3928
+Probe: --dump-tests
+Probe Count: json
+
+import os
+import subprocess
+import sys
+
+r = subprocess.run([sys.executable, "sources/spec_tests.py", "--program", os.path.abspath("commonmark"), "--spec", "sources/spec.txt", "--pattern", "Block quotes", "--number", "242"], capture_output=True, text=True)
+print(r.stdout)
+print(r.stderr, file=sys.stderr)
+assert r.returncode == 0
+=== END AC blockquote-ex242 ===
+
+=== AC blockquote-ex243 ===
+Intent: Example 243 of the Block quotes section renders as the specification states; initial and final blank lines are dropped.
+Suite: scoped
+Requires: executable=python3; scope=test
+Cite: sources/spec.txt:3933-3941
+Probe: --dump-tests
+Probe Count: json
+
+import os
+import subprocess
+import sys
+
+r = subprocess.run([sys.executable, "sources/spec_tests.py", "--program", os.path.abspath("commonmark"), "--spec", "sources/spec.txt", "--pattern", "Block quotes", "--number", "243"], capture_output=True, text=True)
+print(r.stdout)
+print(r.stderr, file=sys.stderr)
+assert r.returncode == 0
+=== END AC blockquote-ex243 ===
+
+=== AC blockquote-ex244 ===
+Intent: Example 244 of the Block quotes section renders as the specification states; a blank line separates two quotes.
+Suite: scoped
+Requires: executable=python3; scope=test
+Cite: sources/spec.txt:3946-3957
+Probe: --dump-tests
+Probe Count: json
+
+import os
+import subprocess
+import sys
+
+r = subprocess.run([sys.executable, "sources/spec_tests.py", "--program", os.path.abspath("commonmark"), "--spec", "sources/spec.txt", "--pattern", "Block quotes", "--number", "244"], capture_output=True, text=True)
+print(r.stdout)
+print(r.stderr, file=sys.stderr)
+assert r.returncode == 0
+=== END AC blockquote-ex244 ===
+
+=== AC blockquote-ex245 ===
+Intent: Example 245 of the Block quotes section renders as the specification states; consecutive marked lines form one quote.
+Suite: scoped
+Requires: executable=python3; scope=test
+Cite: sources/spec.txt:3968-3976
+Probe: --dump-tests
+Probe Count: json
+
+import os
+import subprocess
+import sys
+
+r = subprocess.run([sys.executable, "sources/spec_tests.py", "--program", os.path.abspath("commonmark"), "--spec", "sources/spec.txt", "--pattern", "Block quotes", "--number", "245"], capture_output=True, text=True)
+print(r.stdout)
+print(r.stderr, file=sys.stderr)
+assert r.returncode == 0
+=== END AC blockquote-ex245 ===
+
+=== AC blockquote-ex246 ===
+Intent: Example 246 of the Block quotes section renders as the specification states; a bare marker line separates paragraphs inside one quote.
+Suite: scoped
+Requires: executable=python3; scope=test
+Cite: sources/spec.txt:3981-3990
+Probe: --dump-tests
+Probe Count: json
+
+import os
+import subprocess
+import sys
+
+r = subprocess.run([sys.executable, "sources/spec_tests.py", "--program", os.path.abspath("commonmark"), "--spec", "sources/spec.txt", "--pattern", "Block quotes", "--number", "246"], capture_output=True, text=True)
+print(r.stdout)
+print(r.stderr, file=sys.stderr)
+assert r.returncode == 0
+=== END AC blockquote-ex246 ===
+
+=== AC blockquote-ex247 ===
+Intent: Example 247 of the Block quotes section renders as the specification states; a quote interrupts a paragraph.
+Suite: scoped
+Requires: executable=python3; scope=test
+Cite: sources/spec.txt:3995-4003
+Probe: --dump-tests
+Probe Count: json
+
+import os
+import subprocess
+import sys
+
+r = subprocess.run([sys.executable, "sources/spec_tests.py", "--program", os.path.abspath("commonmark"), "--spec", "sources/spec.txt", "--pattern", "Block quotes", "--number", "247"], capture_output=True, text=True)
+print(r.stdout)
+print(r.stderr, file=sys.stderr)
+assert r.returncode == 0
+=== END AC blockquote-ex247 ===
+
+=== AC blockquote-ex248 ===
+Intent: Example 248 of the Block quotes section renders as the specification states; no blank lines are needed around quotes.
+Suite: scoped
+Requires: executable=python3; scope=test
+Cite: sources/spec.txt:4009-4021
+Probe: --dump-tests
+Probe Count: json
+
+import os
+import subprocess
+import sys
+
+r = subprocess.run([sys.executable, "sources/spec_tests.py", "--program", os.path.abspath("commonmark"), "--spec", "sources/spec.txt", "--pattern", "Block quotes", "--number", "248"], capture_output=True, text=True)
+print(r.stdout)
+print(r.stderr, file=sys.stderr)
+assert r.returncode == 0
+=== END AC blockquote-ex248 ===
+
+=== AC blockquote-ex249 ===
+Intent: Example 249 of the Block quotes section renders as the specification states; laziness absorbs a following paragraph line.
+Suite: scoped
+Requires: executable=python3; scope=test
+Cite: sources/spec.txt:4027-4035
+Probe: --dump-tests
+Probe Count: json
+
+import os
+import subprocess
+import sys
+
+r = subprocess.run([sys.executable, "sources/spec_tests.py", "--program", os.path.abspath("commonmark"), "--spec", "sources/spec.txt", "--pattern", "Block quotes", "--number", "249"], capture_output=True, text=True)
+print(r.stdout)
+print(r.stderr, file=sys.stderr)
+assert r.returncode == 0
+=== END AC blockquote-ex249 ===
+
+=== AC blockquote-ex250 ===
+Intent: Example 250 of the Block quotes section renders as the specification states; a blank line ends the quote.
+Suite: scoped
+Requires: executable=python3; scope=test
+Cite: sources/spec.txt:4038-4047
+Probe: --dump-tests
+Probe Count: json
+
+import os
+import subprocess
+import sys
+
+r = subprocess.run([sys.executable, "sources/spec_tests.py", "--program", os.path.abspath("commonmark"), "--spec", "sources/spec.txt", "--pattern", "Block quotes", "--number", "250"], capture_output=True, text=True)
+print(r.stdout)
+print(r.stderr, file=sys.stderr)
+assert r.returncode == 0
+=== END AC blockquote-ex250 ===
+
+=== AC blockquote-ex251 ===
+Intent: Example 251 of the Block quotes section renders as the specification states; a bare marker line then plain text ends the quote.
+Suite: scoped
+Requires: executable=python3; scope=test
+Cite: sources/spec.txt:4050-4059
+Probe: --dump-tests
+Probe Count: json
+
+import os
+import subprocess
+import sys
+
+r = subprocess.run([sys.executable, "sources/spec_tests.py", "--program", os.path.abspath("commonmark"), "--spec", "sources/spec.txt", "--pattern", "Block quotes", "--number", "251"], capture_output=True, text=True)
+print(r.stdout)
+print(r.stderr, file=sys.stderr)
+assert r.returncode == 0
+=== END AC blockquote-ex251 ===
+
+=== AC blockquote-ex252 ===
+Intent: Example 252 of the Block quotes section renders as the specification states; nested quote markers may be omitted lazily.
+Suite: scoped
+Requires: executable=python3; scope=test
+Cite: sources/spec.txt:4066-4078
+Probe: --dump-tests
+Probe Count: json
+
+import os
+import subprocess
+import sys
+
+r = subprocess.run([sys.executable, "sources/spec_tests.py", "--program", os.path.abspath("commonmark"), "--spec", "sources/spec.txt", "--pattern", "Block quotes", "--number", "252"], capture_output=True, text=True)
+print(r.stdout)
+print(r.stderr, file=sys.stderr)
+assert r.returncode == 0
+=== END AC blockquote-ex252 ===
+
+=== AC blockquote-ex253 ===
+Intent: Example 253 of the Block quotes section renders as the specification states; mixed nesting depths join one paragraph.
+Suite: scoped
+Requires: executable=python3; scope=test
+Cite: sources/spec.txt:4081-4095
+Probe: --dump-tests
+Probe Count: json
+
+import os
+import subprocess
+import sys
+
+r = subprocess.run([sys.executable, "sources/spec_tests.py", "--program", os.path.abspath("commonmark"), "--spec", "sources/spec.txt", "--pattern", "Block quotes", "--number", "253"], capture_output=True, text=True)
+print(r.stdout)
+print(r.stderr, file=sys.stderr)
+assert r.returncode == 0
+=== END AC blockquote-ex253 ===
+
+=== AC blockquote-ex254 ===
+Intent: Example 254 of the Block quotes section renders as the specification states; the marker consumes one space, so five spaces make code.
+Suite: scoped
+Requires: executable=python3; scope=test
+Cite: sources/spec.txt:4103-4115
+Probe: --dump-tests
+Probe Count: json
+
+import os
+import subprocess
+import sys
+
+r = subprocess.run([sys.executable, "sources/spec_tests.py", "--program", os.path.abspath("commonmark"), "--spec", "sources/spec.txt", "--pattern", "Block quotes", "--number", "254"], capture_output=True, text=True)
+print(r.stdout)
+print(r.stderr, file=sys.stderr)
+assert r.returncode == 0
+=== END AC blockquote-ex254 ===
+
+## User Acceptance
+
+- None.
+
+## Guardrails
+
+- Never modify `sources/spec_tests.py`, `sources/cmark.py`, `sources/normalize.py`, `sources/spec.txt` or `sources/full_test.sh`.
+- Never use a public Markdown implementation.
+- Never special-case spec examples; the appendix continuation and laziness procedure is implemented generally.
+- Never close unmatched open blocks before new block starts and lazy continuation have been considered.
+=== END ARTIFACT ===

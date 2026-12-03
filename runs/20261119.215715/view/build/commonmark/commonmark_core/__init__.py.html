@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>build/commonmark/commonmark_core/__init__.py</title>
+<link rel="stylesheet" href="../../../../assets/kit.css">
+</head>
+<body>
+<main>
+<header class="fileheader"><div class="kind">Run artifact</div><h1>build/commonmark/commonmark_core/__init__.py</h1><div class="filenav"><a href="../../../../index.html">&larr; Report</a><a href="../../../../build/commonmark/commonmark_core/__init__.py">Raw file</a></div></header>
+<article class="doc"><pre>&quot;&quot;&quot;CommonMark 0.31.2 parser package.
+
+Public entry point: :func:`markdown_to_html`, which converts a Markdown string to HTML.
+Processing follows the specification appendix in two phases: block structure first
+(``blocks``), then inline parsing (``inlines``), followed by serialization (``render``).
+&quot;&quot;&quot;
+
+from __future__ import annotations
+
+from commonmark_core.blocks import parse_blocks
+from commonmark_core.preprocess import normalize_input, split_lines
+from commonmark_core.render import render_html
+
+__all__ = [&quot;markdown_to_html&quot;]
+
+
+def markdown_to_html(text: str) -&gt; str:
+    &quot;&quot;&quot;Convert a Markdown document (already decoded text) to an HTML string.&quot;&quot;&quot;
+    lines = split_lines(normalize_input(text))
+    document = parse_blocks(lines)
+    return render_html(document)
+</pre></article>
+</main>
+</body>
+</html>

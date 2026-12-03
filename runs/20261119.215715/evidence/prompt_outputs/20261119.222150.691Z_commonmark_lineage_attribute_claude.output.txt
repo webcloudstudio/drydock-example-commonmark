@@ -1,0 +1,6 @@
+<requirement name="provide-commonmark-executable" stories="foundation,cli-001">
+The deliverable is an executable named commonmark that reads UTF-8 Markdown on stdin and writes HTML to stdout.
+</requirement>
+<requirement name="pass-complete-conformance-suite" stories="cli-001,leaf-paragraphs,inl-002,inl-003,leaf-thematic,leaf-indented-code,leaf-linkref,leaf-atx,leaf-fenced,leaf-html-blocks,cont-blockquote,cont-list-items,cont-lists,leaf-setext,cont-tabs,inl-001,inl-004,inl-009,inl-010,inl-005,inl-011,inl-006,inl-007,inl-008,integration-block-sections,integration-inline-sections,verify-001">
+# spec_tests.py exits with failed + errored, so exit 0 means the complete CommonMark 0.31.2 suite passed.
+</requirement>

@@ -1,0 +1,16 @@
+Drydock 0.9.0  Copyright (c) 2026 Web Cloud Studio. All rights reserved.
+Drydock status — workspace
+
+Target: commonmark
+   Phase:     Implement
+   State:     28 pending
+   Detail:    6 imported · 28 authored · metadata planned
+   Analysis:  Ready · 25 stories · 0 questions · 0 blockers
+   Plan:      28 pending
+   Next Step: drydock build commonmark  (frontier: Scaffold the Python project, environment, launcher layout and the commonmark_core package skeleton with its module contracts.)
+   11-19:     ✅  drydock build status commonmark
+   11-19:     ✅  drydock plan verify commonmark
+   11-19:     ✅  drydock plan commonmark --override
+   11-19:     ✅  drydock analyze commonmark
+   11-19:     ✅  drydock import commonmark /home/barlo/projects/drydock/uat/CommonMark/runs/20261119.215715/sources --format markdown
+
